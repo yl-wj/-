@@ -5,6 +5,8 @@ yaml_loader - YAML文件安全加载器
 提供YAML文件的安全加载功能，防止YAML注入攻击。
 支持多文档YAML文件和Unicode编码。
 """
+#YAML加载器说明，已阅读完毕
+#里面字典的递归合并写得真漂亮，简介，优雅，大气
 
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Text, Union

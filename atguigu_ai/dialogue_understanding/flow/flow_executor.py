@@ -4,8 +4,24 @@ Flow执行器
 
 负责执行Flow中的步骤。
 """
+## 本章小结
 
-from __future__ import annotations
+# 本章介绍了：
+#
+# 1. **Flow概念**：声明式定义对话流程的模板
+# 2. **7种步骤类型**：ACTION、COLLECT、CONDITION、LINK、CALL、SET_SLOT、END
+# 3. **Flow定义语法**：YAML格式，支持条件分支、嵌套动作
+# 4. **FlowLoader**：从文件/目录加载Flow
+# 5. **FlowExecutor**：执行Flow步骤，管理状态转换
+# 6. **条件表达式**：支持相等、不等、布尔判断
+#
+# **核心要点**：
+#
+# - Flow是对话流程的"蓝图"
+# - FlowStep是Flow中的"工序"
+# - FlowExecutor是"调度员"，决定执行哪个工序
+# - next字段支持简单字符串、条件列表、嵌套动作
+# from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field

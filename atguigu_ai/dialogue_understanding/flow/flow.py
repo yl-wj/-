@@ -4,7 +4,7 @@ Flow定义
 
 定义对话流程的数据结构。
 """
-
+#Flow说明，已阅读完毕
 from __future__ import annotations
 
 from dataclasses import dataclass, field

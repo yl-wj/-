@@ -5,7 +5,7 @@ domain - 领域定义
 定义对话系统的领域(Domain)，包括槽位、动作、响应模板等。
 Domain是对话系统配置的核心，描述了系统能够处理的对话范围。
 """
-
+#阅读完毕，最终domain的yaml文件会被配置为一个字典，包含槽位、动作、响应模板等，最终要的就是字典的深度合并
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Text, Union
@@ -115,6 +115,7 @@ class Domain:
     
     def _add_default_actions(self) -> None:
         """添加系统默认动作"""
+        #这是个集合，不能重复添加
         default_actions = {
             ACTION_LISTEN,
             ACTION_RESTART,

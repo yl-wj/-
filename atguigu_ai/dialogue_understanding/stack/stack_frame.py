@@ -4,7 +4,7 @@
 
 定义对话栈中的各种帧类型。
 """
-
+#栈帧说明，已阅读完毕
 from __future__ import annotations
 
 import dataclasses

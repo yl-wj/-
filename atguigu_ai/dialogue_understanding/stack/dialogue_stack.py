@@ -5,7 +5,7 @@
 管理对话上下文的栈结构，支持Flow嵌套、中断和恢复。
 """
 
-#阅读完毕
+#对话栈说明，阅读完毕
 
 from __future__ import annotations
 

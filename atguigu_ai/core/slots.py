@@ -25,6 +25,15 @@ from atguigu_ai.shared.constants import (
 )
 from atguigu_ai.shared.exceptions import InvalidSlotValueError
 
+#槽位类型说明
+# | 类型              | 说明     | 验证规则             | 示例         |
+# | ----------------- | -------- | -------------------- | ------------ |
+# | `TextSlot`        | 文本槽位 | 必须是字符串         | 订单号、地址 |
+# | `BoolSlot`        | 布尔槽位 | 必须是布尔值         | 是否确认     |
+# | `FloatSlot`       | 数值槽位 | 必须是数字，可设范围 | 金额、数量   |
+# | `ListSlot`        | 列表槽位 | 必须是列表           | 商品列表     |
+# | `CategoricalSlot` | 分类槽位 | 必须在预定义值中     | 支付方式     |
+# | `AnySlot`         | 任意槽位 | 接受任何值           | 通用存储     |
 
 class SlotMappingType(str, Enum):
     """槽位映射类型。

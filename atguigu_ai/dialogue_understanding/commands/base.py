@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+#五种命令的基类，每种不同的命令都有不同的职责，正则匹配的命令和正则匹配的内容也都不一样,但是目的都是在用户的自然语言中匹配到合适的槽位内容
 """
 命令基类
 
@@ -230,6 +231,8 @@ class Command(ABC):
     
     def __hash__(self) -> int:
         """计算命令的哈希值。"""
+        #大致的长相：>>> hash("start_flow")->    -4793897260255057852
+
         return hash(self.command_name())
     
     def __eq__(self, other: object) -> bool:

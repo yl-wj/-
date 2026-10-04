@@ -74,6 +74,7 @@ class ChitChatAnswerCommand(Command):
         return r"""^(?:chitchat|ChitChat\(\))$"""
     
     @classmethod
+    #闲聊回答命令不需要匹配任何参数，直接返回命令实例
     def _from_regex_match(cls, match: re.Match) -> Optional["ChitChatAnswerCommand"]:
         """从正则匹配创建命令。"""
         return ChitChatAnswerCommand()

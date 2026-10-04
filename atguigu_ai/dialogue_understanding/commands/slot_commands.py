@@ -4,7 +4,7 @@
 
 包含槽位设置等命令。
 """
-
+#阅读完毕
 from __future__ import annotations
 
 import re

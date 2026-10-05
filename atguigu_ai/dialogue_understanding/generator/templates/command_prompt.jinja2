@@ -1,5 +1,8 @@
 {# 命令生成提示词模板 #}
 {# 适配本项目命令体系 #}
+{% macro jstr(value) -%}
+{{- (value | string) | replace('\\', '\\\\') | replace('"', '\\"') | replace('\n', '\\n') | replace('\r', '\\r') | replace('\t', '\\t') -}}
+{%- endmacro %}
 
 ## 任务说明
 分析当前对话上下文，生成相应的命令来启动业务流程（Flow）、提取槽位信息，或处理闲聊和知识检索请求。
@@ -9,7 +12,7 @@
 ## 可用 Flows 和槽位
 {% if flows and flows|length > 0 %}
 ```json
-{"flows":[{% for flow in flows %}{"name":"{{ flow.id }}","description":"{{ flow.description | default('') | replace('"', '\\"') }}"{% if flow.slots_to_collect %},"slots":[{% for slot in flow.slots_to_collect %}{"name":"{{ slot }}"{% if slot_info and slot in slot_info %}{% if slot_info[slot].description %},"description":"{{ slot_info[slot].description | replace('"', '\\"') }}"{% endif %}{% if slot_info[slot].type %},"type":"{{ slot_info[slot].type }}"{% endif %}{% if slot_info[slot].allowed_values %},"allowed_values":{{ slot_info[slot].allowed_values | tojson }}{% endif %}{% endif %}}{% if not loop.last %},{% endif %}{% endfor %}]{% endif %}}{% if not loop.last %},{% endif %}{% endfor %}]}
+{"flows":[{% for flow in flows %}{"name":"{{ jstr(flow.id) }}","description":"{{ jstr(flow.description or '') }}"{% if flow.slots_to_collect %},"slots":[{% for slot in flow.slots_to_collect %}{"name":"{{ jstr(slot) }}"{% if slot_info and slot in slot_info %}{% if slot_info[slot].description %},"description":"{{ jstr(slot_info[slot].description) }}"{% endif %}{% if slot_info[slot].type %},"type":"{{ jstr(slot_info[slot].type) }}"{% endif %}{% if slot_info[slot].allowed_values %},"allowed_values":{{ slot_info[slot].allowed_values | tojson }}{% endif %}{% endif %}}{% if not loop.last %},{% endif %}{% endfor %}]{% endif %}}{% if not loop.last %},{% endif %}{% endfor %}]}
 ```
 {% else %}
 当前没有定义 Flows。
@@ -20,12 +23,12 @@
 ## 可用命令
 
 ### Flow 控制命令
-* `start flow <flow_name>`: 启动一个业务流程。例如：`start flow transfer_money`
+* `start flow {flow_name}`: 启动一个业务流程。例如：`start flow transfer_money`
 * `cancel flow`: 取消当前正在执行的流程（仅当用户明确要求时使用）
-* `change flow <flow_name>`: 切换到另一个流程
+* `change flow {flow_name}`: 切换到另一个流程
 
 ### 槽位命令
-* `set slot <slot_name> <value>`: 设置槽位值。例如：`set slot user_name "张三"`
+* `set slot {slot_name} {value}`: 设置槽位值。例如：`set slot user_name "张三"`
   - 字符串值用引号包围
   - 数字直接写：`set slot amount 100`
   - 布尔值：`set slot confirmed true`
@@ -86,14 +89,14 @@
 ## 当前状态
 {% if current_flow %}
 ```json
-{"active_flow":"{{ current_flow }}"{% if current_slot %},"current_step":{"requested_slot":"{{ current_slot }}"{% if current_slot_description %},"description":"{{ current_slot_description | replace('"', '\\"') }}"{% endif %}}{% endif %}{% if flow_slots %},"slots":[{% for slot in flow_slots %}{"name":"{{ slot.name }}","value":"{{ slot.value | default('null') }}"{% if slot.type %},"type":"{{ slot.type }}"{% endif %}{% if slot.description %},"description":"{{ slot.description | replace('"', '\\"') }}"{% endif %}}{% if not loop.last %},{% endif %}{% endfor %}]{% endif %}}
+{"active_flow":"{{ jstr(current_flow) }}"{% if current_slot %},"current_step":{"requested_slot":"{{ jstr(current_slot) }}"{% if current_slot_description %},"description":"{{ jstr(current_slot_description) }}"{% endif %}}{% endif %}{% if flow_slots %},"slots":[{% for slot in flow_slots %}{"name":"{{ jstr(slot.name) }}","value":{% if slot.value is none %}null{% else %}"{{ jstr(slot.value) }}"{% endif %}{% if slot.type %},"type":"{{ jstr(slot.type) }}"{% endif %}{% if slot.description %},"description":"{{ jstr(slot.description) }}"{% endif %}}{% if not loop.last %},{% endif %}{% endfor %}]{% endif %}}
 ```
 {% if current_slot %}
 **【重要】当前正在收集槽位: `{{ current_slot }}`**
 
 收集槽位规则（必须严格遵守）：
 1. 用户的回答**必须且只能**设置到 `{{ current_slot }}` 槽位
-2. 命令格式: `set slot {{ current_slot }} <用户的回答>`
+2. 命令格式: `set slot {{ current_slot }} {用户的回答}`
 3. **严禁**设置其他槽位（即使用户提到了其他信息）
 4. **严禁**启动新流程（除非用户明确说"取消"、"不要了"、"换一个"等）
 5. 如果用户回复的是数字（如"1"、"2"），这是在选择列表中的选项
@@ -107,7 +110,7 @@
 {% else %}
 当前不在任何 Flow 中。只有先启动一个 Flow，才能设置该 Flow 的槽位。
 
-**重要规则**：启动新 Flow 时，只输出 `start flow <name>` 命令。即使对话历史中提到过相关信息（如订单号、手机号等），也**不要**同时设置槽位。让系统通过流程引导用户重新提供必要信息。
+**重要规则**：启动新 Flow 时，只输出 `start flow {name}` 命令。即使对话历史中提到过相关信息（如订单号、手机号等），也**不要**同时设置槽位。让系统通过流程引导用户重新提供必要信息。
 {% endif %}
 
 ---

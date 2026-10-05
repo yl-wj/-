@@ -58,6 +58,14 @@ class CommandParser:
     
     def __init__(self):
         """初始化解析器。"""
+        # {
+        #     "start_flow": <
+        # class 'StartFlowCommand'>,
+        # "cancel_flow": <
+        # class 'CancelFlowCommand'>,
+        # "change_flow": <
+        # class 'ChangeFlowCommand'>,
+        #}
         self._command_classes = get_all_command_classes()
     
     def parse(self, text: str) -> ParseResult:
@@ -125,6 +133,10 @@ class CommandParser:
             清理后的文本
         """
         # 移除markdown代码块
+        #[\w] 是一个字符类，方括号内包含 \w，匹配一个单词字符（字母、数字、下划线）。
+        #例子text = '```python\nprint("hello")\n```'
+        # text = re.sub(r'```[\w]*\n?', '', text)
+        # 结果: 'print("hello")\n'
         text = re.sub(r'```[\w]*\n?', '', text)
         
         # 移除内联代码的反引号（如 `cannot_handle` -> cannot_handle）
@@ -182,11 +194,12 @@ class CommandParser:
         # 尝试逐个命令类的模式匹配
         for command_name, command_cls in self._command_classes.items():
             try:
-                pattern = command_cls.regex_pattern()
+                pattern = command_cls.regex_pattern() # 拿到正则字符串
                 if pattern:
-                    match = re.match(pattern, line, re.IGNORECASE)
+                    match = re.match(pattern, line, re.IGNORECASE)  # 用正则去匹配一行文本
                     if match:
-                        return command_cls._from_regex_match(match)
+                        return command_cls._from_regex_match(match)#从正则匹配结果中提取参数，创建命令对象。
+
             except (NotImplementedError, AttributeError):
                 continue
         

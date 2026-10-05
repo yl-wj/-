@@ -51,12 +51,18 @@ def parse_set_slots_payload(payload: str) -> List["Command"]:
     # 解析 key=value 对
     # 支持格式: slot=value, slot="value with spaces", slot='value'
     pattern = r'(\w+)\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^,\s]+))'
+    #\w  =  [a-zA-Z0-9_]
+    #\s  =  [ \t\n\r\f\v]
+    #[^...]   方括号内以 ^ 开头，表示"排除/取反"
+    #A|B    匹配 A 或 B，哪个先匹配到就用哪个
     for m in re.finditer(pattern, content):
         slot_name = m.group(1)
         # 取第一个非空的值（带引号或不带引号）
         slot_value = m.group(2) or m.group(3) or m.group(4)
         
         # 尝试转换数字
+        #isdigit() 是 Python 字符串方法，判断字符串是否全部由数字字符组成，返回 bool。
+
         if slot_value.isdigit():
             slot_value = int(slot_value)
         elif slot_value.lower() == 'true':

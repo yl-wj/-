@@ -233,8 +233,10 @@ class PromptBuilder:
         Returns:
             槽位描述
         """
+        # 这里slot为slot的名字，是个字符串，比如"order_id","postsale_type"
         current_slot = self._get_current_slot(tracker)
         if current_slot and domain and domain.slots:
+           #这里的slot为对象
             slot = domain.slots.get(current_slot)
             if slot:
                 return getattr(slot, "description", None)
@@ -257,6 +259,7 @@ class PromptBuilder:
             槽位状态列表
         """
         flow_slots = []
+        #active_flow只是一个代表flow名字的字符串
         active_flow = tracker.active_flow
         
         if not active_flow or not flows:
@@ -276,6 +279,7 @@ class PromptBuilder:
             return flow_slots
         
         # 获取Flow需要收集的槽位
+        ## 大概长这样→ ["order_id", "receive_id", "modify_content"]
         slots_to_collect = flow.get_slots_to_collect()
         
         for slot_name in slots_to_collect:

@@ -104,6 +104,7 @@ async def understand_node(state: "MessageProcessingState") -> Dict[str, Any]:
     
     # 1. 检测 /SetSlots payload（按钮点击，绕过 LLM）
     if input_message.strip().startswith("/SetSlots("):
+        #input_message: 用户输入消息
         logger.info("[understand_node] 检测到 /SetSlots payload，绕过 LLM 直接解析")
         commands = parse_set_slots_payload(input_message)
         
@@ -117,6 +118,7 @@ async def understand_node(state: "MessageProcessingState") -> Dict[str, Any]:
             tracker.update_with_message(user_message)
             
             # 直接处理解析出的命令
+            #command_processor就是llm_generator
             process_result = command_processor.process(commands, tracker)
             
             logger.info(

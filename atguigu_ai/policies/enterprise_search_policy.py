@@ -209,7 +209,9 @@ class EnterpriseSearchPolicy(Policy):
             HumanHandoffStackFrame as HandoffFrame,
         )
         needs_immediate_handling = isinstance(top_frame, (CompletedFrame, HandoffFrame))
-        
+        #这段代码是"防重复执行守卫"：当上一轮刚执行完业务动作（如回复了退货政策），
+        # 这一轮就放弃预测，避免机器人重复回答同一个问题。
+        # 但 action_listen（用户刚说话）和需要立即处理的栈帧（Flow完成、转人工）是例外，这两种情况必须继续处理。
         if (tracker.latest_action_name 
             and tracker.latest_action_name != "action_listen"
             and not needs_immediate_handling):

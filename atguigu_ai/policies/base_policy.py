@@ -5,6 +5,8 @@
 定义所有策略的抽象接口和通用功能。
 """
 
+#阅读完毕
+
 from __future__ import annotations
 
 from abc import ABC, abstractmethod

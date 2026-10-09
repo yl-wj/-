@@ -57,7 +57,7 @@ async def action_node(state: "MessageProcessingState") -> Dict[str, Any]:
     
     try:
         # 查找动作
-        action = get_action(action_name)
+        action = get_action(action_name)#返回的是Action类的实例对象
         
         if action is None:
             logger.warning(f"动作未找到: {action_name}")
@@ -83,8 +83,9 @@ async def action_node(state: "MessageProcessingState") -> Dict[str, Any]:
             }
         
         # 执行动作
+        #这里utter动作且没有响应，尝试使用 fallback_action
         result = await action.run(tracker, domain, **kwargs)
-        
+        #utter有可能有响应，但是是容错机制，所以这里需要判断是否有响应
         # 如果是 utter 动作但没有产生响应，尝试使用 fallback_action
         # 这是为了支持 collect 步骤中 action_ask_xxx 优先于 utter_ask_xxx 的机制
         prediction_metadata = current_prediction.metadata or {}

@@ -4,7 +4,7 @@ Action系统
 
 定义对话系统的动作（Action）基类和内置动作。
 """
-
+#介绍了动作系统的基本概念和实现，主要是靠tracker实现的，当然还有yaml文件里面的模板动作，按固定格式返回给客户
 from __future__ import annotations
 
 from abc import ABC, abstractmethod

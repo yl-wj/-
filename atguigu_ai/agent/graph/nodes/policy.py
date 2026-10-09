@@ -4,7 +4,7 @@
 
 负责调用 PolicyEnsemble 预测下一个动作。
 """
-
+#如果CommandProcessor已经确定了next_action，优先使用该动作（仅第一轮），否则调用PolicyEnsemble.predict()预测下一个动作
 from __future__ import annotations
 
 import logging

@@ -106,6 +106,7 @@ class FlowPolicy(Policy):
         
         # 检查是否有正在完成的 flow（上一轮执行了最后一个 action）
         flow_frame = tracker.dialogue_stack.top_flow_frame()
+        #清理上一轮的flow状态
         if flow_frame and flow_frame.completing:
             completed_flow = flow_frame.flow_id
             logger.debug(f"Flow {completed_flow} completing, triggering action_flow_completed")
@@ -128,7 +129,7 @@ class FlowPolicy(Policy):
         try:
             max_iterations = self.config.max_steps_per_turn
             all_events = []
-            
+            #可以反复预测，直到需要用户输入或执行动作
             for _ in range(max_iterations):
                 result = self.executor.execute_next_step(tracker)
                 all_events.extend(result.events)
@@ -204,7 +205,7 @@ class FlowPolicy(Policy):
                 
                 # 如果Flow已完成且没有动作，触发 action_flow_completed
                 if result.flow_completed:
-                    completed_flow = tracker.active_flow
+                    completed_flow = tracker.active_flow#flow的名称
                     logger.debug(f"Flow {completed_flow} completed")
                     # 在 end_flow 之前重置槽位
                     if completed_flow:

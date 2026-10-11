@@ -24,6 +24,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
+#对用户输入的消息进行处理，不断循环，一直预测和执行，知道动作执行次数超过最大次数或处于监听状态
 
 @dataclass
 class ProcessorConfig:

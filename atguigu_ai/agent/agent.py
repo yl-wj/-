@@ -38,6 +38,7 @@ from atguigu_ai.shared.yaml_loader import read_yaml_file
 from atguigu_ai.shared.config import AtguiguConfig, LLMConfig
 
 logger = logging.getLogger(__name__)
+#主要是agent把在工作目录下的所有配置文件加载进来，创建了一个agent对象，agent对象包含了所有的组件，包括消息处理图、动作注册器、策略集合、对话状态跟踪器、跟踪存储等。
 
 
 def _load_custom_actions(actions_path: Path) -> List[str]:

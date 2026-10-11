@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from atguigu_ai.core.domain import Domain
 
 logger = logging.getLogger(__name__)
-
+#把固定的流程指令解释为自然语言反馈给用户，使回复更加自然和个性化
 
 @dataclass
 class RephraserConfig:

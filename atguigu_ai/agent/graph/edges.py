@@ -13,7 +13,7 @@ from typing import Any, Dict, Literal
 from atguigu_ai.shared.constants import ACTION_LISTEN
 
 logger = logging.getLogger(__name__)
-
+#判断是直接响应还是执行动作
 
 def should_execute_action(state: Dict[str, Any]) -> Literal["action", "response"]:
     """决定是执行动作还是返回响应。

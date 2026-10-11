@@ -14,7 +14,7 @@ if TYPE_CHECKING:
     from atguigu_ai.agent.graph.state import MessageProcessingState
 
 logger = logging.getLogger(__name__)
-
+#检查执行次数是否超过最大次数
 
 async def guard_node(state: "MessageProcessingState") -> Dict[str, Any]:
     """保护节点：检查循环次数。

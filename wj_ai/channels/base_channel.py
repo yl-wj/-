@@ -4,7 +4,7 @@
 
 定义输入和输出通道的抽象接口。
 """
-
+#阅读完毕
 from __future__ import annotations
 
 from abc import ABC, abstractmethod

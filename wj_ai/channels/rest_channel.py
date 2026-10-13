@@ -4,7 +4,7 @@ REST通道
 
 基于HTTP REST API的通道实现。
 """
-
+#阅读完毕
 from __future__ import annotations
 
 import logging

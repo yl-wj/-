@@ -4,6 +4,8 @@ SocketIO通道
 
 基于Socket.IO的实时通道实现。
 """
+#阅读完毕
+
 
 from __future__ import annotations
 

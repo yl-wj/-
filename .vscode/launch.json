@@ -5,7 +5,7 @@
             "name": "Debug: 启动对话服务",
             "type": "debugpy",
             "request": "launch",
-            "module": "atguigu_ai",
+            "module": "wj_ai",
             "args": ["run", "--enable-inspect"],
             "cwd": "${workspaceFolder}",
             "env": {
@@ -18,7 +18,7 @@
             "name": "Debug: 交互式Shell",
             "type": "debugpy",
             "request": "launch",
-            "module": "atguigu_ai",
+            "module": "wj_ai",
             "args": ["shell"],
             "cwd": "${workspaceFolder}",
             "env": {

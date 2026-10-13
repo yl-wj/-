@@ -156,8 +156,8 @@ def fulltext_indexing(driver, label, property="name"):
 
 
 if __name__ == "__main__":
-    neo4j_url = "neo4j://localhost:7687"
-    neo4j_auth = ("neo4j", "REDACTED")
+    neo4j_url = os.getenv("NEO4J_URI", "neo4j://localhost:7687")
+    neo4j_auth = (os.getenv("NEO4J_USER", "neo4j"), os.getenv("NEO4J_PASSWORD", ""))
     with GraphDatabase.driver(neo4j_url, auth=neo4j_auth) as driver:
         # 1、清空处理：确保所有索引和约束都被清理干净，为后续重新创建索引做好准备
         # 清空所有约束。约束会自动创建索引，删除约束同时会删除对应的索引

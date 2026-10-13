@@ -1,2 +1,2 @@
 [console_scripts]
-atguigu = atguigu_ai.cli:main
+wj = wj_ai.cli:main

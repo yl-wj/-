@@ -6,9 +6,9 @@ build-backend = "setuptools.build_meta"
 name = "llm-customer-service"
 version = "0.1.0"
 requires-python = ">=3.10"
-# 依赖与可选依赖仍由 setup.py 从 requirements-atguigu.txt 读取，
+# 依赖与可选依赖仍由 setup.py 从 requirements-wj.txt 读取，
 # 这里声明为动态字段，避免出现两份需要同步维护的依赖清单。
 dynamic = ["dependencies", "optional-dependencies"]
 
 [project.scripts]
-atguigu = "atguigu_ai.cli:main"
+wj = "wj_ai.cli:main"

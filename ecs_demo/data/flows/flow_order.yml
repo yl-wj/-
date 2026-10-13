@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 订单Flow定义
-# 适配atguigu_ai框架语法，复刻参考实现
+# 适配wj_ai框架语法，复刻参考实现
 
 version: "3.1"
 

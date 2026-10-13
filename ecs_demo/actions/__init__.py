@@ -2,7 +2,7 @@
 """
 电商客服Demo Actions模块
 
-导出所有自定义Action供atguigu_ai框架使用。
+导出所有自定义Action供wj_ai框架使用。
 """
 
 from .action_order import (

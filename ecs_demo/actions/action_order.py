@@ -3,7 +3,7 @@
 订单相关Action
 
 实现订单查询、修改收货信息、取消订单等功能。
-适配atguigu_ai框架Action接口。
+适配wj_ai框架Action接口。
 使用 goto 槽机制统一订单查询逻辑。
 """
 
@@ -11,7 +11,7 @@ import logging
 from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 
-from atguigu_ai.agent.actions import Action, ActionResult
+from wj_ai.agent.actions import Action, ActionResult
 
 logger = logging.getLogger(__name__)
 

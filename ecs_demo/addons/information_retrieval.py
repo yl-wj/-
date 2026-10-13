@@ -40,8 +40,8 @@ from langchain_core.prompts import (
     HumanMessagePromptTemplate,
 )
 
-# 导入 atguigu_ai 基类
-from atguigu_ai.retrieval.base_retriever import InformationRetrieval, SearchResult
+# 导入 wj_ai 基类
+from wj_ai.retrieval.base_retriever import InformationRetrieval, SearchResult
 
 # 配置控制台日志
 logger = logging.getLogger("retrieval")
@@ -222,7 +222,7 @@ class GraphRAG(InformationRetrieval):
 
         # 4、配置 LLM（使用coder模型，对语法处理效果更好）
         # 保持思考模式开启，有助于 Cypher 生成/校验等复杂任务的准确性
-        model_name = "qwen3-coder-plus-2025-07-22"
+        model_name = os.getenv("GRAPHRAG_LLM_MODEL", "qwen3-coder-flash")
         dotenv.load_dotenv()
         model_api_key = os.getenv("DASHSCOPE_API_KEY")
         self.llm = ChatTongyi(model=model_name, api_key=model_api_key)

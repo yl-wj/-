@@ -1,0 +1,162 @@
+# =============================================================================
+# 一键部署：MySQL + Neo4j（含知识图谱导入）+ 初始化任务 + 应用服务（前后端）
+#
+#   首次部署（构建并启动）： docker compose up -d --build
+#   查看状态：              docker compose ps
+#   查看日志：              docker compose logs -f app
+#   停止服务：              docker compose down
+#   停止并清空数据卷：       docker compose down -v
+#
+# 端口：前端调试台/后端 API = http://localhost:5005（/inspect、/docs）
+#       Neo4j Browser = http://localhost:7474     MySQL = localhost:3306
+# =============================================================================
+name: llm-customer-service
+
+# 应用容器（init / app）的公共环境变量：指向容器网络内的 MySQL / Neo4j
+x-app-environment: &app-environment
+  MYSQL_HOST: mysql
+  MYSQL_PORT: "3306"
+  MYSQL_DB: ecs
+  MYSQL_USER: root
+  NEO4J_URI: bolt://neo4j:7687
+  NEO4J_USER: neo4j
+  EMBEDDING_MODEL: /app/ecs_demo/models/bge-base-zh-v1.5
+  # GraphRAG 生成 Cypher 用的通义模型（旧快照 qwen3-coder-plus-2025-07-22 已下线）
+  GRAPHRAG_LLM_MODEL: qwen3-coder-flash
+
+services:
+  # ------------------------- MySQL：业务数据库 -------------------------------
+  mysql:
+    image: ${MYSQL_IMAGE:-mysql:8.0}
+    container_name: ecs-mysql
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:?请在项目根目录 .env 中设置 MYSQL_PASSWORD}
+      MYSQL_DATABASE: ecs
+      TZ: Asia/Shanghai
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  # --------- Neo4j 图谱导入（一次性）：仅在数据卷为空时导入 neo4j.dump --------
+  neo4j-init:
+    image: ${NEO4J_IMAGE:-neo4j:5.26-community}
+    container_name: ecs-neo4j-init
+    restart: "no"
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        if [ -e /data/databases/neo4j/neostore ]; then
+          echo "[neo4j-init] 数据卷中已存在数据库，跳过导入"
+          exit 0
+        fi
+        if [ ! -f /import/neo4j.dump ]; then
+          echo "[neo4j-init] 未找到 /import/neo4j.dump，跳过导入（图谱将为空，可稍后手动导入）"
+          exit 0
+        fi
+        echo "[neo4j-init] 开始导入知识图谱 /import/neo4j.dump ..."
+        neo4j-admin database load neo4j --from-path=/import --overwrite-destination=true --verbose
+        code=$$?
+        chown -R neo4j:neo4j /data /logs 2>/dev/null || true
+        if [ $$code -ne 0 ]; then
+          echo "[neo4j-init] 导入失败（exit=$$code），继续以空图谱启动，可参考 DOCKER_DEPLOY.md 手动导入"
+        else
+          echo "[neo4j-init] 知识图谱导入完成"
+        fi
+        exit 0
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+      - ./docker/neo4j-import:/import
+
+  # --------------------- Neo4j：GraphRAG 知识图谱服务 -----------------------
+  neo4j:
+    image: ${NEO4J_IMAGE:-neo4j:5.26-community}
+    container_name: ecs-neo4j
+    restart: unless-stopped
+    depends_on:
+      neo4j-init:
+        condition: service_completed_successfully
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?请在项目根目录 .env 中设置 NEO4J_PASSWORD}
+      # 内存参数（按机器配置调整）
+      NEO4J_server_memory_heap_initial__size: 512m
+      NEO4J_server_memory_heap_max__size: 1G
+      NEO4J_server_memory_pagecache_size: 512m
+      # APOC 插件目录（jar 已放在 docker/neo4j-plugins，无需联网下载）
+      NEO4J_server_directories_plugins: /plugins
+      # langchain Neo4jGraph(enhanced_schema) 调用的 apoc.meta.* 属于沙箱过程，需要放开
+      NEO4J_dbms_security_procedures_unrestricted: "apoc.*"
+    ports:
+      - "${NEO4J_HTTP_PORT:-7474}:7474"
+      - "${NEO4J_BOLT_PORT:-7687}:7687"
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+      - ./docker/neo4j-plugins:/plugins
+      - ./docker/neo4j-import:/import:ro
+    healthcheck:
+      # langchain 的 Neo4jGraph(enhanced_schema=True) 依赖 APOC，GraphRAG 需要 bolt 可用
+      test: ["CMD-SHELL", "cypher-shell -a bolt://127.0.0.1:7687 -u neo4j -p \"$${NEO4J_AUTH#*/}\" 'RETURN 1;' >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 15s
+      retries: 20
+      start_period: 60s
+
+  # ------- 初始化（一次性）：MySQL 建库建表造数 + Neo4j 向量/全文索引 ---------
+  init:
+    build: .
+    image: llm-customer-service:latest
+    container_name: ecs-init
+    restart: "no"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment: *app-environment
+    working_dir: /app/ecs_demo
+    command: ["python", "/app/docker/init_services.py"]
+
+  # ------------- 应用服务：后端 API + 前端调试台（/inspect） -----------------
+  app:
+    build: .
+    image: llm-customer-service:latest
+    container_name: ecs-app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+      init:
+        condition: service_completed_successfully
+    env_file:
+      - .env
+    environment: *app-environment
+    ports:
+      - "${APP_PORT:-5005}:5005"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5005/health', timeout=5)"]
+      interval: 15s
+      timeout: 10s
+      retries: 30
+      start_period: 120s
+
+volumes:
+  mysql_data:
+  neo4j_data:
+  neo4j_logs:

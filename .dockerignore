@@ -1,0 +1,17 @@
+# 构建镜像时排除（.env 内含密钥，不进镜像，由 compose 注入）
+.git
+.idea
+.vscode
+.venv
+.path-cleanup
+.neo4j-setup
+**/__pycache__
+**/*.pyc
+**/*.pyo
+*.egg-info
+.env
+**/.env
+docker/neo4j-import
+docker/neo4j-plugins
+DOCKER_DEPLOY.md
+docker-compose.yml

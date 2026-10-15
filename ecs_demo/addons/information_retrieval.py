@@ -17,7 +17,8 @@
     执行查询：在Neo4j中执行Cypher查询
     返回结果：将查询结果返回给用户
 """
-
+#http://localhost:7474/browser/preview/
+#neo4j本地地址
 import os
 import re
 import json
@@ -294,6 +295,11 @@ class GraphRAG(InformationRetrieval):
 
         logger.info("入口节点标签与实体:%s", outputs)
         return outputs
+    #RouteOutput(outputs=[
+    #RouteItem(label="SPU",       entity="华为Mate 40 pro"),   # 是哪款商品
+    #RouteItem(label="SKU",       entity="华为Mate 40 pro 8+256GB"),  # 哪款具体配置
+    #RouteItem(label="User",      entity="25"),                # 是谁在问（来自user_id）
+    # ])
 
     async def node_retrieval(self, route_res, top_k):
         """
@@ -605,10 +611,10 @@ if __name__ == "__main__":
 
     neo4j_url = "bolt://127.0.0.1:7687"
     neo4j_user = "neo4j"
-    neo4j_password = "12345678"
+    neo4j_password = os.getenv("NEO4J_PASSWORD", "Atguigu.123")
 
 
-    async def test_retrieval(query):
+    async def demo_retrieval(query):
         """测试检索过程"""
         graphrag = GraphRAG()
         graphrag.connect({
@@ -620,7 +626,7 @@ if __name__ == "__main__":
             query,
             top_k=5,
             tracker_state={
-                "slots": {"user_id": "25"},
+                "slots": {"user_id": "35"},
                 "events": [{"event": "user", "text": query}],
             },
         )
@@ -630,11 +636,11 @@ if __name__ == "__main__":
         graphrag.close()
 
 
-    query = "手机有哪些商品？"
-    # query = "白色256GB的手机有哪些？"
+    #query = "手机有哪些商品？"
+    #query = "白色256GB的手机有哪些？"
     # query = "非有机的大米有哪些，都是什么品牌的？"
-    # query = "我想找一款16英寸左右，32G内存2TB硬盘的笔记本，屏幕要求2.5K以上"
+    #query = "我想找一款16英寸左右，32G内存2TB硬盘的笔记本，屏幕要求2.5K以上"
     # query = "我之前看到过一款平板电视还不错，我记得是70多寸8K的，能帮我找下是哪个吗"
     # query = "有没有带保湿功能的润唇膏，都是什么品牌的，帮我详细介绍下"
-    # query = "帮我推荐oppo的手机"
-    asyncio.run(test_retrieval(query))
+    query = "帮我推荐oppo的手机"
+    asyncio.run(demo_retrieval(query))

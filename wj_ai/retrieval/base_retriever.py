@@ -14,7 +14,7 @@ from typing import Any, Dict, List, Optional, TYPE_CHECKING
 if TYPE_CHECKING:
     from wj_ai.retrieval.embedder import Embedder
 
-
+#阅读完毕
 @dataclass
 class Document:
     """文档类 - 向后兼容。

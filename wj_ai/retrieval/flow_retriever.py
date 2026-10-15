@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-
+#将每个flow的描述和触发条件转换为向量存储，然后可以检索最相关的flow，不是存向量数据库，是直接计算两个向量的点积，去top_k个最大的flow
 @dataclass
 class FlowDocument:
     """Flow文档。

@@ -16,7 +16,7 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
-
+#创建不同厂商的向量化器
 @dataclass
 class EmbedderConfig:
     """向量化器配置。

@@ -147,7 +147,7 @@ class ActionCheckPostsaleEligible(Action):
         
         return result
 
-
+#根据orderid查询商品信息，信息里面包含商品的类别，再根据商品类别查询适用的售后原因
 class ActionAskPostsaleReason(Action):
     """询问售后原因"""
     

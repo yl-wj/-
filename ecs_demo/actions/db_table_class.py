@@ -5,7 +5,7 @@ import decimal
 from sqlalchemy import BigInteger, Column, DECIMAL, Enum, ForeignKeyConstraint, Index, Integer, String, TIMESTAMP, Table, text
 from sqlalchemy.dialects.mysql import TINYINT
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
-
+#定义了数据库表的各种映射类
 class Base(DeclarativeBase):
     pass
 

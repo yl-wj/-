@@ -9,7 +9,7 @@ from sqlalchemy.orm import sessionmaker
 
 # 从 ecs_demo/.env 读取数据库密码，避免把密码写死在代码里
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
-
+#建立与数据库的连接，并且把数据导入了库中
 # 创建数据库引擎
 db_host = os.getenv("MYSQL_HOST", "localhost")
 db_port = int(os.getenv("MYSQL_PORT", "3306"))

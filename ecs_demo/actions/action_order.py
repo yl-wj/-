@@ -549,6 +549,7 @@ class ActionAskSetReceiveInfo(Action):
         set_receive_info = tracker.get_slot("set_receive_info")
         
         # 根据收货id，获取收货信息
+        #分支一:receive_id 是 "modify"/"modified" → "用户要新建/更新收货信息"
         if receive_id in ("modify", "modified"):
             # 从槽中获取收货信息
             receive_info = ReceiveInfo(

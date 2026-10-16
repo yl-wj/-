@@ -5,7 +5,7 @@
 实现物流查询功能。
 适配wj_ai框架Action接口，复刻参考实现。
 """
-
+#查询全部物流公司，以及指定订单的物流信息（用到了多表关联）
 import logging
 from typing import Any, Optional
 

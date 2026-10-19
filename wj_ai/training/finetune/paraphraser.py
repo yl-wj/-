@@ -4,7 +4,9 @@
 
 提供句子改写功能，用于数据增强。
 """
-
+#两种改写方式
+#1. 基于同义词替换的改写
+#2. 基于句式变换的改写
 from __future__ import annotations
 
 import logging

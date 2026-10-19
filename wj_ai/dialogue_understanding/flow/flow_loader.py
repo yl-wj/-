@@ -79,8 +79,12 @@ class FlowLoader:
         """
         logger.debug(f"Loading flows from directory: {dir_path}")
         
-        # 查找所有YAML文件
+        # 查找所有YAML文件，兼容 data/flows/ 下的项目结构
         yaml_files = list(dir_path.glob("*.yml")) + list(dir_path.glob("*.yaml"))
+        flows_dir = dir_path / "flows"
+        if flows_dir.is_dir():
+            yaml_files.extend(flows_dir.glob("*.yml"))
+            yaml_files.extend(flows_dir.glob("*.yaml"))
         
         if not yaml_files:
             logger.warning(f"No YAML files found in: {dir_path}")

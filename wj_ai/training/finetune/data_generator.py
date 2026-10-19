@@ -16,6 +16,7 @@ from typing import Any, Dict, List, Optional, TYPE_CHECKING
 if TYPE_CHECKING:
     from wj_ai.core.domain import Domain
     from wj_ai.dialogue_understanding.flow import Flow
+    from wj_ai.training.finetune.paraphraser import Paraphraser
 
 logger = logging.getLogger(__name__)
 
@@ -142,6 +143,7 @@ class FinetuneDataGenerator:
         ]
         
         # 用户消息 - 模拟触发flow的意图
+        #内容就是把flow的描述或者名称作为用户输入
         user_message = self._generate_user_message(flow, index)
         messages.append({"role": "user", "content": user_message})
         

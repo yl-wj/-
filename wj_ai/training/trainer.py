@@ -4,7 +4,7 @@
 
 负责训练对话系统模型。
 """
-
+#所谓的训练，主要是验证和打包配置文件，放到models目录下
 from __future__ import annotations
 
 import json

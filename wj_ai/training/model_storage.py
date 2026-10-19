@@ -179,7 +179,7 @@ def create_model_package(
             json.dump(metadata.as_dict(), f, ensure_ascii=False, indent=2)
         
         # 创建 tar.gz 压缩包
-        with tarfile.open(model_archive_path, "w:gz") as tar:
+        with tarfile.open(model_archive_path, "w:gz") as tar:#"w:gz"	w = 写入模式，gz = 用 gzip 压缩（即 .tar.gz）
             # 添加临时目录中的所有文件
             for item in temp_path.iterdir():
                 tar.add(item, arcname=item.name)

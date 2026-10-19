@@ -18,7 +18,7 @@ from wj_ai.shared.constants import (
     DEFAULT_DOMAIN_PATH,
 )
 from wj_ai.shared.exceptions import DomainValidationError
-from wj_ai.shared.yaml_loader import read_yaml_file, merge_yaml_files
+from wj_ai.shared.yaml_loader import read_yaml_file
 from wj_ai.core.slots import Slot, create_slot
 
 
@@ -145,11 +145,29 @@ class Domain:
         path = Path(domain_path)
         
         if path.is_dir():
-            # 目录模式：合并所有YAML文件
-            yaml_files = list(path.glob("*.yml")) + list(path.glob("*.yaml"))
+            # 目录模式：按Domain语义合并所有YAML文件
+            yaml_files = sorted(
+                list(path.glob("*.yml")) + list(path.glob("*.yaml")),
+                key=lambda file_path: file_path.name,
+            )
             if not yaml_files:
                 raise DomainValidationError(f"目录中没有找到YAML文件: {path}")
-            domain_dict = merge_yaml_files(yaml_files)
+
+            merged_domain = None
+            for yaml_file in yaml_files:
+                file_data = read_yaml_file(yaml_file)
+                if not file_data:
+                    continue
+                file_domain = cls.from_dict(file_data)
+                merged_domain = (
+                    file_domain
+                    if merged_domain is None
+                    else merged_domain.merge(file_domain)
+                )
+
+            if merged_domain is None:
+                return cls()
+            return merged_domain
         elif path.exists():
             # 单文件模式
             domain_dict = read_yaml_file(path)
@@ -334,6 +352,7 @@ class Domain:
             flows=merged_flows,
             forms=merged_forms,
             session_config={**self.session_config, **other.session_config},
+            version=other.version,
         )
     
     def __repr__(self) -> str:

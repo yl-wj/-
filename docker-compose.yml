@@ -1,5 +1,5 @@
 # =============================================================================
-# 一键部署：MySQL + Neo4j（含知识图谱导入）+ 初始化任务 + 应用服务（前后端）
+# 一键部署：MySQL + Redis + Neo4j（含知识图谱导入）+ 初始化任务 + 应用服务（前后端）
 #
 #   首次部署（构建并启动）： docker compose up -d --build
 #   查看状态：              docker compose ps
@@ -18,6 +18,7 @@ x-app-environment: &app-environment
   MYSQL_PORT: "3306"
   MYSQL_DB: ecs
   MYSQL_USER: root
+  REDIS_URL: redis://redis:6379/0
   NEO4J_URI: bolt://neo4j:7687
   NEO4J_USER: neo4j
   EMBEDDING_MODEL: /app/ecs_demo/models/bge-base-zh-v1.5
@@ -48,6 +49,23 @@ services:
       timeout: 5s
       retries: 30
       start_period: 30s
+
+  # ------------------------- Redis：会话状态存储 -----------------------------
+  redis:
+    image: ${REDIS_IMAGE:-redis:7-alpine}
+    container_name: ecs-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
 
   # --------- Neo4j 图谱导入（一次性）：仅在数据卷为空时导入 neo4j.dump --------
   neo4j-init:
@@ -140,6 +158,8 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
+      redis:
+        condition: service_healthy
       neo4j:
         condition: service_healthy
       init:
@@ -158,5 +178,6 @@ services:
 
 volumes:
   mysql_data:
+  redis_data:
   neo4j_data:
   neo4j_logs:

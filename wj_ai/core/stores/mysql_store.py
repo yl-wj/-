@@ -5,6 +5,12 @@ mysql_store - MySQL数据库存储
 将Tracker状态存储到MySQL数据库。
 适合生产环境和需要高可用、多实例部署的场景。
 """
+#搞清楚表的结构就好，表的结构如下：表名字trackers
+#4个字段：
+#sender_id VARCHAR(255) PRIMARY KEY, 会话ID，主键
+#state JSON NOT NULL, 会话状态，JSON格式
+#created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, 创建时间，默认当前时间
+#updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, 更新时间，默认当前时间，更新时自动更新
 
 import json
 from typing import Iterable, Optional, Text

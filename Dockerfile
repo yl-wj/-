@@ -57,6 +57,7 @@ ENV MYSQL_HOST=mysql \
     MYSQL_PORT=3306 \
     MYSQL_DB=ecs \
     MYSQL_USER=root \
+    REDIS_URL=redis://redis:6379/0 \
     NEO4J_URI=bolt://neo4j:7687 \
     NEO4J_USER=neo4j \
     EMBEDDING_MODEL=/app/ecs_demo/models/bge-base-zh-v1.5

@@ -22,6 +22,10 @@ if not logger.handlers:
 
 vector_dim = 768  # 嵌入向量维度
 embed_batch_size = 64  # 嵌入向量计算批次大小
+hnsw_m = int(os.getenv("NEO4J_VECTOR_HNSW_M", "16"))
+hnsw_ef_construction = int(
+    os.getenv("NEO4J_VECTOR_HNSW_EF_CONSTRUCTION", "200")
+)
 
 
 def drop_constraint(driver):
@@ -39,6 +43,84 @@ def drop_index_without_constraint(driver):
             driver.execute_query(f"drop index {record['name']} if exists")
 
 
+def _quote_identifier(identifier):
+    """安全转义 Cypher 标识符。"""
+    return f"`{identifier.replace('`', '``')}`"
+
+
+def _supports_hnsw_tuning(driver):
+    """检查 Neo4j 是否支持向量索引的 HNSW 调优参数。"""
+    try:
+        records = driver.execute_query(
+            "CALL dbms.components() YIELD versions "
+            "RETURN versions[0] AS version"
+        ).records
+        version = str(records[0]["version"])
+        match = re.match(r"(\d+)\.(\d+)", version)
+        if not match:
+            return False
+        return (int(match.group(1)), int(match.group(2))) >= (5, 23)
+    except Exception as exc:
+        logger.warning("无法读取 Neo4j 版本，使用默认 HNSW 配置: %s", exc)
+        return False
+
+
+def create_hnsw_vector_index(
+    driver,
+    name,
+    label,
+    embedding_property,
+    dimensions,
+    similarity_fn="cosine",
+):
+    """创建 HNSW 向量索引，并在 Neo4j 5.23+ 上设置图参数。"""
+    if _supports_hnsw_tuning(driver):
+        query = (
+            f"CREATE VECTOR INDEX $name IF NOT EXISTS "
+            f"FOR (n:{_quote_identifier(label)}) "
+            f"ON n.{_quote_identifier(embedding_property)} "
+            "OPTIONS { indexConfig: { "
+            "`vector.dimensions`: toInteger($dimensions), "
+            "`vector.similarity_function`: $similarity_fn, "
+            "`vector.hnsw.m`: toInteger($hnsw_m), "
+            "`vector.hnsw.ef_construction`: toInteger($hnsw_ef_construction) "
+            "} }"
+        )
+        try:
+            driver.execute_query(
+                query,
+                {
+                    "name": name,
+                    "dimensions": dimensions,
+                    "similarity_fn": similarity_fn,
+                    "hnsw_m": hnsw_m,
+                    "hnsw_ef_construction": hnsw_ef_construction,
+                },
+            )
+            logger.info(
+                "已创建 HNSW 向量索引 %s (m=%s, ef_construction=%s)",
+                name,
+                hnsw_m,
+                hnsw_ef_construction,
+            )
+            return
+        except Exception as exc:
+            logger.warning(
+                "HNSW 参数创建失败，回退到 Neo4j 默认向量索引: %s",
+                exc,
+            )
+
+    create_vector_index(
+        driver,
+        name=name,
+        label=label,
+        embedding_property=embedding_property,
+        dimensions=dimensions,
+        similarity_fn=similarity_fn,
+    )
+    logger.info("已创建默认 HNSW 向量索引 %s", name)
+
+
 # --------- 创建向量索引 ---------
 # 从环境变量读取嵌入模型路径，或使用默认路径
 from dotenv import load_dotenv
@@ -51,7 +133,7 @@ def vector_indexing(driver, label, property="name"):
     """创建向量索引，并添加嵌入向量"""
 
     # 创建向量索引
-    create_vector_index(
+    create_hnsw_vector_index(
         driver,
         name=f"{label.lower()}_vector",  # 索引的唯一名称
         label=label,  # 要索引的节点标签

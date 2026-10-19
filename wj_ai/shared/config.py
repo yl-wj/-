@@ -22,6 +22,9 @@ from wj_ai.shared.constants import (
     DEFAULT_SERVER_PORT,
     LLM_TYPE_OPENAI,
     TRACKER_STORE_JSON,
+    TRACKER_STORE_MEMORY,
+    TRACKER_STORE_MYSQL,
+    TRACKER_STORE_REDIS,
 )
 from wj_ai.shared.exceptions import (
     ConfigurationException,
@@ -162,14 +165,16 @@ class TrackerStoreConfig:
     """Tracker存储配置
     
     属性：
-        type: 存储类型 (json/mysql/memory)
+        type: 存储类型 (json/mysql/redis/memory)
         path: JSON存储路径(仅json类型)
-        url: 数据库连接URL(仅mysql类型)
+        url: 数据库连接URL(仅mysql/redis类型)
         db: 数据库名称
         host: 数据库主机
         port: 数据库端口
         username: 数据库用户名
         password: 数据库密码
+        key_prefix: Redis键前缀
+        session_expiration_time: Redis会话过期时间(秒)
     """
     type: str = TRACKER_STORE_JSON
     path: str = "trackers"
@@ -179,6 +184,8 @@ class TrackerStoreConfig:
     port: Optional[int] = None
     username: Optional[str] = None
     password: Optional[str] = None
+    key_prefix: str = "tracker:"
+    session_expiration_time: int = 3600
     
     @classmethod
     def from_dict(cls, config: Dict[str, Any]) -> "TrackerStoreConfig":
@@ -194,7 +201,32 @@ class TrackerStoreConfig:
             port=config.get("port"),
             username=config.get("username"),
             password=config.get("password"),
+            key_prefix=config.get("key_prefix", "tracker:"),
+            session_expiration_time=int(
+                config.get("session_expiration_time", 3600)
+            ),
         )
+
+    def to_store_kwargs(self) -> Dict[str, Any]:
+        """根据存储类型生成工厂参数。"""
+        if self.type == TRACKER_STORE_REDIS:
+            return {
+                "url": self.url or "redis://localhost:6379/0",
+                "key_prefix": self.key_prefix,
+                "session_expiration_time": self.session_expiration_time,
+            }
+        if self.type == TRACKER_STORE_MYSQL:
+            return {
+                "url": self.url,
+                "db": self.db,
+                "host": self.host or "localhost",
+                "port": self.port or 3306,
+                "username": self.username or "root",
+                "password": self.password or "",
+            }
+        if self.type == TRACKER_STORE_MEMORY:
+            return {}
+        return {"path": self.path}
 
 
 @dataclass

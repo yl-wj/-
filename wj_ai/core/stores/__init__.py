@@ -5,17 +5,26 @@ stores - Tracker存储系统
 提供对话状态的持久化存储，支持多种存储后端：
 - JSON: 本地文件存储，适合开发和测试
 - MySQL: 关系数据库存储，适合生产环境
+- Redis: 分布式会话存储，支持自动过期
 - Memory: 内存存储，适合临时测试
 """
-
+#创建4个Tracker存储类
 from wj_ai.core.stores.tracker_store import TrackerStore
 from wj_ai.core.stores.json_store import JsonTrackerStore
 from wj_ai.core.stores.mysql_store import MySQLTrackerStore
+from wj_ai.core.stores.redis_store import RedisTrackerStore
+from wj_ai.shared.constants import (
+    TRACKER_STORE_JSON,
+    TRACKER_STORE_MEMORY,
+    TRACKER_STORE_MYSQL,
+    TRACKER_STORE_REDIS,
+)
 
 __all__ = [
     "TrackerStore",
-    "JsonTrackerStore", 
+    "JsonTrackerStore",
     "MySQLTrackerStore",
+    "RedisTrackerStore",
     "create_tracker_store",
 ]
 
@@ -29,7 +38,7 @@ def create_tracker_store(
     工厂函数，根据类型创建对应的存储后端。
     
     参数：
-        store_type: 存储类型 (json/mysql/memory)
+        store_type: 存储类型 (json/mysql/redis/memory)
         **kwargs: 存储配置参数
         
     返回：
@@ -41,15 +50,17 @@ def create_tracker_store(
     """
     store_type = store_type.lower()
     
-    if store_type == "json":
+    if store_type == TRACKER_STORE_JSON:
         return JsonTrackerStore(**kwargs)
-    elif store_type == "mysql":
+    elif store_type == TRACKER_STORE_MYSQL:
         return MySQLTrackerStore(**kwargs)
-    elif store_type == "memory":
+    elif store_type == TRACKER_STORE_REDIS:
+        return RedisTrackerStore(**kwargs)
+    elif store_type == TRACKER_STORE_MEMORY:
         # 内存存储使用空的JSON存储实现
         return JsonTrackerStore(path=None, in_memory=True)
     else:
         raise ValueError(
             f"不支持的存储类型: {store_type}。"
-            f"支持的类型: json, mysql, memory"
+            f"支持的类型: json, mysql, redis, memory"
         )

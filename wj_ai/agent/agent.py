@@ -8,11 +8,13 @@ Agent主类
 
 from __future__ import annotations
 
+import asyncio
 import importlib
 import importlib.util
 import inspect
 import logging
 import sys
+from copy import deepcopy
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
@@ -211,6 +213,8 @@ class Agent:
             policy_ensemble=self.policy_ensemble,
             command_generator=self.command_generator,
         )
+
+        self._pending_saves: Dict[str, asyncio.Task] = {}
     
     async def handle_message(
         self,
@@ -230,6 +234,9 @@ class Agent:
         Returns:
             处理响应
         """
+        # 同一会话有后台写入时，先确保上一次状态已落盘
+        await self._flush_pending_save(sender_id)
+
         # 获取或创建Tracker
         tracker = await self.tracker_store.get_or_create_tracker(sender_id)
         
@@ -256,8 +263,8 @@ class Agent:
         node_history = final_state.get("node_history", [])
         error = final_state.get("error")
         
-        # 保存Tracker
-        await self.tracker_store.save(updated_tracker)
+        # 后台保存Tracker，不阻塞当前响应
+        self._schedule_tracker_save(updated_tracker)
         
         # 构建响应
         response = MessageResponse(
@@ -289,9 +296,11 @@ class Agent:
             loop = asyncio.new_event_loop()
             asyncio.set_event_loop(loop)
         
-        return loop.run_until_complete(
+        response = loop.run_until_complete(
             self.handle_message(message, sender_id, metadata)
         )
+        loop.run_until_complete(self.flush_pending_saves())
+        return response
     
     async def get_tracker(self, sender_id: str) -> Optional[DialogueStateTracker]:
         """获取指定用户的Tracker。
@@ -302,6 +311,7 @@ class Agent:
         Returns:
             Tracker实例，如果不存在则返回None
         """
+        await self._flush_pending_save(sender_id)
         return await self.tracker_store.retrieve(sender_id)
     
     async def reset_tracker(self, sender_id: str) -> None:
@@ -310,10 +320,91 @@ class Agent:
         Args:
             sender_id: 发送者ID
         """
+        await self._flush_pending_save(sender_id)
         tracker = await self.tracker_store.retrieve(sender_id)
         if tracker:
             tracker.restart()
-            await self.tracker_store.save(tracker)
+            self._schedule_tracker_save(tracker)
+
+    def _schedule_tracker_save(self, tracker: DialogueStateTracker) -> None:
+        """创建后台保存任务，并按会话保证写入顺序。"""
+        sender_id = tracker.sender_id
+        snapshot = deepcopy(tracker)
+        previous = self._pending_saves.get(sender_id)
+
+        async def persist() -> None:
+            if previous is not None:
+                try:
+                    await previous
+                except asyncio.CancelledError:
+                    pass
+                except Exception:
+                    pass
+            await self.tracker_store.save(snapshot)
+
+        task = asyncio.create_task(
+            persist(),
+            name=f"tracker-save-{sender_id}",
+        )
+        self._pending_saves[sender_id] = task
+        task.add_done_callback(
+            lambda completed: self._on_tracker_save_done(
+                sender_id,
+                completed,
+            )
+        )
+
+    def _on_tracker_save_done(
+        self,
+        sender_id: str,
+        task: asyncio.Task,
+    ) -> None:
+        """清理已完成任务并记录保存异常。"""
+        if self._pending_saves.get(sender_id) is task:
+            self._pending_saves.pop(sender_id, None)
+
+        try:
+            task.result()
+        except asyncio.CancelledError:
+            logger.warning("Tracker后台保存已取消: %s", sender_id)
+        except Exception as exc:
+            logger.error(
+                "Tracker后台保存失败 %s: %s",
+                sender_id,
+                exc,
+                exc_info=(type(exc), exc, exc.__traceback__),
+            )
+
+    async def _flush_pending_save(self, sender_id: str) -> None:
+        """等待指定会话的待写任务完成。"""
+        task = self._pending_saves.get(sender_id)
+        if task is None:
+            return
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
+        except Exception:
+            pass
+        finally:
+            if self._pending_saves.get(sender_id) is task:
+                self._pending_saves.pop(sender_id, None)
+
+    async def flush_pending_saves(self) -> None:
+        """等待所有后台保存任务完成。"""
+        tasks = list(self._pending_saves.values())
+        if tasks:
+            await asyncio.gather(*tasks, return_exceptions=True)
+        self._pending_saves.clear()
+
+    async def close(self) -> None:
+        """刷新待写会话，并关闭存储连接。"""
+        await self.flush_pending_saves()
+        close_store = getattr(self.tracker_store, "close", None)
+        if close_store is not None:
+            result = close_store()
+            if inspect.isawaitable(result):
+                await result
     
     def register_action(self, action: Action) -> None:
         """注册自定义动作。
@@ -518,9 +609,13 @@ class Agent:
         tracker_store_config = endpoints_config.tracker_store
         tracker_store = create_tracker_store(
             tracker_store_config.type,
-            path=tracker_store_config.path,
+            **tracker_store_config.to_store_kwargs(),
         )
-        logger.info(f"创建 TrackerStore: type={tracker_store_config.type}, path={tracker_store_config.path}")
+        logger.info(
+            "创建 TrackerStore: type=%s, url=%s",
+            tracker_store_config.type,
+            tracker_store_config.url if tracker_store_config.type == "redis" else tracker_store_config.path,
+        )
         
         # 创建策略
         from wj_ai.policies import EnterpriseSearchPolicyConfig

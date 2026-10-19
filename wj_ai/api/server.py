@@ -116,6 +116,12 @@ class WJServer:
         
         # 注册路由
         self._register_routes(app)
+
+        @app.on_event("shutdown")
+        async def shutdown_event() -> None:
+            """服务关闭前刷新待写会话并关闭存储连接。"""
+            if self.agent is not None:
+                await self.agent.close()
         
         return app
     

@@ -27,6 +27,7 @@ import jieba
 import logging
 import asyncio
 from typing import Any, Text, Dict, List, Optional
+from cachetools import TTLCache  # type: ignore[import-untyped]
 from neo4j import GraphDatabase
 from pydantic import BaseModel, Field
 from neo4j.exceptions import CypherSyntaxError
@@ -64,17 +65,21 @@ class RouteOutput(BaseModel):
     outputs: list[RouteItem]
 
 
-def get_chat_history(tracker_state: dict[str, Any], user_id) -> dict[str]:
+def get_chat_history(tracker_state: dict[str, Any], user_id) -> str:
     """从 tracker state 中提取聊天历史"""
-    chat_history = []
-    if not tracker_state or not tracker_state.get("events"):
-        return chat_history
-    for event in tracker_state.get("events"):
+    chat_history: List[str] = []
+    events = tracker_state.get("events") if tracker_state else None
+    if not events:
+        return ""
+    for event in events:
+        text = (event.get("text") or "").strip()
+        if not text:
+            continue
         if event.get("event") == "user":
-            role = "user_id=" + user_id if user_id else "user"  # 如果有user_id则为"user_id=xxx"，否则为"user"
-            chat_history.append(f"{role}:{event.get('text').strip()}")
+            role = f"user_id={user_id}" if user_id else "user"
+            chat_history.append(f"{role}:{text}")
         elif event.get("event") == "bot":
-            chat_history.append(f"bot:{event.get('text').strip()}")
+            chat_history.append(f"bot:{text}")
 
     # 返回最近5条聊天记录，用换行符连接成一个字符串。（奇数条，最后一条为用户最后的提问，前面是成对的问答）
     return "\n".join(chat_history[-5:])
@@ -83,8 +88,25 @@ def get_chat_history(tracker_state: dict[str, Any], user_id) -> dict[str]:
 class GraphRAG(InformationRetrieval):
     """继承了 InformationRetrieval 基类"""
 
-    def __init__(self, embeddings=None):
+    USER_SCOPE_SLOT_KEYS = (
+        "user_id",
+        "member_level",
+        "region",
+        "city",
+        "preferred_brand",
+    )
+
+    def __init__(
+        self,
+        embeddings=None,
+        search_cache_maxsize: int = 1000,
+        search_cache_ttl: int = 300,
+    ):
         super().__init__(embeddings)
+        self._search_cache = TTLCache(
+            maxsize=max(search_cache_maxsize, 1),
+            ttl=max(search_cache_ttl, 1),
+        )
         # 入口节点可选标签
         self.optional_label = (
             '- Category1:   一级分类，如"食品饮料"、"家用电器"、"手机"'
@@ -117,6 +139,9 @@ class GraphRAG(InformationRetrieval):
                 SystemMessagePromptTemplate.from_template(
                     "你是一个Cypher专家，正在根据入口节点信息和用户输入，参照schema生成准确无误的Cypher查询语句。"
                     "**注意：查询结果中不可以包含嵌入向量等多余属性**\n"
+                    "用户范围约束:\n{prefilter}\n"
+                    "如果存在user_id约束，涉及订单、售后、物流、收货信息等用户私有数据时，"
+                    "必须从User节点出发，并使用 `WHERE ... user_id = $user_id` 限定当前用户。\n"
                     "仅返回Cypher语句。\n"
                     "schema:\n{schema}"
                 ),
@@ -130,7 +155,9 @@ class GraphRAG(InformationRetrieval):
             [
                 SystemMessagePromptTemplate.from_template(
                     "你是一位Cypher专家，正在审查一位初级开发人员编写的Cypher语句。你需要根据schema和用户输入，检查如下内容：\n"
+                    "用户范围约束:\n{prefilter}\n"
                     "* Cypher语句中是否需要包含用户信息作为过滤条件？\n"
+                    "* 如果存在user_id约束，Cypher语句是否使用 $user_id 参数限定当前用户？\n"
                     "* Cypher语句中是否有任何语法错误？\n"
                     "* Cypher语句中的关系方向是否符合schema中的定义？\n"
                     "* Cypher语句中是否漏定义了变量或使用了未定义的变量？\n"
@@ -151,6 +178,8 @@ class GraphRAG(InformationRetrieval):
             [
                 SystemMessagePromptTemplate.from_template(
                     "你是一位Cypher专家，正在审查一位初级开发人员编写的Cypher语句。你需要根据schema以及提供的错误信息更正Cypher语句。"
+                    "用户范围约束:\n{prefilter}\n"
+                    "如果存在user_id约束，涉及用户私有数据时必须使用 $user_id 参数限定当前用户。"
                     "仅返回Cypher语句。\n"
                     "schema:\n{schema}"
                 ),
@@ -232,6 +261,120 @@ class GraphRAG(InformationRetrieval):
         self._init_embeddings()
 
         logger.info("GraphRAG 已连接到 Neo4j: %s", neo4j_url)
+
+    def _extract_user_prefilter(
+        self,
+        tracker_state: Optional[Dict[str, Any]],
+    ) -> Dict[str, Any]:
+        """从对话状态中提取用于缩小知识库范围的用户属性。"""
+        if not tracker_state:
+            return {}
+
+        prefilter: Dict[str, Any] = {}
+        for source_key in ("user_attributes", "user_profile"):
+            attributes = tracker_state.get(source_key)
+            if isinstance(attributes, dict):
+                prefilter.update(
+                    {
+                        key: value
+                        for key, value in attributes.items()
+                        if value not in (None, "")
+                    }
+                )
+
+        slots = tracker_state.get("slots") or {}
+        if isinstance(slots, dict):
+            for key in self.USER_SCOPE_SLOT_KEYS:
+                value = slots.get(key)
+                if value not in (None, ""):
+                    prefilter[key] = value
+
+        if "user_id" in prefilter:
+            prefilter["user_id"] = str(prefilter["user_id"])
+        return prefilter
+
+    def _format_prefilter(self, prefilter: Dict[str, Any]) -> str:
+        """将用户范围约束格式化为提示词文本。"""
+        if not prefilter:
+            return "无"
+        return json.dumps(
+            prefilter,
+            ensure_ascii=False,
+            sort_keys=True,
+            default=str,
+        )
+
+    def _apply_prefilter_to_routes(
+        self,
+        route_res: List[RouteItem],
+        prefilter: Dict[str, Any],
+    ) -> List[RouteItem]:
+        """使用真实用户ID覆盖LLM路由出的User实体。"""
+        user_id = prefilter.get("user_id")
+        if not user_id:
+            return route_res
+
+        return [
+            RouteItem(
+                label=item.label,
+                entity=str(user_id) if item.label == "User" else item.entity,
+            )
+            for item in route_res
+        ]
+
+    def _build_search_cache_key(
+        self,
+        query: str,
+        top_k: int,
+        chat_history: str,
+        prefilter: Dict[str, Any],
+    ) -> tuple:
+        """构造包含用户范围和对话上下文的缓存键。"""
+        return (
+            query.casefold(),
+            top_k,
+            chat_history,
+            json.dumps(
+                prefilter,
+                ensure_ascii=False,
+                sort_keys=True,
+                default=str,
+            ),
+        )
+#prefilter = {
+#     "user_id": "U10086",        # 用户ID
+#     "vip_level": "gold",        # VIP等级
+#     "region": "beijing",        # 地区
+#     ...
+# }
+    #prefilter 是用户范围约束——一个字典，包含当前用户的属性信息，用来缩小知识图谱的搜索范围，确保用户只能查到属于自己的数据
+
+    def clear_search_cache(self) -> None:
+        """清空检索结果缓存。"""
+        self._search_cache.clear()
+
+    def search_cache_info(self) -> Dict[str, Any]:
+        """返回检索缓存状态。"""
+        return {
+            "size": len(self._search_cache),
+            "maxsize": self._search_cache.maxsize,
+            "ttl": self._search_cache.ttl,
+        }
+
+    def _record_matches_prefilter(
+        self,
+        record: Dict[str, Any],
+        prefilter: Dict[str, Any],
+    ) -> bool:
+        """过滤明显属于其他用户的查询结果。"""
+        user_id = prefilter.get("user_id")
+        if not user_id:
+            return True
+
+        for key, value in record.items():
+            if key.split(".")[-1].lower() == "user_id" and value is not None:
+                return str(value) == str(user_id)
+        return True
 
     def _extract_json_from_text(self, text: str) -> str:
         """从文本中提取 JSON 部分。
@@ -391,7 +534,12 @@ class GraphRAG(InformationRetrieval):
         logger.info("入口节点:%s", retrieved_nodes)
         return retrieved_nodes
 
-    async def generate_cypher(self, query, entry_nodes):
+    async def generate_cypher(
+        self,
+        query,
+        entry_nodes,
+        prefilter: Optional[Dict[str, Any]] = None,
+    ):
         """
         Cypher语句生成：生成 Cypher 语句
         用LLM根据入口节点和用户查询生成Cypher查询语句
@@ -399,7 +547,10 @@ class GraphRAG(InformationRetrieval):
 
         # 1、填充prompt中的变量
         prompt = self.generate_cypher_prompt.format_prompt(
-            schema=self.neo4j_schema, query=query, entry_nodes=entry_nodes
+            schema=self.neo4j_schema,
+            query=query,
+            entry_nodes=entry_nodes,
+            prefilter=self._format_prefilter(prefilter or {}),
         )
 
         # 2、调用LLM
@@ -411,7 +562,13 @@ class GraphRAG(InformationRetrieval):
         logger.info("Cypher生成:%s", cypher)
         return cypher
 
-    async def validate_cypher(self, query, entry_nodes, cypher):
+    async def validate_cypher(
+        self,
+        query,
+        entry_nodes,
+        cypher,
+        prefilter: Optional[Dict[str, Any]] = None,
+    ):
         """
         Cypher语句验证：验证 Cypher 语句
         使用 LLM 验证生成的Cypher语句的语法和逻辑正确性
@@ -430,6 +587,7 @@ class GraphRAG(InformationRetrieval):
             query=query,
             cypher=cypher,
             entry_nodes=entry_nodes,
+            prefilter=self._format_prefilter(prefilter or {}),
         )
         llm_output = await self.llm.ainvoke(prompt)
 
@@ -442,7 +600,14 @@ class GraphRAG(InformationRetrieval):
         logger.info("Cypher验证:%s", errors)
         return errors
 
-    async def correct_cypher(self, query, entry_nodes, cypher, errors):
+    async def correct_cypher(
+        self,
+        query,
+        entry_nodes,
+        cypher,
+        errors,
+        prefilter: Optional[Dict[str, Any]] = None,
+    ):
         """
         Cypher语句校正：校正 Cypher 语句
         使用 LLM 进行校正：如果验证失败，则根据错误信息校正Cypher语句。
@@ -455,6 +620,7 @@ class GraphRAG(InformationRetrieval):
             cypher=cypher,
             entry_nodes=entry_nodes,
             errors=errors,
+            prefilter=self._format_prefilter(prefilter or {}),
         )
 
         # 2、调用LLM
@@ -555,32 +721,59 @@ class GraphRAG(InformationRetrieval):
         if not query:
             return []
 
-        # 获取用户ID
-        user_id = None
-        if tracker_state:
-            user_id = tracker_state.get("slots", {}).get("user_id")
+        # 提取用户范围约束
+        prefilter = self._extract_user_prefilter(tracker_state)
+        user_id = prefilter.get("user_id")
         # 获取聊天历史
         chat_history = get_chat_history(tracker_state, user_id) if tracker_state else query
+        cache_key = self._build_search_cache_key(
+            query,
+            top_k,
+            chat_history,
+            prefilter,
+        )
+        cached_results = self._search_cache.get(cache_key)
+        if cached_results is not None:
+            logger.info("检索缓存命中: %s", query)
+            return list(cached_results)
+
         # 获取入口节点标签
         route_res = await self.route_label(chat_history)
+        route_res = self._apply_prefilter_to_routes(route_res, prefilter)
         # 检索入口节点
         entry_nodes = await self.node_retrieval(route_res, 10)
         # 生成 Cypher 语句
-        cypher = await self.generate_cypher(query, entry_nodes)
+        cypher = await self.generate_cypher(query, entry_nodes, prefilter)
         # 验证 Cypher 语句
-        errors = await self.validate_cypher(query, entry_nodes, cypher)
+        errors = await self.validate_cypher(
+            query,
+            entry_nodes,
+            cypher,
+            prefilter,
+        )
         # 校正 Cypher 语句
         if errors:
-            cypher = await self.correct_cypher(query, entry_nodes, cypher, errors)
+            cypher = await self.correct_cypher(
+                query,
+                entry_nodes,
+                cypher,
+                errors,
+                prefilter,
+            )
         # 校正关系方向。如果某个关系和其反向关系都不合法，会返回空字符串
         cypher = self.cypher_corrector(cypher)
         logger.info("Cypher校正:%s", cypher)
         # 执行 Cypher 语句
         results = []
+        query_params = {}
+        if user_id:
+            query_params["user_id"] = str(user_id)
         try:
-            records = self.driver.execute_query(cypher).records
+            records = self.driver.execute_query(cypher, query_params).records
             for rec in records:
                 record_dict = dict(rec)
+                if not self._record_matches_prefilter(record_dict, prefilter):
+                    continue
                 # 格式化为自然语言文本
                 text = self._format_record_as_text(record_dict)
                 # 确定数据来源
@@ -588,11 +781,17 @@ class GraphRAG(InformationRetrieval):
                 # 构建 SearchResult，设置友好的 text 和 metadata
                 results.append(SearchResult(
                     text=text,
-                    metadata={"source": source, "raw_data": record_dict},
+                    metadata={
+                        "source": source,
+                        "raw_data": record_dict,
+                        "prefilter": prefilter,
+                    },
                     score=1.0
                 ))
         except Exception as e:
             logger.warning("执行Cypher语句异常: %s", e)
+        if results:
+            self._search_cache[cache_key] = list(results)
         logger.info("检索结果: %s", results)
         return results
 

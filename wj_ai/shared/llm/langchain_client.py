@@ -10,8 +10,13 @@ langchain_client - 统一LLM客户端
 - anthropic: Anthropic Claude
 """
 
+import asyncio
+import hashlib
+import json
 import time
-from typing import Any, Dict, List, Optional
+from collections import OrderedDict
+from dataclasses import replace
+from typing import Any, AsyncIterator, Dict, List, Optional
 
 from wj_ai.shared.llm.base_client import LLMClient, LLMResponse
 from wj_ai.shared.exceptions import (
@@ -59,14 +64,16 @@ class LangChainClient(LLMClient):
     
     def __init__(
         self,
-        type: str = "openai",
-        model: str = "gpt-3.5-turbo",
+        type: str = "qwen",
+        model: str = "qwen-plus",
         api_key: str = "",
         api_base: Optional[str] = None,
         temperature: float = 0.0,
         max_tokens: int = 1024,
         timeout: int = 30,
         enable_thinking: bool = False,
+        cache_enabled: bool = True,
+        cache_size: int = 1000,
         **kwargs: Any,
     ) -> None:
         """初始化LLM客户端
@@ -86,6 +93,8 @@ class LangChainClient(LLMClient):
             enable_thinking: 启用深度思考/推理模式
                 - qwen类型：DashScope原生支持
                 - openai类型+api_base：通过chat_template_kwargs传递(vLLM)
+            cache_enabled: 是否启用响应缓存
+            cache_size: 响应缓存的最大条目数
             **kwargs: 额外配置参数（如azure_endpoint, api_version等）
         """
         super().__init__(
@@ -101,6 +110,11 @@ class LangChainClient(LLMClient):
         self.type = type.lower()
         self.enable_thinking = enable_thinking
         self._llm = None
+        self._cache_enabled = cache_enabled and cache_size > 0
+        self._cache_size = max(cache_size, 0)
+        self._response_cache: OrderedDict[str, LLMResponse] = OrderedDict()
+        self._cache_hits = 0
+        self._cache_misses = 0
         
         # 验证类型
         if self.type not in self.SUPPORTED_TYPES:
@@ -274,6 +288,79 @@ class LangChainClient(LLMClient):
         
         return result
     
+    def _build_cache_key(
+        self,
+        messages: List[Dict[str, str]],
+        kwargs: Dict[str, Any],
+    ) -> str:
+        """根据模型配置、消息和请求参数生成稳定缓存键。"""
+        payload = {
+            "model": self.model,
+            "temperature": self.temperature,
+            "max_tokens": self.max_tokens,
+            "enable_thinking": self.enable_thinking,
+            "messages": messages,
+            "kwargs": kwargs,
+        }
+        serialized = json.dumps(
+            payload,
+            ensure_ascii=False,
+            sort_keys=True,
+            default=str,
+        )
+        return hashlib.sha256(serialized.encode("utf-8")).hexdigest()
+
+    def _get_cached_response(self, cache_key: str) -> Optional[LLMResponse]:
+        """读取缓存响应，并按LRU顺序更新访问位置。"""
+        if not self._cache_enabled:
+            return None
+
+        cached = self._response_cache.get(cache_key)
+        if cached is None:
+            self._cache_misses += 1
+            return None
+
+        self._response_cache.move_to_end(cache_key)
+        self._cache_hits += 1
+        return replace(
+            cached,#复制一个cached实例，只改变latency和metadata字段
+            latency=0.0,
+            metadata={**cached.metadata, "cache_hit": True},
+        )
+
+    def _store_cached_response(self, cache_key: str, response: LLMResponse) -> None:
+        """保存响应副本，并淘汰最久未使用的缓存条目。"""
+        if not self._cache_enabled:
+            return
+
+        self._response_cache[cache_key] = LLMResponse(
+            content=response.content,
+            model=response.model,
+            usage=dict(response.usage),
+            latency=response.latency,
+            metadata=dict(response.metadata),
+        )
+        self._response_cache.move_to_end(cache_key)
+
+        while len(self._response_cache) > self._cache_size:
+            self._response_cache.popitem(last=False)
+
+    def clear_cache(self) -> None:
+        """清空响应缓存及命中统计。"""
+        self._response_cache.clear()
+        self._cache_hits = 0
+        self._cache_misses = 0
+
+    def cache_stats(self) -> Dict[str, Any]:
+        """返回当前缓存状态。"""
+        return {
+            "enabled": self._cache_enabled,
+            "size": len(self._response_cache),
+            "max_size": self._cache_size,
+            "hits": self._cache_hits,
+            "misses": self._cache_misses,
+        }
+
     async def complete(
         self,
         messages: List[Dict[str, str]],
@@ -288,6 +375,17 @@ class LangChainClient(LLMClient):
         返回：
             LLMResponse对象
         """
+        use_cache = kwargs.pop("use_cache", True)
+        cache_key = (
+            self._build_cache_key(messages, kwargs)
+            if use_cache
+            else ""
+        )
+        if use_cache:
+            cached = self._get_cached_response(cache_key)
+            if cached is not None:
+                return cached
+
         llm = self._get_llm()
         langchain_messages = self._convert_messages(messages)
         
@@ -300,7 +398,10 @@ class LangChainClient(LLMClient):
         
         latency = time.time() - start_time
         
-        return self._parse_response(response, latency)
+        result = self._parse_response(response, latency)
+        if use_cache:
+            self._store_cached_response(cache_key, result)
+        return result
     
     def complete_sync(
         self,
@@ -316,6 +417,17 @@ class LangChainClient(LLMClient):
         返回：
             LLMResponse对象
         """
+        use_cache = kwargs.pop("use_cache", True)
+        cache_key = (
+            self._build_cache_key(messages, kwargs)
+            if use_cache
+            else ""
+        )
+        if use_cache:
+            cached = self._get_cached_response(cache_key)
+            if cached is not None:
+                return cached
+
         llm = self._get_llm()
         langchain_messages = self._convert_messages(messages)
         
@@ -328,7 +440,111 @@ class LangChainClient(LLMClient):
         
         latency = time.time() - start_time
         
-        return self._parse_response(response, latency)
+        result = self._parse_response(response, latency)
+        if use_cache:
+            self._store_cached_response(cache_key, result)
+        return result
+
+    async def batch_complete(
+        self,
+        batch: List[List[Dict[str, str]]],
+        max_concurrency: int = 5,
+        **kwargs: Any,
+    ) -> List[LLMResponse]:
+        """并发处理多组消息，并保持结果顺序与输入一致。
+
+        参数：
+            batch: 多组消息列表
+            max_concurrency: 最大并发请求数
+            **kwargs: 传递给complete的额外参数
+
+        返回：
+            LLMResponse对象列表
+        """
+        if max_concurrency < 1:
+            raise ValueError("max_concurrency必须大于0")
+        if not batch:
+            return []
+
+        semaphore = asyncio.Semaphore(max_concurrency)
+
+        async def run(messages: List[Dict[str, str]]) -> LLMResponse:
+            async with semaphore:
+                return await self.complete(messages, **kwargs)
+
+        return list(await asyncio.gather(*(run(messages) for messages in batch)))
+
+    async def stream(
+        self,
+        messages: List[Dict[str, str]],
+        **kwargs: Any,
+    ) -> AsyncIterator[str]:
+        """流式生成文本，逐块返回模型输出。
+
+        参数：
+            messages: 消息列表
+            **kwargs: 额外参数；use_cache=False可绕过缓存
+
+        返回：
+            文本块的异步迭代器
+        """
+        use_cache = kwargs.pop("use_cache", True)
+        cache_key = (
+            self._build_cache_key(messages, kwargs)
+            if use_cache
+            else ""
+        )
+        if use_cache:
+            cached = self._get_cached_response(cache_key)
+            if cached is not None:
+                if cached.content:
+                    yield cached.content
+                return
+
+        llm = self._get_llm()
+        langchain_messages = self._convert_messages(messages)
+        start_time = time.time()
+        chunks: List[str] = []
+
+        try:
+            async for chunk in llm.astream(langchain_messages):
+                content = self._extract_text_content(
+                    getattr(chunk, "content", chunk)
+                )
+                if content:
+                    chunks.append(content)
+                    yield content
+        except Exception as e:
+            self._handle_error(e)
+
+        if use_cache and chunks:
+            self._store_cached_response(
+                cache_key,
+                LLMResponse(
+                    content="".join(chunks),
+                    model=self.model,
+                    latency=time.time() - start_time,
+                    metadata={"streamed": True},
+                ),
+            )
+
+    def _extract_text_content(self, content: Any) -> str:
+        """从LangChain文本或内容块中提取字符串内容。"""
+        if content is None:
+            return ""
+        if isinstance(content, str):
+            return content
+        if isinstance(content, dict):
+            text = content.get("text")
+            return text if isinstance(text, str) else ""
+        if isinstance(content, list):
+            parts = []
+            for item in content:
+                text = self._extract_text_content(item)
+                if text:
+                    parts.append(text)
+            return "".join(parts)
+        return str(content)
     
     def _parse_response(self, response: Any, latency: float) -> LLMResponse:
         """解析LangChain响应
@@ -341,7 +557,9 @@ class LangChainClient(LLMClient):
             LLMResponse对象
         """
         try:
-            content = response.content if hasattr(response, 'content') else str(response)
+            content = self._extract_text_content(
+                getattr(response, "content", response)
+            )
             
             # 提取Token用量信息
             usage = {}

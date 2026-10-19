@@ -5,7 +5,7 @@ json_store - JSON文件存储
 将Tracker状态以JSON文件格式存储到本地文件系统。
 适合开发、测试和小规模部署场景。
 """
-
+#一个session_id对应一个Tracker,Tracker的状态保存为一个JSON文件,里面的内容是对话的历史记录
 import json
 import os
 from pathlib import Path

@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 @click.option(
     "--model", "-m",
     type=click.Path(exists=True),
-    default=".",
+    default=".",#从当前工作目录开始读取模型或项目目录
     help="模型或项目目录路径",
 )
 @click.option(
@@ -115,25 +115,37 @@ def export_command(
         raise SystemExit(1)
 
 
+def _resolve_domain_path(source: Path) -> Path:
+    """Resolve a domain file or a directory containing domain YAML files."""
+    candidates = (
+        source / "domain.yml",
+        source / "domain.yaml",
+        source / "domain",
+    )
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
+
+    raise FileNotFoundError(
+        f"未找到 domain 文件或目录: {source} "
+        "(期望 domain.yml、domain.yaml 或 domain/)"
+    )
+
+
 def _export_json(source: Path, output: Path) -> None:
     """导出为JSON格式。"""
     from wj_ai.core.domain import Domain
     
-    domain_file = source / "domain.yml"
-    if not domain_file.exists():
-        domain_file = source / "domain.yaml"
-    
-    if not domain_file.exists():
-        raise FileNotFoundError(f"未找到domain文件: {source}")
+    domain_file = _resolve_domain_path(source)
     
     click.echo("加载domain...")
-    domain = Domain.from_yaml(str(domain_file))
+    domain = Domain.load(str(domain_file))
     
     click.echo("导出JSON...")
     output.parent.mkdir(parents=True, exist_ok=True)
     
     with open(output, "w", encoding="utf-8") as f:
-        json.dump(domain.as_dict(), f, ensure_ascii=False, indent=2)
+        json.dump(domain.to_dict(), f, ensure_ascii=False, indent=2)
 
 
 def _export_directory(
@@ -146,13 +158,14 @@ def _export_directory(
     click.echo("创建导出目录...")
     output.mkdir(parents=True, exist_ok=True)
     
-    # 复制domain
-    for domain_file in ["domain.yml", "domain.yaml"]:
-        src = source / domain_file
-        if src.exists():
-            click.echo(f"  复制 {domain_file}")
-            shutil.copy2(src, output / domain_file)
-            break
+    # 复制domain（支持单文件或拆分目录）
+    domain_path = _resolve_domain_path(source)
+    if domain_path.is_dir():
+        click.echo("  复制 domain/")
+        shutil.copytree(domain_path, output / "domain", dirs_exist_ok=True)
+    else:
+        click.echo(f"  复制 {domain_path.name}")
+        shutil.copy2(domain_path, output / domain_path.name)
     
     # 复制配置
     if include_config:

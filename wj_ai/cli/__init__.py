@@ -27,7 +27,7 @@ class WJCLI(click.Group):
     
     def format_help(self, ctx: click.Context, formatter: click.HelpFormatter) -> None:
         """格式化帮助信息。"""
-        formatter.write_paragraph()
+        formatter.write_paragraph()#：写入一个空行（段落分隔）
         formatter.write_text(
             "WJ AI - 教学版对话系统 CLI\n"
             "LLM驱动的对话系统，用于学习和教学。"
@@ -104,7 +104,7 @@ def main(args: Optional[list] = None) -> None:
     # 用户可在工程根目录放置 .env 文件配置 API KEY 等环境变量
     cwd = Path.cwd()
     env_file = cwd / ".env"
-    if env_file.exists():
+    if env_file.exists(): 
         dotenv.load_dotenv(env_file)
     else:
         # 如果当前目录没有，尝试默认搜索

@@ -4,7 +4,7 @@ wj_ai init命令
 
 用于初始化新的对话系统项目，创建项目结构和模板文件。
 """
-
+#给开发者的
 import os
 import sys
 import shutil

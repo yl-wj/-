@@ -4,7 +4,7 @@
 
 提供命令行交互式对话测试。
 """
-
+#测试多轮对话
 from __future__ import annotations
 
 import asyncio
@@ -188,10 +188,11 @@ class InteractiveShell:
         """处理用户消息。"""
         try:
             # 发送消息到Agent
-            responses = await self.agent.handle_message(
+            response = await self.agent.handle_message(
                 message=text,
                 sender_id=self.sender_id,
             )
+            responses = response.messages
             
             # 显示响应
             for response in responses:

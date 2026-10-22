@@ -258,7 +258,7 @@ class WJServer:
             if not self.agent:
                 raise HTTPException(status_code=503, detail="Agent not ready")
             
-            return self.agent.domain.as_dict()
+            return self.agent.domain.to_dict()
         
         @app.get("/api/flows")
         async def get_flows():

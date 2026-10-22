@@ -4,7 +4,7 @@
 
 用于命令行交互的通道。
 """
-#阅读完毕
+#阅读完毕，开发者测试玩玩的
 from __future__ import annotations
 
 import asyncio

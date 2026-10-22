@@ -90,7 +90,7 @@ class LLMConfig:
         extra: 额外配置参数(如azure_endpoint, api_version等)
     """
     type: str = LLM_TYPE_OPENAI
-    model: str = "gpt-3.5-turbo"
+    model: str = "qwen-plus-1.5"
     api_key: str = ""
     api_base: Optional[str] = None
     temperature: float = DEFAULT_LLM_TEMPERATURE
@@ -114,7 +114,7 @@ class LLMConfig:
         
         return cls(
             type=config.get("type", LLM_TYPE_OPENAI),
-            model=config.get("model", "gpt-3.5-turbo"),
+            model=config.get("model", "qwen-plus-1.5"),
             api_key=config.get("api_key", ""),
             api_base=config.get("api_base"),
             temperature=config.get("temperature", DEFAULT_LLM_TEMPERATURE),

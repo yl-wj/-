@@ -7,7 +7,7 @@ yaml_loader - YAML文件安全加载器
 """
 #YAML加载器说明，已阅读完毕
 #里面字典的递归合并写得真漂亮，简介，优雅，大气
-
+#读取YAML文件，返回解析后的字典
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Text, Union
 

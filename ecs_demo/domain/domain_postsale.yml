@@ -12,7 +12,7 @@ slots:
   
   postsale_type:
     type: text
-    description: 售后类型（退货/换货）
+    description: 售后类型（退款/退货/换货）
   
   postsale_reason:
     type: text
@@ -21,7 +21,14 @@ slots:
 # 售后相关响应
 responses:
   utter_ask_postsale_type:
-    - text: "请选择售后类型：\n1. 退货退款\n2. 换货"
+    - text: "请选择售后类型：\n1. 退款 - 仅退款不退货\n2. 退货 - 退货并退款\n3. 换货 - 退回商品换新"
+      buttons:
+        - title: "1. 退款"
+          payload: "/SetSlots(postsale_type=退款)"
+        - title: "2. 退货"
+          payload: "/SetSlots(postsale_type=退货)"
+        - title: "3. 换货"
+          payload: "/SetSlots(postsale_type=换货)"
   
   utter_ask_postsale_reason:
     - text: "请说明您申请售后的原因："

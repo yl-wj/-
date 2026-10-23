@@ -341,7 +341,18 @@
             console.warn('Mermaid 初始化失败:', e);
         }
         
-        let sessionId = 'inspect-' + Date.now();
+        const sessionStorageKey = 'wj-ai-inspect-session-id';
+
+        function createSessionId() {
+            const id = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+                ? crypto.randomUUID()
+                : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+            return 'inspect-' + id;
+        }
+
+        // 同一标签页刷新后复用会话 ID，聊天记录仍从后端 Tracker 读取。
+        let sessionId = sessionStorage.getItem(sessionStorageKey) || createSessionId();
+        sessionStorage.setItem(sessionStorageKey, sessionId);
         let ws = null;
         let flows = [];
         let currentFlowId = null;
@@ -351,11 +362,11 @@
         // WebSocket 连接
         function connect() {
             ws = new WebSocket(`ws://${location.host}/api/stream`);
-            ws.onopen = () => {
+            ws.onopen = async () => {
                 document.getElementById('status').textContent = 'Connected';
                 document.getElementById('status').className = 'status connected';
                 ws.send(JSON.stringify({type: 'connect', session_id: sessionId}));
-                refreshState();
+                await refreshState(true);
             };
             ws.onmessage = (event) => {
                 const data = JSON.parse(event.data);
@@ -430,7 +441,8 @@
         
         // 新建对话
         function newConversation() {
-            sessionId = 'inspect-' + Date.now();
+            sessionId = createSessionId();
+            sessionStorage.setItem(sessionStorageKey, sessionId);
             document.getElementById('chat-box').innerHTML = '';
             document.getElementById('flow-history').innerHTML = '';
             document.getElementById('slots-table').innerHTML = '';
@@ -439,6 +451,8 @@
             document.getElementById('flow-count').textContent = '0 flows';
             document.getElementById('flow-diagram').innerHTML = '<div class="no-flow"><div>选择左侧的 Flow 查看图形</div></div>';
             currentFlowId = null;
+            currentFlowIndex = null;
+            trackerData = null;
             if (ws && ws.readyState === WebSocket.OPEN) {
                 ws.send(JSON.stringify({type: 'connect', session_id: sessionId}));
             }
@@ -472,12 +486,31 @@
         }
         
         // 刷新状态
-        async function refreshState() {
+        async function refreshState(restoreChat = false) {
+            const requestedSessionId = sessionId;
             try {
-                const resp = await fetch(`/api/tracker/${sessionId}/full`);
+                const resp = await fetch(`/api/tracker/${encodeURIComponent(requestedSessionId)}/full`);
                 if (resp.ok) {
-                    trackerData = await resp.json();
+                    const data = await resp.json();
+                    // 新建对话后，忽略旧会话尚未返回的请求。
+                    if (requestedSessionId !== sessionId) return;
+                    trackerData = data;
                     updateUI(trackerData);
+                    if (restoreChat) {
+                        // 重连时已有消息则保留，避免重复插入或覆盖刚收到的回复。
+                        if (document.getElementById('chat-box').childElementCount === 0) {
+                            (data.events || []).forEach(evt => {
+                                if (evt.event === 'user' || evt.event === 'bot') {
+                                    if (evt.text || (evt.buttons && evt.buttons.length)) {
+                                        addMessage(evt.text || '', evt.event, evt.buttons || []);
+                                    }
+                                }
+                            });
+                        }
+                        if (data.slots && data.slots.user_id != null) {
+                            document.getElementById('user-id-input').value = data.slots.user_id;
+                        }
+                    }
                 }
             } catch (e) {
                 console.error('Error refreshing state:', e);

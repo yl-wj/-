@@ -264,7 +264,7 @@ class Agent:
         error = final_state.get("error")
         
         # 后台保存Tracker，不阻塞当前响应
-        self._schedule_tracker_save(updated_tracker)
+        self._schedule_tracker_save(updated_tracker)#这是吧tracker保存到数据库
         
         # 构建响应
         response = MessageResponse(

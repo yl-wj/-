@@ -317,6 +317,7 @@ class WJServer:
                         events.append({
                             "event": "bot",
                             "text": bot_msg.text,
+                            "buttons": bot_msg.data.get("buttons", []),
                             "timestamp": getattr(bot_msg, 'timestamp', None),
                         })
                 

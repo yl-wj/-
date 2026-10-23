@@ -134,13 +134,8 @@ class ActionCheckPostsaleEligible(Action):
                         result.add_response("抱歉，该订单已超过7天售后期限。")
                         return result
                 
-                msg = f"订单 {order_id} 符合售后条件。\n"
-                msg += "请选择售后类型：\n"
-                msg += "1. 退款 - 仅退款不退货\n"
-                msg += "2. 退货 - 退货并退款\n"
-                msg += "3. 换货 - 退回商品换新\n"
-                
-                result.add_response(msg)
+                # 售后类型由后续 collect_type 步骤统一询问。
+                result.add_response(f"订单 {order_id} 符合售后条件。")
         except Exception as e:
             logger.error(f"检查售后资格失败: {e}")
             result.add_response("检查售后资格时出错，请稍后重试。")

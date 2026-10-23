@@ -25,3 +25,4 @@ docker/neo4j-plugins/unused/
 .neo4j-setup/
 .path-cleanup/
 *.log
+ecs_demo/.sample-data/

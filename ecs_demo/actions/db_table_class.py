@@ -89,6 +89,14 @@ class UserInfo(Base):
     __table_args__ = {'comment': '用户信息表'}
 
     user_id: Mapped[str] = mapped_column(String(50), primary_key=True, comment='用户ID')
+    user_name: Mapped[Optional[str]] = mapped_column(String(50), comment='用户姓名')
+    phone: Mapped[Optional[str]] = mapped_column(String(20), comment='联系电话')
+    email: Mapped[Optional[str]] = mapped_column(String(100), comment='电子邮箱')
+    gender: Mapped[Optional[str]] = mapped_column(String(10), comment='性别')
+    register_time: Mapped[Optional[datetime.datetime]] = mapped_column(TIMESTAMP, comment='注册时间')
+    last_login_time: Mapped[Optional[datetime.datetime]] = mapped_column(TIMESTAMP, comment='最近登录时间')
+    member_level: Mapped[Optional[str]] = mapped_column(String(20), comment='会员等级')
+    user_status: Mapped[Optional[str]] = mapped_column(String(20), comment='账号状态')
 
     logistics_complaints_record: Mapped[list['LogisticsComplaintsRecord']] = relationship('LogisticsComplaintsRecord', back_populates='user')
     receive_info: Mapped[list['ReceiveInfo']] = relationship('ReceiveInfo', back_populates='user')
@@ -254,7 +262,8 @@ class Postsale(Base):
     postsale_status: Mapped[str] = mapped_column(String(20), nullable=False, comment='售后状态')
     receive_id: Mapped[str] = mapped_column(String(50), nullable=False, comment='收货信息ID')
     complete_time: Mapped[Optional[datetime.datetime]] = mapped_column(TIMESTAMP, comment='完成时间')
-    refund_amount: Mapped[Optional[decimal.Decimal]] = mapped_column(DECIMAL(10, 2), server_default=text("'0.00'"), comment='退款金额')
+    # 换货没有退款金额，显式 None 必须保存为 SQL NULL，不能被服务端默认值 0 覆盖。
+    refund_amount: Mapped[Optional[decimal.Decimal]] = mapped_column(DECIMAL(10, 2).evaluates_none(), server_default=text("'0.00'"), comment='退款金额')
     postsale_type: Mapped[Optional[str]] = mapped_column(Enum('退款', '退货', '换货'), comment='售后类型')
 
     logistics: Mapped[list['Logistics']] = relationship('Logistics', secondary='postsale_logistics', back_populates='postsale')

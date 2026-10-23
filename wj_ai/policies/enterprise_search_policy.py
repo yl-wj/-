@@ -76,6 +76,7 @@ class EnterpriseSearchPolicy(Policy):
     """
     
     DEFAULT_PRIORITY = 50
+    CHITCHAT_HISTORY_TURNS = 5
     
     # RAG提示词模板
     RAG_PROMPT_TEMPLATE = """你是一个专业的客服助手，正在根据知识库文档回答用户问题。
@@ -100,11 +101,9 @@ class EnterpriseSearchPolicy(Policy):
 """
     
     # 闲聊提示词模板
-    CHITCHAT_PROMPT_TEMPLATE = """你是一个友好的AI助手。用户发送了一条闲聊消息，请用自然、友好的方式回复。
-
-用户: {message}
-
-请回复（保持简短友好）：
+    CHITCHAT_PROMPT_TEMPLATE = """你是一个友好的客服助手，请结合对话历史回复用户的最新消息。
+用户简短确认（如“对”“是的”）或追问时，请承接上一轮的问题和已经明确的话题。
+不要重复询问用户已经提供的信息，保持简短、自然、友好。
 """
     
     def __init__(
@@ -283,7 +282,7 @@ class EnterpriseSearchPolicy(Policy):
             
             # 降级到闲聊
             if self.config.chitchat_enabled:
-                chitchat_answer = await self._generate_chitchat_answer(user_message)
+                chitchat_answer = await self._generate_chitchat_answer(user_message, tracker=tracker)
                 if chitchat_answer:
                     tracker.dialogue_stack.pop()
                     # 记录 Pattern 执行历史
@@ -348,7 +347,7 @@ class EnterpriseSearchPolicy(Policy):
             )
         
         try:
-            chitchat_answer = await self._generate_chitchat_answer(user_message)
+            chitchat_answer = await self._generate_chitchat_answer(user_message, tracker=tracker)
             if chitchat_answer:
                 return PolicyPrediction(
                     action="action_send_text",
@@ -573,21 +572,35 @@ class EnterpriseSearchPolicy(Policy):
             logger.error(f"RAG generation error: {e}")
             return None
     
-    async def _generate_chitchat_answer(self, message: str) -> Optional[str]:
-        """生成闲聊回答。
+    async def _generate_chitchat_answer(
+        self,
+        message: str,
+        tracker: Optional["DialogueStateTracker"] = None,
+    ) -> Optional[str]:
+        """结合最近几轮对话生成闲聊或检索兜底回答。
         
         Args:
             message: 用户消息
+            tracker: 当前会话，用于提取用户与助手的历史消息
             
         Returns:
             生成的回答
         """
-        prompt = self.CHITCHAT_PROMPT_TEMPLATE.format(message=message)
+        messages = (
+            tracker.get_messages_for_llm(max_turns=self.CHITCHAT_HISTORY_TURNS)
+            if tracker is not None else []
+        )
+        current_message = {"role": "user", "content": message}
+        # 历史可能已经包含当前消息（包括检索前序列化 Tracker 的情况），避免重复追加。
+        if not messages or messages[-1] != current_message:
+            messages.append(current_message)
+        request_messages = [
+            {"role": "system", "content": self.CHITCHAT_PROMPT_TEMPLATE},
+            *messages,
+        ]
         
         try:
-            response = await self.llm_client.complete([
-                {"role": "user", "content": prompt}
-            ])
+            response = await self.llm_client.complete(request_messages)
             return response.content
         except Exception as e:
             logger.error(f"Chitchat generation error: {e}")

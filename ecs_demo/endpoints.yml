@@ -19,10 +19,15 @@ vector_store:
 database:
   url: mysql+pymysql://${MYSQL_USER:root}:${MYSQL_PASSWORD}@${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DB:ecs}
 
+
 # Tracker存储配置
 tracker_store:
-  type: redis
-  url: ${REDIS_URL:redis://localhost:6379/0}
+  type: mysql                            # 👈 改为 mysql
+  host: localhost                        # 数据库主机
+  port: 3306                             # 端口
+  db: ecs                          # 数据库名
+  username: root                         # 用户名
+  password: ${MYSQL_PASSWORD}               # 密码
   key_prefix: "tracker:"
   session_expiration_time: 3600
 

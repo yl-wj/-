@@ -29,8 +29,9 @@ from pathlib import Path
 
 import pymysql
 from dotenv import load_dotenv
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect
 from sqlalchemy.orm import Session
+from sqlalchemy.schema import CreateColumn
 
 from actions.db_table_class import (
     Base,
@@ -240,9 +241,26 @@ def create_database(reset: bool = False) -> None:
 def create_tables(engine) -> None:
     """依据 ORM 定义建表"""
     Base.metadata.create_all(engine)
+    ensure_user_profile_columns(engine)
     print(f"建表完成，共 {len(Base.metadata.tables)} 张表：")
     for name in sorted(Base.metadata.tables):
         print(f"  - {name}")
+
+
+def ensure_user_profile_columns(engine) -> list[str]:
+    """为已有的 ID 用户表补充可空资料列，保留原有用户及关联记录。"""
+    existing = {column["name"] for column in inspect(engine).get_columns("user_info")}
+    added = []
+    with engine.begin() as connection:
+        for column in UserInfo.__table__.columns:
+            if column.name in existing:
+                continue
+            definition = str(CreateColumn(column).compile(dialect=engine.dialect))
+            connection.exec_driver_sql(f"ALTER TABLE user_info ADD COLUMN {definition}")
+            added.append(column.name)
+    if added:
+        print(f"用户资料列已补齐：{', '.join(added)}")
+    return added
 
 
 def seed_data(engine) -> None:
@@ -309,7 +327,8 @@ def seed_data(engine) -> None:
             )
 
         for user_id in USERS:
-            session.merge(UserInfo(user_id=user_id))
+            if session.get(UserInfo, user_id) is None:
+                session.add(UserInfo(user_id=user_id))
 
         session.commit()
 

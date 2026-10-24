@@ -213,32 +213,60 @@ class Flow:
         Returns:
             Flow实例
         """
-        # 解析步骤
-        steps = []
-        steps_data = data.get("steps", [])
-        
-        for i, step_data in enumerate(steps_data):
-            # 确定步骤ID
-            if isinstance(step_data, dict):
-                step_id = step_data.get("id", f"step_{i}")
-                step = FlowStep.from_dict(step_id, step_data)
-            else:
-                # 简单的动作名
-                step = FlowStep(
-                    id=f"step_{i}",
-                    step_type=StepType.ACTION,
-                    action=str(step_data),
-                )
-            
-            # 自动设置next（如果没有指定）
-            if step.next is None and i < len(steps_data) - 1:
-                next_step_data = steps_data[i + 1]
-                if isinstance(next_step_data, dict):
-                    step.next = next_step_data.get("id", f"step_{i + 1}")
+        def parse_steps(
+            configs: List[Any], prefix: str = "step", continuation: str = "END",
+        ) -> List[FlowStep]:
+            """把分支步骤编入索引，用稳定 ID 支持多轮对话和持久化恢复。"""
+            step_ids = [
+                config.get("id", f"{prefix}_{i}")
+                if isinstance(config, dict) else f"{prefix}_{i}"
+                for i, config in enumerate(configs)
+            ]
+            parsed = []
+            for i, config in enumerate(configs):
+                step_id = step_ids[i]
+                successor = step_ids[i + 1] if i + 1 < len(configs) else continuation
+                if isinstance(config, dict):
+                    step = FlowStep.from_dict(step_id, config)
                 else:
-                    step.next = f"step_{i + 1}"
-            
-            steps.append(step)
+                    step = FlowStep(id=step_id, step_type=StepType.ACTION, action=str(config))
+
+                # 明确记录终点，避免序列化后把旁边的分支误当作下一步。
+                if step.next is None:
+                    step.next = successor
+
+                nested_steps = []
+
+                def parse_target(target: Any, target_prefix: str) -> Any:
+                    if not isinstance(target, list):
+                        return target
+                    block = parse_steps(target, target_prefix, successor)
+                    nested_steps.extend(block)
+                    return block[0].id if block else successor
+
+                if isinstance(step.next, list):
+                    branches = []
+                    for branch_index, branch in enumerate(step.next):
+                        if not isinstance(branch, dict):
+                            continue
+                        # 复制配置，不能把原 YAML 数据里的分支就地改成 ID。
+                        branch = branch.copy()
+                        for key in ("then", "else"):
+                            if key in branch:
+                                branch[key] = parse_target(
+                                    branch[key], f"{step_id}__next_{branch_index}_{key}",
+                                )
+                        branches.append(branch)
+                    step.next = branches
+
+                step.then = parse_target(step.then, f"{step_id}__then")
+                step.else_ = parse_target(step.else_, f"{step_id}__else")
+                parsed.append(step)
+                parsed.extend(nested_steps)
+
+            return parsed
+
+        steps = parse_steps(data.get("steps", []))
         
         return cls(
             id=flow_id,

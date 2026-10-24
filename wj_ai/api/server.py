@@ -276,6 +276,10 @@ class WJServer:
                             "action": step.action,
                             "next": step.next,
                             "collect": step.collect,
+                            "condition": step.condition,
+                            "then": step.then,
+                            "else": step.else_,
+                            "link": step.flow_id,
                             # "set_slots": step.set_slots if hasattr(step, 'set_slots') else None,
                             "set_slots": step.as_dict().get("set_slots"),
                             "step_type": step.step_type.value if hasattr(step.step_type, 'value') else str(step.step_type),
@@ -284,6 +288,7 @@ class WJServer:
                     
                     flows_data.append({
                         "id": flow.id,
+                        "name": flow.name,
                         "description": flow.description,
                         "steps": steps_data,
                     })
@@ -318,6 +323,8 @@ class WJServer:
                             "event": "bot",
                             "text": bot_msg.text,
                             "buttons": bot_msg.data.get("buttons", []),
+                            "custom": bot_msg.data.get("custom"),
+                            "image": bot_msg.data.get("image"),
                             "timestamp": getattr(bot_msg, 'timestamp', None),
                         })
                 

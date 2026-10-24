@@ -9,6 +9,7 @@
 
 import logging
 from datetime import datetime, timedelta
+from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
 from wj_ai.agent.actions import Action, ActionResult
@@ -227,17 +228,25 @@ class ActionGetOrderDetail(Action):
                 
                 # 订单明细
                 message.append("- **订单明细**：")
-                total_total_amount = 0.0
-                total_discount_amount = 0.0
-                total_final_amount = 0.0
+                total_total_amount = Decimal("0.00")
+                total_discount_amount = Decimal("0.00")
+                total_final_amount = Decimal("0.00")
+                items = []
                 for order_detail in order_info.order_detail:
                     message.append(
                         f"  - {order_detail.sku_name} × {order_detail.sku_count} | "
                         f"{order_detail.total_amount}-{order_detail.discount_amount}={order_detail.final_amount}"
                     )
-                    total_total_amount += float(order_detail.total_amount)
-                    total_discount_amount += float(order_detail.discount_amount)
-                    total_final_amount += float(order_detail.final_amount)
+                    total_total_amount += order_detail.total_amount
+                    total_discount_amount += order_detail.discount_amount or Decimal("0.00")
+                    total_final_amount += order_detail.final_amount
+                    items.append({
+                        "name": order_detail.sku_name,
+                        "quantity": order_detail.sku_count,
+                        "total_amount": str(order_detail.total_amount),
+                        "discount_amount": str(order_detail.discount_amount or Decimal("0.00")),
+                        "paid_amount": str(order_detail.final_amount),
+                    })
                 message.append(
                     f"  - **合计**：{total_total_amount}-{total_discount_amount}={total_final_amount}"
                 )
@@ -255,11 +264,46 @@ class ActionGetOrderDetail(Action):
                 
                 # 最近物流信息
                 logistics = order_info.logistics
+                latest_tracking = ""
                 if logistics:
-                    message.append("- **最近物流信息**：")
-                    message.append(f"  - {logistics[0].logistics_tracking.splitlines()[-1]}")
+                    latest = max(logistics, key=lambda item: item.create_time or datetime.min)
+                    tracking_lines = (latest.logistics_tracking or "").splitlines()
+                    latest_tracking = tracking_lines[-1] if tracking_lines else ""
+                    if latest_tracking:
+                        message.append("- **最近物流信息**：")
+                        message.append(f"  - {latest_tracking}")
                 
-                result.add_response("\n".join(message))
+                # 保留文字供其它渠道使用；网页直接使用结构化字段，不依赖 NLG 文案解析。
+                receive = order_info.receive
+                order_card = {
+                    "id": order_info.order_id,
+                    "status": order_info.order_status,
+                    "items": items,
+                    "total_amount": str(total_total_amount),
+                    "discount_amount": str(total_discount_amount),
+                    "paid_amount": str(total_final_amount),
+                    "recipient": {
+                        "name": receive.receiver_name,
+                        "phone": receive.receiver_phone,
+                        "address": "".join(part or "" for part in (
+                            receive.receive_province, receive.receive_city,
+                            receive.receive_district, receive.receive_street_address,
+                        )),
+                    },
+                    "times": {
+                        key: value.isoformat(sep=" ") for key, value in {
+                            "created": order_info.create_time,
+                            "paid": order_info.payment_time,
+                            "delivered": order_info.delivered_time,
+                            "completed": order_info.complete_time,
+                        }.items() if value
+                    },
+                    "logistics": latest_tracking,
+                }
+                result.add_response(
+                    "\n".join(message), custom={"type": "order_detail", "order": order_card},
+                    metadata={"rephrase": False},
+                )
                 
                 # 检查是否有售后信息（status_code >= 400）
                 if order_info.order_status_.status_code >= 400:

@@ -251,6 +251,7 @@ class Agent:
             command_generator=self.command_generator,
             command_processor=self.command_processor,
             policy_ensemble=self.policy_ensemble,
+            nlg_generator=self.nlg_generator,
         )
         
         # 执行图
@@ -668,7 +669,7 @@ class Agent:
                     )
                     
                     # 创建模板NLG作为底层
-                    template_nlg = TemplateNLG(domain=domain)
+                    template_nlg = TemplateNLG()
                     
                     nlg_generator = ResponseRephraser(
                         config=rephrase_config,

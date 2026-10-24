@@ -9,11 +9,18 @@ flows:
     name: 申请售后
     description: 当用户想要申请退货或换货时使用
     steps:
+      - id: reset_eligibility
+        set_slots:
+          - postsale_eligible: false
       - id: collect_order
         collect: order_id
         action: action_ask_order_id
       - id: check_eligible
         action: action_check_postsale_eligible
+      - id: route_eligibility
+        if: slots.postsale_eligible
+        then: collect_type
+        else: END
       - id: collect_type
         collect: postsale_type
       - id: collect_reason

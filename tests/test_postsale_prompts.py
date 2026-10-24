@@ -1,7 +1,7 @@
 """通过实际消息处理图检查售后流程每次只询问一个待填槽位。"""
 
 from copy import deepcopy
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
@@ -47,10 +47,13 @@ class PostsalePromptTests(unittest.IsolatedAsyncioTestCase):
         query.join.return_value = query
         query.options.return_value = query
         query.filter.return_value = query
-        query.first.return_value = SimpleNamespace(
+        self.query = query
+        self.order = SimpleNamespace(
+            order_status="已签收",
             order_status_=SimpleNamespace(status_code=330),
             delivered_time=datetime.now(), create_time=datetime.now(),
         )
+        query.first.return_value = self.order
         self.enterContext(patch.dict("sys.modules", {
             "actions": demo_actions,
             "actions.db": db,
@@ -61,9 +64,13 @@ class PostsalePromptTests(unittest.IsolatedAsyncioTestCase):
             "buttons": [{"title": "订单 04", "payload": "/SetSlots(order_id=ord_demo_1001_04)"}],
         }])
         self.ask_order = SimpleNamespace(run=AsyncMock(return_value=order_prompt))
+        self.apply = SimpleNamespace(run=AsyncMock(return_value=ActionResult(
+            responses=[{"text": "售后申请已提交"}],
+        )))
         custom_actions = {
             "action_ask_order_id": self.ask_order,
             "action_check_postsale_eligible": ActionCheckPostsaleEligible(),
+            "action_apply_postsale": self.apply,
         }
         self.enterContext(patch(
             "wj_ai.agent.graph.nodes.action.get_action",
@@ -121,6 +128,49 @@ class PostsalePromptTests(unittest.IsolatedAsyncioTestCase):
         frame = self.tracker.dialogue_stack.top_flow_frame()
         self.assertEqual(frame.step_id, "collect_reason")
         self.assertEqual(frame.slot_to_collect, "postsale_reason")
+
+    async def assert_rejected_without_followup(self, expected_text):
+        await self.run_turn("我要申请售后")
+        responses = await self.run_turn("/SetSlots(order_id=ord_demo_1001_04)")
+        self.assertEqual([response["text"] for response in responses], [expected_text])
+        self.assertIsNone(self.tracker.active_flow)
+        self.assertIs(self.tracker.get_slot("postsale_eligible"), False)
+        # 模拟用户继续点击旧按钮、发送原因，不能恢复被拒绝的申请。
+        await self.run_turn("/SetSlots(postsale_type=退货)")
+        await self.run_turn("/SetSlots(postsale_reason=商品破损)")
+        self.apply.run.assert_not_awaited()
+
+    async def test_expired_order_stops_before_asking_type(self):
+        self.order.order_status = "已完成"
+        self.order.order_status_.status_code = 500
+        self.order.delivered_time = datetime.now() - timedelta(days=30)
+        await self.assert_rejected_without_followup("抱歉，该订单已超过7天售后期限。")
+
+    async def test_undelivered_order_stops_before_asking_type(self):
+        self.order.order_status_.status_code = 320
+        self.order.delivered_time = None
+        await self.assert_rejected_without_followup(
+            "抱歉，该订单当前状态不支持售后申请。需要订单已签收后才能申请售后。",
+        )
+
+    async def test_missing_order_stops_before_asking_type(self):
+        self.query.first.return_value = None
+        await self.assert_rejected_without_followup("未找到该订单。")
+
+    async def test_database_error_stops_before_asking_type(self):
+        self.query.first.side_effect = RuntimeError("模拟查询失败")
+        with self.assertLogs("ecs_demo.actions.action_postsale", level="ERROR"):
+            await self.assert_rejected_without_followup("检查售后资格时出错，请稍后重试。")
+
+    async def test_successful_flow_resets_eligibility_for_next_application(self):
+        await self.run_turn("我要申请售后")
+        await self.run_turn("/SetSlots(order_id=ord_demo_1001_04)")
+        self.assertIs(self.tracker.get_slot("postsale_eligible"), True)
+        await self.run_turn("/SetSlots(postsale_type=换货)")
+        await self.run_turn("/SetSlots(postsale_reason=商品破损)")
+        self.apply.run.assert_awaited_once()
+        self.assertIsNone(self.tracker.active_flow)
+        self.assertIs(self.tracker.get_slot("postsale_eligible"), False)
 
 
 if __name__ == "__main__":

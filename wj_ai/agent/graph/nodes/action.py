@@ -102,8 +102,15 @@ async def action_node(state: "MessageProcessingState") -> Dict[str, Any]:
                 result = await fallback_action.run(tracker, domain, **kwargs)
                 action_name = fallback_action_name  # 更新动作名以便后续记录
         
-        # 累积响应
+        # 在发送和记录历史前统一润色模板响应、自定义 Action 响应。
+        nlg_generator = state.get("_nlg_generator")
         for resp in result.responses:
+            if nlg_generator is not None:
+                try:
+                    resp = await nlg_generator.rephrase_response(resp, tracker)
+                except Exception as e:
+                    # 业务 Action 已完成，润色异常不能把成功操作误报为失败。
+                    logger.warning("NLG rephrase failed, using original response: %s", e)
             final_responses.append(resp)
             # 添加机器人消息到 tracker
             bot_message = BotMessage(

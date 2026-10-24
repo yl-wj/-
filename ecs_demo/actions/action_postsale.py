@@ -16,6 +16,18 @@ from wj_ai.agent.actions import Action, ActionResult
 logger = logging.getLogger(__name__)
 
 
+def _postsale_rejection_reason(order_info: Any) -> Optional[str]:
+    """资格检查和最终提交使用相同的状态、期限规则。"""
+    if order_info.order_status_.status_code < 330:
+        return "抱歉，该订单当前状态不支持售后申请。需要订单已签收后才能申请售后。"
+
+    check_time = order_info.delivered_time or order_info.create_time
+    if check_time and (datetime.now() - check_time).days > 7:
+        return "抱歉，该订单已超过7天售后期限。"
+
+    return None
+
+
 class ActionAskOrderIdAfterDelivered(Action):
     """查询已签收的订单，用于售后申请"""
     
@@ -98,6 +110,8 @@ class ActionCheckPostsaleEligible(Action):
         from sqlalchemy.orm import joinedload
         
         result = ActionResult()
+        # 默认不通过，只有全部检查成功才允许 Flow 收集类型和原因。
+        tracker.set_slot("postsale_eligible", False)
         order_id = tracker.get_slot("order_id")
         
         if not order_id or order_id == "false":
@@ -121,20 +135,13 @@ class ActionCheckPostsaleEligible(Action):
                     tracker.set_slot("order_id", "NO_ORDER")
                     return result
                 
-                # 检查订单状态是否支持售后 (已签收及之后)
-                if order_info.order_status_.status_code < 330:
-                    result.add_response("抱歉，该订单当前状态不支持售后申请。需要订单已签收后才能申请售后。")
+                rejection_reason = _postsale_rejection_reason(order_info)
+                if rejection_reason:
+                    result.add_response(rejection_reason)
                     return result
                 
-                # 检查是否在售后期限内（7天内）
-                check_time = order_info.delivered_time or order_info.create_time
-                if check_time:
-                    days_since = (datetime.now() - check_time).days
-                    if days_since > 7:
-                        result.add_response("抱歉，该订单已超过7天售后期限。")
-                        return result
-                
                 # 售后类型由后续 collect_type 步骤统一询问。
+                tracker.set_slot("postsale_eligible", True)
                 result.add_response(f"订单 {order_id} 符合售后条件。")
         except Exception as e:
             logger.error(f"检查售后资格失败: {e}")
@@ -243,13 +250,23 @@ class ActionApplyPostsale(Action):
                 # 获取订单信息
                 order_info = (
                     session.query(OrderInfo)
-                    .options(joinedload(OrderInfo.order_detail))
+                    .options(
+                        joinedload(OrderInfo.order_detail),
+                        joinedload(OrderInfo.order_status_),
+                    )
                     .filter_by(order_id=order_id)
                     .first()
                 )
                 
                 if not order_info:
                     result.add_response("未找到该订单。")
+                    return result
+
+                # 旧会话、过期按钮以及填写过程中变化的条件不能绕过校验。
+                rejection_reason = _postsale_rejection_reason(order_info)
+                if rejection_reason:
+                    tracker.set_slot("postsale_eligible", False)
+                    result.add_response(rejection_reason)
                     return result
                 
                 # 确定初始售后状态

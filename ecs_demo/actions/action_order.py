@@ -614,16 +614,18 @@ class ActionAskSetReceiveInfo(Action):
                             session.add(receive_info)
                             session.flush()
                     
-                    # 更新订单的收货信息
-                    order_info.receive_id = receive_info.receive_id
+                    # 提交后 ORM 对象会过期；先保存会话外需要使用的普通值。
+                    updated_receive_id = receive_info.receive_id
+                    order_info.receive_id = updated_receive_id
                     session.commit()
-                
-                result.add_response("订单收货信息已修改")
-                logger.info(f"订单 {order_id} 收货信息更新为: {receive_info.receive_id}")
-                
+
             except Exception as e:
                 logger.error(f"修改收货信息失败: {e}")
                 result.add_response("修改失败，请稍后重试。")
+                return result
+
+            logger.info("订单 %s 收货信息更新为: %s", order_id, updated_receive_id)
+            result.add_response("订单收货信息已修改")
         else:
             # 初次执行，展示收货信息，询问是否确认修改
             message = [

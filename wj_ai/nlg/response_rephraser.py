@@ -8,6 +8,8 @@
 from __future__ import annotations
 
 import logging
+import re
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, TYPE_CHECKING
 
@@ -38,7 +40,7 @@ class RephraserConfig:
     """
     enabled: bool = True
     llm_type: str = "openai"
-    llm_model: str = "gpt-4o-mini"
+    llm_model: str = "qwen-plus-1.5"
     temperature: float = 0.7
     rephrase_threshold: int = 10
     preserve_slots: bool = True
@@ -58,6 +60,7 @@ REPHRASE_PROMPT_TEMPLATE = """请将以下机器人回复重述得更加自然�
 3. 采用{style}的语气
 4. 使用{language}
 5. 保持简洁，不要过度扩展
+6. 保留订单号、金额、日期、数量、联系方式和选项编号，不添加业务结果或承诺
 {slot_instruction}
 
 请直接输出重述后的文本，不要包含任何解释：
@@ -157,31 +160,48 @@ class ResponseRephraser(NLGGenerator):
             utter_action, tracker, domain, **kwargs
         )
         
-        # 检查是否应该重述
-        if self._should_rephrase(original_response):
-            try:
-                rephrased_text = await self.rephrase(
-                    original_response.text,
-                    context=self._build_context(tracker),
-                )
-                
-                # 创建新响应，保留原始响应的其他属性
-                return NLGResponse(
-                    text=rephrased_text,
-                    buttons=original_response.buttons,
-                    image=original_response.image,
-                    custom=original_response.custom,
-                    metadata={
-                        **original_response.metadata,
-                        "rephrased": True,
-                        "original_text": original_response.text,
-                    },
-                )
-            except Exception as e:
-                logger.warning(f"Rephrase failed, using original: {e}")
-                return original_response
-        
-        return original_response
+        response = await self.rephrase_response(original_response.as_dict(), tracker)
+        if response.get("text") == original_response.text:
+            return original_response
+        return NLGResponse(
+            text=response["text"],
+            buttons=original_response.buttons,
+            image=original_response.image,
+            custom=original_response.custom,
+            metadata=response["metadata"],
+        )
+
+    async def rephrase_response(
+        self,
+        response: Dict[str, Any],
+        tracker: Optional["DialogueStateTracker"] = None,
+    ) -> Dict[str, Any]:
+        """润色现成的 Action 响应，只替换文本，保留所有结构化字段。"""
+        text = response.get("text", "")
+        if not isinstance(text, str) or not text.strip():
+            return response
+        metadata = response.get("metadata") or {}
+        if metadata.get("rephrased"):
+            return response
+        if not self._should_rephrase(NLGResponse(text=text, metadata=metadata)):
+            return response
+
+        try:
+            rephrased = await self.rephrase(
+                text, context=self._build_context(tracker) if tracker is not None else None,
+            )
+        except Exception as e:
+            logger.warning("Rephrase failed, using original: %s", e)
+            return response
+        if not isinstance(rephrased, str) or not rephrased.strip() or rephrased == text:
+            return response
+
+        logger.info("NLG response rephrased")
+        return {
+            **response,
+            "text": rephrased,
+            "metadata": {**metadata, "rephrased": True, "original_text": text},
+        }
     
     def _should_rephrase(self, response: NLGResponse) -> bool:
         """判断是否应该重述。
@@ -193,6 +213,9 @@ class ResponseRephraser(NLGGenerator):
             是否应该重述
         """
         if not self.rephrase_config.enabled:
+            return False
+
+        if response.metadata.get("rephrase") is False:
             return False
         
         # 检查metadata中的rephrase标记
@@ -221,7 +244,7 @@ class ResponseRephraser(NLGGenerator):
         Returns:
             重述后的文本
         """
-        if not text or not text.strip():
+        if not self.rephrase_config.enabled or not text or not text.strip():
             return text
         
         style = style or self.rephrase_config.style
@@ -230,7 +253,7 @@ class ResponseRephraser(NLGGenerator):
         # 构建槽位保留指令
         slot_instruction = ""
         if self.rephrase_config.preserve_slots:
-            slot_instruction = "6. 保留所有{xxx}格式的占位符不变"
+            slot_instruction = "7. 保留所有{xxx}格式的占位符不变"
         
         # 构建提示词
         prompt = REPHRASE_PROMPT_TEMPLATE.format(
@@ -243,7 +266,7 @@ class ResponseRephraser(NLGGenerator):
         # 调用LLM
         try:
             messages = [{"role": "user", "content": prompt}]
-            response = await self.llm_client.chat(messages)
+            response = await self.llm_client.complete(messages)
             
             rephrased = response.content.strip()
             
@@ -282,9 +305,16 @@ class ResponseRephraser(NLGGenerator):
         if rephrased_len > original_len * 3:
             return False
         
+        # 业务回复中的金额、编号、联系方式不能在润色时改变。
+        numbers = r"\d+(?:\.\d+)?"
+        if Counter(re.findall(numbers, original)) != Counter(re.findall(numbers, rephrased)):
+            return False
+        identifiers = re.findall(r"[A-Za-z_][A-Za-z0-9_-]*\d[A-Za-z0-9_-]*", original)
+        if any(identifier not in rephrased for identifier in identifiers):
+            return False
+
         # 如果需要保留槽位，检查槽位占位符
         if self.rephrase_config.preserve_slots:
-            import re
             original_slots = set(re.findall(r'\{(\w+)\}', original))
             rephrased_slots = set(re.findall(r'\{(\w+)\}', rephrased))
             
@@ -311,7 +341,7 @@ class ResponseRephraser(NLGGenerator):
         
         # 获取最近的用户消息
         if tracker.latest_message:
-            context["last_user_message"] = tracker.latest_message.get("text", "")
+            context["last_user_message"] = tracker.latest_message.text
         
         # 获取当前流程
         if tracker.active_flow:

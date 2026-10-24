@@ -33,4 +33,10 @@ tracker_store:
 
 # NLG配置
 nlg:
-  rephrase_enabled: false
+  rephrase:
+    enabled: true
+    model: default
+    style: friendly
+    threshold: 10
+    preserve_slots: true
+    language: zh

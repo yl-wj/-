@@ -1,0 +1,301 @@
+{
+  "version": "3.1",
+  "slots": {
+    "logistics_id": {
+      "name": "logistics_id",
+      "type": "text",
+      "value": null,
+      "initial_value": null,
+      "influence_conversation": true,
+      "mapping_type": "controlled"
+    },
+    "user_id": {
+      "name": "user_id",
+      "type": "text",
+      "value": null,
+      "initial_value": null,
+      "influence_conversation": true,
+      "mapping_type": "from_llm",
+      "description": "用户ID"
+    },
+    "goto": {
+      "name": "goto",
+      "type": "text",
+      "value": null,
+      "initial_value": null,
+      "influence_conversation": true,
+      "mapping_type": "from_llm"
+    },
+    "order_id": {
+      "name": "order_id",
+      "type": "text",
+      "value": null,
+      "initial_value": null,
+      "influence_conversation": true,
+      "mapping_type": "controlled"
+    },
+    "receive_id": {
+      "name": "receive_id",
+      "type": "text",
+      "value": null,
+      "initial_value": null,
+      "influence_conversation": true,
+      "mapping_type": "controlled"
+    },
+    "modify_content": {
+      "name": "modify_content",
+      "type": "text",
+      "value": null,
+      "initial_value": null,
+      "influence_conversation": true,
+      "mapping_type": "from_llm"
+    },
+    "receiver_name": {
+      "name": "receiver_name",
+      "type": "text",
+      "value": null,
+      "initial_value": null,
+      "influence_conversation": true,
+      "mapping_type": "from_llm"
+    },
+    "receiver_phone": {
+      "name": "receiver_phone",
+      "type": "text",
+      "value": null,
+      "initial_value": null,
+      "influence_conversation": true,
+      "mapping_type": "from_llm"
+    },
+    "receive_province": {
+      "name": "receive_province",
+      "type": "text",
+      "value": null,
+      "initial_value": null,
+      "influence_conversation": true,
+      "mapping_type": "controlled"
+    },
+    "receive_city": {
+      "name": "receive_city",
+      "type": "text",
+      "value": null,
+      "initial_value": null,
+      "influence_conversation": true,
+      "mapping_type": "controlled"
+    },
+    "receive_district": {
+      "name": "receive_district",
+      "type": "text",
+      "value": null,
+      "initial_value": null,
+      "influence_conversation": true,
+      "mapping_type": "controlled"
+    },
+    "receive_street_address": {
+      "name": "receive_street_address",
+      "type": "text",
+      "value": null,
+      "initial_value": null,
+      "influence_conversation": true,
+      "mapping_type": "from_llm"
+    },
+    "if_modify_continue": {
+      "name": "if_modify_continue",
+      "type": "bool",
+      "value": null,
+      "initial_value": null,
+      "influence_conversation": true,
+      "mapping_type": "from_llm"
+    },
+    "set_receive_info": {
+      "name": "set_receive_info",
+      "type": "bool",
+      "value": null,
+      "initial_value": null,
+      "influence_conversation": true,
+      "mapping_type": "controlled"
+    },
+    "if_cancel_order": {
+      "name": "if_cancel_order",
+      "type": "bool",
+      "value": null,
+      "initial_value": null,
+      "influence_conversation": true,
+      "mapping_type": "from_llm"
+    },
+    "postsale_order_id": {
+      "name": "postsale_order_id",
+      "type": "text",
+      "value": null,
+      "initial_value": null,
+      "influence_conversation": true,
+      "mapping_type": "from_llm",
+      "description": "售后订单ID"
+    },
+    "postsale_type": {
+      "name": "postsale_type",
+      "type": "text",
+      "value": null,
+      "initial_value": null,
+      "influence_conversation": true,
+      "mapping_type": "from_llm",
+      "description": "售后类型（退货/换货）"
+    },
+    "postsale_reason": {
+      "name": "postsale_reason",
+      "type": "text",
+      "value": null,
+      "initial_value": null,
+      "influence_conversation": true,
+      "mapping_type": "from_llm",
+      "description": "售后原因"
+    }
+  },
+  "actions": [
+    "action_listen",
+    "action_check_postsale_eligible",
+    "action_ask_receive_id",
+    "action_ask_receive_province",
+    "action_ask_receive_district",
+    "action_session_start",
+    "action_ask_receive_city",
+    "action_apply_postsale",
+    "action_restart",
+    "action_get_order_detail",
+    "action_get_logistics_info",
+    "action_default_fallback",
+    "action_get_logistics_companys",
+    "action_ask_order_id",
+    "action_ask_set_receive_info",
+    "action_cancel_order"
+  ],
+  "responses": {
+    "utter_ask_user_id": [
+      {
+        "text": "请输入 user_id"
+      }
+    ],
+    "utter_ask_modify_content": [
+      {
+        "text": "请选择要修改的内容",
+        "buttons": [
+          {
+            "title": "收货人姓名",
+            "payload": "/SetSlots(modify_content=收货人姓名)"
+          },
+          {
+            "title": "收货人电话",
+            "payload": "/SetSlots(modify_content=收货人电话)"
+          },
+          {
+            "title": "收货地址",
+            "payload": "/SetSlots(modify_content=收货地址)"
+          },
+          {
+            "title": "取消",
+            "payload": "/SetSlots(modify_content=false)"
+          }
+        ]
+      }
+    ],
+    "utter_ask_receiver_name": [
+      {
+        "text": "请输入收货人姓名"
+      }
+    ],
+    "utter_ask_receiver_phone": [
+      {
+        "text": "请输入收货人电话"
+      }
+    ],
+    "utter_ask_receive_street_address": [
+      {
+        "text": "请输入收货街道地址"
+      }
+    ],
+    "utter_ask_if_modify_continue": [
+      {
+        "text": "是否继续修改其他信息？",
+        "buttons": [
+          {
+            "title": "是",
+            "payload": "/SetSlots(if_modify_continue=true)"
+          },
+          {
+            "title": "否",
+            "payload": "/SetSlots(if_modify_continue=false)"
+          }
+        ]
+      }
+    ],
+    "utter_ask_if_cancel_order": [
+      {
+        "text": "是否取消此订单？",
+        "buttons": [
+          {
+            "title": "是",
+            "payload": "/SetSlots(if_cancel_order=true)"
+          },
+          {
+            "title": "否",
+            "payload": "/SetSlots(if_cancel_order=false)"
+          }
+        ]
+      }
+    ],
+    "utter_default": [
+      {
+        "text": "抱歉，我没有理解您的意思。请换一种方式表达。"
+      },
+      {
+        "text": "不好意思，我不太明白您的意思，能换个说法吗？"
+      }
+    ],
+    "utter_can_do_something_else": [
+      {
+        "text": "还有什么我可以帮您的吗？"
+      },
+      {
+        "text": "请问还有其他需要帮助的吗？"
+      }
+    ],
+    "utter_human_handoff": [
+      {
+        "text": "好的，正在为您转接人工客服，请稍候..."
+      }
+    ],
+    "utter_welcome": [
+      {
+        "text": "您好！我是电商客服助手，有什么可以帮您的吗？"
+      }
+    ],
+    "utter_chitchat_response": [
+      {
+        "text": "好的，我明白了。还有什么关于订单、物流或售后的问题我可以帮您的吗？"
+      },
+      {
+        "text": "嗯嗯，请问还有其他需要帮助的吗？"
+      }
+    ],
+    "utter_cannot_handle": [
+      {
+        "text": "抱歉，这个问题我暂时无法处理。您可以尝试换一种方式描述，或者联系人工客服。"
+      },
+      {
+        "text": "不好意思，我没能理解您的需求。请问您是想查询订单、物流还是申请售后呢？"
+      }
+    ],
+    "utter_ask_postsale_type": [
+      {
+        "text": "请选择售后类型：\n1. 退货退款\n2. 换货"
+      }
+    ],
+    "utter_ask_postsale_reason": [
+      {
+        "text": "请说明您申请售后的原因："
+      }
+    ]
+  },
+  "flows": [],
+  "forms": {},
+  "session_config": {}
+}

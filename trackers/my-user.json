@@ -1,0 +1,47 @@
+{
+  "sender_id": "my-user",
+  "slots": {},
+  "dialogue_turns": [
+    {
+      "user_message": {
+        "text": "你好，你有什么服务",
+        "sender_id": "my-user",
+        "timestamp": 1792668158.5436018,
+        "input_channel": null,
+        "metadata": {}
+      },
+      "bot_messages": [],
+      "commands": [],
+      "action_name": null,
+      "timestamp": 1792668158.543606
+    },
+    {
+      "user_message": {
+        "text": "你能干啥",
+        "sender_id": "my-user",
+        "timestamp": 1792668179.0346472,
+        "input_channel": null,
+        "metadata": {}
+      },
+      "bot_messages": [],
+      "commands": [],
+      "action_name": null,
+      "timestamp": 1792668179.0346503
+    }
+  ],
+  "dialogue_stack": {
+    "frames": []
+  },
+  "flow_history": [],
+  "latest_action_name": "action_listen",
+  "latest_message": {
+    "text": "你能干啥",
+    "sender_id": "my-user",
+    "timestamp": 1792668179.0346472,
+    "input_channel": null,
+    "metadata": {}
+  },
+  "paused": false,
+  "created_at": 1792668158.539375,
+  "updated_at": 1792668179.0346518
+}

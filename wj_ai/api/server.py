@@ -12,15 +12,19 @@ FastAPI应用服务器
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 from pathlib import Path
 from typing import Any, Dict, List, Optional, TYPE_CHECKING
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, HTMLResponse
+from fastapi.responses import JSONResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from starlette.concurrency import run_in_threadpool
+
+from wj_ai.api.auth import AuthService, COOKIE_NAME, create_auth_router
 
 from wj_ai.shared.constants import (
     DEFAULT_SERVER_HOST,
@@ -77,6 +81,7 @@ class WJServer:
         agent: Optional[Agent] = None,
         cors_origins: Optional[List[str]] = None,
         enable_inspect: bool = True,
+        auth_service: Optional[AuthService] = None,
     ):
         """初始化服务器。
         
@@ -88,6 +93,7 @@ class WJServer:
         self.agent = agent
         self.cors_origins = cors_origins or ["*"]
         self.enable_inspect = enable_inspect
+        self.auth_service = auth_service or AuthService.from_demo()
         
         # WebSocket连接管理
         self._ws_connections: Dict[str, List[WebSocket]] = {}
@@ -114,6 +120,29 @@ class WJServer:
             allow_headers=["*"],
         )
         
+        @app.middleware('http')
+        async def authenticate(request: Request, call_next):
+            if request.method == 'OPTIONS':
+                return await call_next(request)
+            protected = request.url.path.startswith('/api/') and request.url.path not in {
+                '/api/auth/login', '/api/auth/register',
+            }
+            if protected or request.url.path == '/inspect':
+                try:
+                    request.state.identity = await run_in_threadpool(
+                        self.auth_service.identity, request.cookies.get(COOKIE_NAME),
+                    )
+                except HTTPException as exc:
+                    if request.url.path == '/inspect' and exc.status_code == 401:
+                        return RedirectResponse('/login', status_code=303)
+                    return JSONResponse({'detail': exc.detail}, status_code=exc.status_code)
+            response = await call_next(request)
+            if protected or request.url.path in {'/inspect', '/login', '/api/auth/login', '/api/auth/register'}:
+                response.headers['Cache-Control'] = 'no-store'
+            return response
+
+        app.include_router(create_auth_router(self.auth_service))
+
         # 注册路由
         self._register_routes(app)
 
@@ -148,8 +177,12 @@ class WJServer:
                 "agent_ready": self.agent is not None,
             }
         
+        @app.get('/login', response_class=HTMLResponse)
+        async def login_page():
+            return (Path(__file__).parent / 'templates' / 'login.html').read_text(encoding='utf-8')
+
         @app.post("/api/messages", response_model=List[MessageResponse])
-        async def send_message(request: MessageRequest):
+        async def send_message(request: MessageRequest, http_request: Request):
             """发送消息到对话系统。
             
             Args:
@@ -162,12 +195,14 @@ class WJServer:
                 raise HTTPException(status_code=503, detail="Agent not ready")
             
             try:
+                identity = http_request.state.identity
+                tracker_id = identity.tracker_id(request.sender)
                 # 创建用户消息
                 user_message = UserMessage(
                     text=request.message,
-                    sender_id=request.sender,
+                    sender_id=tracker_id,
                     input_channel="rest",
-                    metadata=request.metadata or {},
+                    metadata={**(request.metadata or {}), '_auth': identity.as_dict()},
                 )
                 
                 # 处理消息
@@ -190,18 +225,20 @@ class WJServer:
                 
                 # 广播到WebSocket连接
                 await self._broadcast_to_session(
-                    request.sender,
+                    tracker_id,
                     {"type": "bot_response", "data": result},
                 )
                 
                 return result
                 
+            except HTTPException:
+                raise
             except Exception as e:
                 logger.error(f"Error processing message: {e}")
                 raise HTTPException(status_code=500, detail=str(e))
         
         @app.get("/api/sessions/{session_id}", response_model=SessionInfo)
-        async def get_session(session_id: str):
+        async def get_session(session_id: str, request: Request):
             """获取会话状态。
             
             Args:
@@ -214,14 +251,14 @@ class WJServer:
                 raise HTTPException(status_code=503, detail="Agent not ready")
             
             try:
-                tracker = await self.agent.get_tracker(session_id)
+                tracker = await self.agent.get_tracker(request.state.identity.tracker_id(session_id))
                 if not tracker:
                     raise HTTPException(status_code=404, detail="Session not found")
                 
                 return {
                     "session_id": session_id,
                     "slots": tracker.get_all_slots(),
-                    "latest_message": tracker.latest_message,
+                    "latest_message": tracker.latest_message.to_dict() if tracker.latest_message else None,
                     "events_count": len(tracker.dialogue_turns),
                 }
                 
@@ -232,7 +269,7 @@ class WJServer:
                 raise HTTPException(status_code=500, detail=str(e))
         
         @app.post("/api/sessions/{session_id}/reset")
-        async def reset_session(session_id: str):
+        async def reset_session(session_id: str, request: Request):
             """重置会话。
             
             Args:
@@ -245,9 +282,11 @@ class WJServer:
                 raise HTTPException(status_code=503, detail="Agent not ready")
             
             try:
-                await self.agent.reset_tracker(session_id)
+                await self.agent.reset_tracker(request.state.identity.tracker_id(session_id), user_id=request.state.identity.effective_user_id)
                 return {"status": "ok", "message": f"Session {session_id} reset"}
                 
+            except HTTPException:
+                raise
             except Exception as e:
                 logger.error(f"Error resetting session: {e}")
                 raise HTTPException(status_code=500, detail=str(e))
@@ -296,7 +335,7 @@ class WJServer:
             return flows_data
         
         @app.get("/api/tracker/{session_id}/full")
-        async def get_full_tracker(session_id: str):
+        async def get_full_tracker(session_id: str, request: Request):
             """获取完整的Tracker状态。
             
             包括：slots, events, flow_stack, messages 等。
@@ -305,7 +344,7 @@ class WJServer:
                 raise HTTPException(status_code=503, detail="Agent not ready")
             
             try:
-                tracker = await self.agent.get_tracker(session_id)
+                tracker = await self.agent.get_tracker(request.state.identity.tracker_id(session_id))
                 if not tracker:
                     raise HTTPException(status_code=404, detail="Session not found")
                 
@@ -378,17 +417,35 @@ class WJServer:
             - message: 发送消息
             - ping: 心跳
             """
+            try:
+                identity = await run_in_threadpool(self.auth_service.identity, websocket.cookies.get(COOKIE_NAME))
+            except HTTPException:
+                await websocket.close(code=4401)
+                return
             await websocket.accept()
             session_id = None
+            tracker_id = None
+            connection_identity = (identity.account_id, identity.effective_user_id)
             
             try:
                 while True:
                     data = await websocket.receive_json()
+                    try:
+                        identity = await run_in_threadpool(self.auth_service.identity, websocket.cookies.get(COOKIE_NAME))
+                    except HTTPException:
+                        await websocket.close(code=4401)
+                        break
+                    if connection_identity != (identity.account_id, identity.effective_user_id):
+                        await websocket.close(code=4401)
+                        break
                     msg_type = data.get("type", "message")
                     
                     if msg_type == "connect":
+                        if tracker_id:
+                            self._remove_ws_connection(tracker_id, websocket)
                         session_id = data.get("session_id", "default")
-                        self._add_ws_connection(session_id, websocket)
+                        tracker_id = identity.tracker_id(session_id)
+                        self._add_ws_connection(tracker_id, websocket)
                         await websocket.send_json({
                             "type": "connected",
                             "session_id": session_id,
@@ -403,12 +460,15 @@ class WJServer:
                             continue
                         
                         text = data.get("message", data.get("text", ""))
-                        sender_id = data.get("sender_id", session_id or "default")
+                        if not tracker_id:
+                            await websocket.send_json({'type': 'error', 'message': '请先连接会话'})
+                            continue
                         
                         try:
                             response = await self.agent.handle_message(
                                 message=text,
-                                sender_id=sender_id,
+                                sender_id=tracker_id,
+                                metadata={'_auth': identity.as_dict()},
                             )
                             
                             # response 是 MessageResponse 对象，需要取出 messages 列表
@@ -427,19 +487,19 @@ class WJServer:
                         await websocket.send_json({"type": "pong"})
                         
             except WebSocketDisconnect:
-                if session_id:
-                    self._remove_ws_connection(session_id, websocket)
+                pass
             except Exception as e:
                 logger.error(f"WebSocket error: {e}")
-                if session_id:
-                    self._remove_ws_connection(session_id, websocket)
+            finally:
+                if tracker_id:
+                    self._remove_ws_connection(tracker_id, websocket)
         
         # 调试页面
         if self.enable_inspect:
             @app.get("/inspect", response_class=HTMLResponse)
-            async def inspect_page():
+            async def inspect_page(request: Request):
                 """调试页面。"""
-                return self._get_inspect_html()
+                return self._get_inspect_html(request.state.identity.as_dict())
     
     def _add_ws_connection(self, session_id: str, ws: WebSocket) -> None:
         """添加WebSocket连接。"""
@@ -475,14 +535,14 @@ class WJServer:
         for ws in disconnected:
             self._remove_ws_connection(session_id, ws)
     
-    def _get_inspect_html(self) -> str:
+    def _get_inspect_html(self, identity: Optional[Dict[str, Any]] = None) -> str:
         """获取调试页面HTML。"""
         import os
         template_path = os.path.join(
             os.path.dirname(__file__), "templates", "inspect.html"
         )
         with open(template_path, "r", encoding="utf-8") as f:
-            return f.read()
+            return f.read().replace('__AUTH_IDENTITY__', json.dumps(identity or {}, ensure_ascii=False).replace('<', '\\u003c'))
     
     def set_agent(self, agent: Agent) -> None:
         """设置Agent实例。"""

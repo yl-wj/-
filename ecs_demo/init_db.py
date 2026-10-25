@@ -355,6 +355,10 @@ def main() -> None:
     engine = create_engine(url)
     create_tables(engine)
     seed_data(engine)
+    from wj_ai.api.auth import AuthService
+    from sqlalchemy.orm import sessionmaker
+    result = AuthService(sessionmaker(bind=engine)).initialize()
+    print(f"登录账号初始化完成：新增 {result['created_accounts']} 个账号，管理员 root/root")
     engine.dispose()
 
     print("\n下一步：生成模拟交易数据")

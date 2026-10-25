@@ -7,7 +7,7 @@ const { webcrypto } = require('node:crypto');
 
 const html = readFileSync(join(__dirname, '../wj_ai/api/templates/inspect.html'), 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
-const storageKey = 'wj-ai-inspect-session-id';
+const storageKey = 'wj-ai-inspect-session-id:1:1002';
 
 class Element {
     constructor() {
@@ -59,6 +59,7 @@ function createPage(storage, trackers, trackerFetch) {
         return elements.get(id);
     };
     element('user-id-input').value = '1001';
+    element('auth-identity').textContent = JSON.stringify({account_id:1,username:'root',role:'admin',user_name:'管理员',effective_user_id:'1002'});
     class FakeWebSocket {
         static OPEN = 1;
         constructor() { this.readyState = 1; this.sent = []; sockets.push(this); }

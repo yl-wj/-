@@ -101,6 +101,43 @@ class UserInfo(Base):
     logistics_complaints_record: Mapped[list['LogisticsComplaintsRecord']] = relationship('LogisticsComplaintsRecord', back_populates='user')
     receive_info: Mapped[list['ReceiveInfo']] = relationship('ReceiveInfo', back_populates='user')
     order_info: Mapped[list['OrderInfo']] = relationship('OrderInfo', back_populates='user')
+    account: Mapped[Optional['UserAccount']] = relationship('UserAccount', back_populates='user', uselist=False)
+
+
+class UserAccount(Base):
+    """登录账号通过 user_id 关联原有用户及其订单、地址、投诉等业务数据。"""
+
+    __tablename__ = 'user_account'
+    __table_args__ = (
+        ForeignKeyConstraint(['user_id'], ['user_info.user_id'], name='user_account_user_fk'),
+        {'comment': '登录账号表，按项目要求明文保存密码'},
+    )
+
+    account_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    username: Mapped[str] = mapped_column(String(50), nullable=False, unique=True)
+    password: Mapped[str] = mapped_column(String(128), nullable=False, comment='明文密码')
+    role: Mapped[str] = mapped_column(String(20), nullable=False, default='user')
+    user_id: Mapped[str] = mapped_column(String(50), nullable=False, unique=True)
+    created_at: Mapped[datetime.datetime] = mapped_column(TIMESTAMP, nullable=False, default=datetime.datetime.now)
+
+    user: Mapped['UserInfo'] = relationship('UserInfo', back_populates='account')
+
+
+class UserLoginSession(Base):
+    """浏览器只保存随机会话 Cookie，账号和业务身份在数据库中确定。"""
+
+    __tablename__ = 'user_login_session'
+    __table_args__ = (
+        ForeignKeyConstraint(['account_id'], ['user_account.account_id'], name='login_session_account_fk'),
+        ForeignKeyConstraint(['effective_user_id'], ['user_info.user_id'], name='login_session_user_fk'),
+        {'comment': '用户登录会话'},
+    )
+
+    token: Mapped[str] = mapped_column(String(64), primary_key=True)
+    account_id: Mapped[int] = mapped_column(Integer, nullable=False, index=True)
+    effective_user_id: Mapped[str] = mapped_column(String(50), nullable=False)
+    created_at: Mapped[datetime.datetime] = mapped_column(TIMESTAMP, nullable=False)
+    expires_at: Mapped[datetime.datetime] = mapped_column(TIMESTAMP, nullable=False, index=True)
 
 
 class LogisticsComplaintsRecord(Base):

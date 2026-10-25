@@ -4,9 +4,8 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
-from fastapi.testclient import TestClient
+from tests.auth_support import authenticated_client
 
-from wj_ai.api.server import WJServer
 from wj_ai.core.tracker import BotMessage, DialogueStateTracker, UserMessage
 from wj_ai.dialogue_understanding.flow.flow import Flow
 
@@ -22,7 +21,7 @@ class InspectHistoryTests(unittest.TestCase):
         agent = AsyncMock()
         agent.get_tracker.return_value = restored
 
-        with TestClient(WJServer(agent=agent).app) as client:
+        with authenticated_client(agent) as client:
             response = client.get("/api/tracker/inspect-resume-test/full")
 
         self.assertEqual(response.status_code, 200)
@@ -39,7 +38,7 @@ class InspectHistoryTests(unittest.TestCase):
         tracker.add_bot_message(BotMessage(text="订单详情", data={"custom": custom}))
         agent = AsyncMock()
         agent.get_tracker.return_value = DialogueStateTracker.from_dict(tracker.to_dict())
-        with TestClient(WJServer(agent=agent).app) as client:
+        with authenticated_client(agent) as client:
             state = client.get("/api/tracker/inspect-card-test/full").json()
         self.assertEqual(state["events"][1]["custom"], custom)
 
@@ -50,7 +49,7 @@ class InspectHistoryTests(unittest.TestCase):
         ]})
         agent = AsyncMock()
         agent.flows = SimpleNamespace(flows=[flow])
-        with TestClient(WJServer(agent=agent).app) as client:
+        with authenticated_client(agent) as client:
             response = client.get("/api/flows")
         self.assertEqual(response.status_code, 200)
         step = response.json()[0]["steps"][0]
@@ -62,7 +61,7 @@ class InspectHistoryTests(unittest.TestCase):
         custom = {"type": "order_detail", "order": {"id": "DEMO-42", "paid_amount": "0.30"}}
         agent = AsyncMock()
         agent.handle_message.return_value = SimpleNamespace(messages=[{"text": "订单详情", "custom": custom}])
-        with TestClient(WJServer(agent=agent).app) as client:
+        with authenticated_client(agent) as client:
             with client.websocket_connect("/api/stream") as socket:
                 socket.send_json({"type": "connect", "session_id": "inspect-card"})
                 self.assertEqual(socket.receive_json()["type"], "connected")

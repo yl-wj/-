@@ -126,7 +126,7 @@ class ActionCheckPostsaleEligible(Action):
                     .options(joinedload(OrderInfo.order_detail))
                     # join 之后 filter_by 会解析到 OrderStatus 上，
                     # 这里必须显式写 OrderInfo.order_id（SQLAlchemy 2.x）
-                    .filter(OrderInfo.order_id == order_id)
+                    .filter(OrderInfo.order_id == order_id, OrderInfo.user_id == (tracker.get_slot("user_id") or "1001"))
                     .first()
                 )
                 
@@ -177,7 +177,7 @@ class ActionAskPostsaleReason(Action):
                 order_info = (
                     session.query(OrderInfo)
                     .options(joinedload(OrderInfo.order_detail))
-                    .filter_by(order_id=order_id)
+                    .filter_by(order_id=order_id, user_id=tracker.get_slot("user_id") or "1001")
                     .first()
                 )
                 
@@ -254,7 +254,7 @@ class ActionApplyPostsale(Action):
                         joinedload(OrderInfo.order_detail),
                         joinedload(OrderInfo.order_status_),
                     )
-                    .filter_by(order_id=order_id)
+                    .filter_by(order_id=order_id, user_id=tracker.get_slot("user_id") or "1001")
                     .first()
                 )
                 

@@ -132,6 +132,17 @@ class OrderReceiveModificationTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(session.get(tables.OrderInfo, ORDER_ID).receive_id, OLD_RECEIVE_ID)
             self.assertEqual(session.scalar(select(func.count()).select_from(tables.ReceiveInfo)), 1)
 
+    async def test_another_user_cannot_read_order_or_change_its_address(self):
+        self.tracker.bind_user('1002')
+        self.tracker.set_slot('order_id', ORDER_ID)
+        detail = await demo_actions.ActionGetOrderDetail().run(self.tracker)
+        self.assertEqual(detail.responses[0]['text'], '未找到该订单，请检查订单号是否正确。')
+        self.tracker.set_slot('receive_id', OLD_RECEIVE_ID)
+        self.tracker.set_slot('set_receive_info', True)
+        result = await demo_actions.ActionAskSetReceiveInfo().run(self.tracker)
+        self.assertEqual(result.responses[0]['text'], '未找到收货信息，请重新选择。')
+        self.assert_order_unchanged()
+
     async def test_order_detail_returns_exact_serializable_card_without_changing_database(self):
         with self.session_factory.begin() as session:
             order = session.get(tables.OrderInfo, ORDER_ID)

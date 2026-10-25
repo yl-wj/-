@@ -171,6 +171,8 @@ class DialogueStateTracker:
             max_turns: 最大保留轮次数
         """
         self.sender_id = sender_id
+        # 只由服务端登录态绑定，不从客户端或持久化的槽位推断身份。
+        self._authenticated_user_id: Optional[str] = None
         self.slots: Dict[str, Slot] = slots or {}
         self.max_turns = max_turns
         
@@ -233,6 +235,11 @@ class DialogueStateTracker:
         self._current_turn.bot_messages.append(message)
         self.updated_at = time.time()
     
+    def bind_user(self, user_id: str) -> None:
+        """将本轮业务身份绑定到登录用户（或管理员选择的用户）。"""
+        self._authenticated_user_id = str(user_id)
+        self.set_slot('user_id', self._authenticated_user_id)
+
     def set_slot(
         self,
         slot_name: str,
@@ -246,6 +253,9 @@ class DialogueStateTracker:
             value: 槽位值
             create_if_missing: 槽位不存在时是否创建
         """
+        if slot_name == 'user_id' and self._authenticated_user_id is not None:
+            if str(value) != self._authenticated_user_id:
+                raise ValueError('登录用户身份不可通过对话或按钮修改')
         if slot_name in self.slots:
             self.slots[slot_name].value = value
         elif create_if_missing:
@@ -264,6 +274,8 @@ class DialogueStateTracker:
         返回：
             槽位值，不存在返回None
         """
+        if slot_name == 'user_id' and self._authenticated_user_id is not None:
+            return self._authenticated_user_id
         slot = self.slots.get(slot_name)
         return slot.value if slot else None
     
@@ -273,12 +285,14 @@ class DialogueStateTracker:
         返回：
             槽位名称到值的映射字典
         """
-        return {name: slot.value for name, slot in self.slots.items()}
+        return {name: self.get_slot(name) for name in self.slots}
     
     def reset_slots(self) -> None:
         """重置所有槽位为初始值"""
         for slot in self.slots.values():
             slot.reset()
+        if self._authenticated_user_id is not None:
+            self.set_slot('user_id', self._authenticated_user_id)
         self.updated_at = time.time()
     
     def set_latest_action(self, action_name: str) -> None:

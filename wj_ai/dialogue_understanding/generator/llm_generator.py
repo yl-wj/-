@@ -171,7 +171,7 @@ class LLMCommandGenerator(CommandGenerator):
             
             # 3. 解析命令
             parse_result = self.command_parser.parse(llm_response.content)
-            result.commands = parse_result.commands
+            result.commands = parse_result.commands#commands已经是一个对象列表了
             
             if parse_result.errors:
                 result.metadata["parse_errors"] = parse_result.errors

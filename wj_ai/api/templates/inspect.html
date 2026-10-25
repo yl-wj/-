@@ -220,6 +220,9 @@
         @media(max-width:900px) { body { overflow:auto; height:auto; min-height:100dvh; } .app { height:auto; min-height:100dvh; grid-template-columns:60px minmax(0,1fr); } .rail { padding:20px 8px; gap:16px; position:sticky; top:0; height:100dvh; } .brand-mark { width:38px; height:38px; border-radius:11px; } .rail-button.active::before { left:-8px; } .main { display:flex; flex-direction:column; padding:16px; } .chat-panel { height:calc(100dvh - 104px); min-height:500px; flex-shrink:0; } .topbar { padding:0 19px; height:72px; } .sidebar { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:stretch; } .side-label,.sidebar-footer { grid-column:1 / -1; } .debug-panel { max-height:480px; } .flow-canvas { height:300px; } .workspace-name { margin-left:10px; padding-left:12px; } .top-actions { gap:12px; } .top-actions .secondary { padding:8px 10px; } }
         @media(max-width:600px) { .app { display:block; } .rail { display:none; } .topbar { padding:0 16px; height:63px; } .wordmark { font-size:16px; } .workspace-name { font-size:10px; letter-spacing:0; } .top-actions { gap:10px; } .top-actions .secondary span { display:none; } .top-actions .secondary { padding:7px; } .status { font-size:10px; gap:5px; } .main { padding:10px; gap:18px; } .chat-panel { height:calc(100dvh - 83px); min-height:480px; border-radius:13px; } .chat-header { padding:15px; } h1 { font-size:14px; } .chat-subtitle { font-size:10px; } .assistant-mark { width:35px; height:35px; border-radius:10px; } .session-tag { font-size:8px; padding:4px 6px; } #chat-box { padding:20px 15px; gap:22px; } .message.user { max-width:90%; } .message-body { font-size:13px; } .order-card-head { padding:15px 13px; gap:9px; } .order-icon { width:35px; height:35px; border-radius:10px; } .order-icon .icon { width:21px; height:21px; } .order-heading h3 { font-size:12px; } .order-number { font-size:9px; } .order-status { padding:2px 7px; font-size:10px; } .order-products { padding:0 13px; } .order-product { gap:10px; padding:13px 0; } .product-icon { width:37px; height:40px; } .product-name { font-size:12px; } .product-name small { font-size:10px; } .product-price { font-size:12px; } .order-amounts { padding:13px; align-items:flex-end; } .amount-breakdown { display:grid; font-size:9px; gap:2px; } .paid-total { gap:6px; } .paid-total strong { font-size:22px; } .paid-total span { font-size:10px; } .order-info { padding:15px 13px; gap:12px; } .info-copy { font-size:11px; } .info-copy .phone { font-size:10px; margin-left:8px; } .order-times { padding:10px 13px; font-size:10px; } .time-list { padding-left:0; } .time-list time { font-size:9px; } .composer { padding:12px; } .composer-top { margin-bottom:10px; } .private-note { display:none; } .user-switch { font-size:10px; } #user-id-input { width:83px; } .input-wrap { padding:9px 9px 9px 12px; gap:8px; } .send-button { padding:8px 10px; } .send-button span { display:none; } .composer-hint { font-size:8px; } .sidebar { display:flex; flex-direction:column; gap:13px; } .flow-canvas { height:280px; } .debug-panel { height:290px; flex:auto; } .welcome { padding:25px 20px; } .welcome h2 { font-size:24px; } .welcome p { font-size:12px; } .welcome-emblem { width:66px; height:66px; border-radius:20px; margin-bottom:18px; } .welcome-emblem .icon { width:32px; height:32px; } .suggestions { gap:8px; margin-top:23px; } .suggestion { padding:12px 9px; font-size:11px; gap:8px; } }
         @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
+        .account-name{font-size:12px;color:var(--mint);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        dialog.account-dialog{color:var(--text);background:var(--surface);border:1px solid #ffffff20;border-radius:18px;margin:auto;padding:0;width:min(850px,calc(100vw - 32px));max-height:80vh;box-shadow:0 25px 100px #0008}dialog::backdrop{background:#050912bc;backdrop-filter:blur(5px)}.account-dialog .dialog-body{padding:22px;overflow:auto}.account-dialog p{color:var(--muted);margin-bottom:14px}.account-dialog input{background:#09111e;border:1px solid #ffffff20;border-radius:7px;padding:8px 10px;color:var(--text);width:100%;min-width:100px}.account-dialog td{vertical-align:middle}.account-dialog .secondary{white-space:nowrap}.account-dialog label{display:block;margin:12px 0 7px;color:#bacce0}.password-dialog{max-width:430px}.account-dialog .form-actions{margin-top:22px;display:flex;justify-content:flex-end;gap:12px}#account-error,#password-error{color:#ffa9a9;margin:12px 0 0}.top-actions{flex-wrap:wrap}.business-user-label{font-size:12px;color:var(--muted)}
+        @media(max-width:760px){.account-name{max-width:110px}.workspace-name{display:none}.topbar{height:auto;min-height:82px;padding:10px 16px}.topbar>div:first-child{flex:0 0 auto}.top-actions{min-width:0;justify-content:flex-end;gap:7px}.top-actions .account-tool{font-size:11px;padding:5px 8px}}
     </style>
 </head>
 <body>
@@ -254,7 +257,7 @@
             <div class="rail-bottom">WJ AI · SERVICE STUDIO</div>
         </nav>
         <div class="workspace">
-            <header class="topbar"><div><span class="wordmark">WJ<span> AI</span></span><span class="workspace-name">智能客服工作台</span></div><div class="top-actions"><span id="status" class="status disconnected" role="status">正在连接</span><button class="secondary" onclick="newConversation()" aria-label="新建对话"><svg class="icon"><use href="#i-plus"/></svg><span>新建对话</span></button></div></header>
+            <header class="topbar"><div><span class="wordmark">WJ<span> AI</span></span><span class="workspace-name">智能客服工作台</span></div><div class="top-actions"><span id="account-name" class="account-name"></span><button id="manage-accounts-button" class="secondary account-tool" onclick="openAccounts()" hidden>账号管理</button><button id="password-button" class="secondary account-tool" onclick="document.getElementById('password-modal').showModal()" hidden>修改密码</button><button class="secondary account-tool" onclick="logout()">退出登录</button><span id="status" class="status disconnected" role="status">正在连接</span><button class="secondary" onclick="newConversation()" aria-label="新建对话"><svg class="icon"><use href="#i-plus"/></svg><span>新建对话</span></button></div></header>
             <main class="main">
                 <section class="chat-panel" aria-labelledby="chat-title">
                     <header class="chat-header"><div class="chat-title"><div class="assistant-mark"><svg class="icon"><use href="#i-spark"/></svg></div><div><h1 id="chat-title">与智能客服对话</h1><p class="chat-subtitle">订单查询 · 配送追踪 · 售后服务</p></div></div><span id="session-tag" class="session-tag">SESSION</span></header>
@@ -272,7 +275,7 @@
                         <div id="thinking" class="thinking" role="status" hidden><span><i></i><i></i><i></i></span>正在为你处理…</div>
                     </div>
                     <div class="composer">
-                        <div class="composer-top"><div class="user-switch"><svg class="icon"><use href="#i-user"/></svg><label for="user-id-input">当前用户</label><input id="user-id-input" type="text" value="1001" placeholder="用户 ID" autocomplete="off" onkeydown="if(event.key==='Enter')setUserId()"><button class="text-button" onclick="setUserId()">切换</button></div><span class="private-note"><svg class="icon"><use href="#i-shield"/></svg>本标签页独立会话</span></div>
+                        <div class="composer-top"><div id="user-switch" class="user-switch" hidden><svg class="icon"><use href="#i-user"/></svg><label for="user-id-input">业务用户</label><input id="user-id-input" type="text" list="business-users" placeholder="用户 ID" autocomplete="off" onfocus="loadAccounts()" onkeydown="if(event.key==='Enter')setUserId()"><datalist id="business-users"></datalist><button class="text-button" onclick="setUserId()">切换</button></div><span id="business-user-label" class="business-user-label"></span><span class="private-note"><svg class="icon"><use href="#i-shield"/></svg>本标签页独立会话</span></div>
                         <div class="input-wrap"><textarea id="message-input" rows="1" aria-label="输入消息" placeholder="输入你的问题，让服务即刻开始…" onkeydown="handleInputKey(event)" oninput="resizeInput(this)"></textarea><button id="send-button" class="send-button" onclick="sendMessage()" aria-label="发送消息" disabled><span>发送</span><svg class="icon"><use href="#i-send"/></svg></button></div>
                         <div class="composer-hint">Enter 发送 · Shift + Enter 换行</div>
                     </div>
@@ -301,6 +304,9 @@
     </div>
     <div id="toast" class="toast" role="status" hidden></div>
     <dialog id="flow-modal" aria-labelledby="current-flow-name"><div class="panel-header"><h2 id="current-flow-name">流程详情</h2><div class="panel-tools"><button class="secondary" onclick="setFlowZoom(false)">适应窗口</button><button class="secondary" onclick="setFlowZoom(true)">1:1</button><button class="icon-button" aria-label="关闭流程详情" onclick="document.getElementById('flow-modal').close()"><svg class="icon"><use href="#i-close"/></svg></button></div></div><div id="modal-diagram" class="modal-diagram"></div></dialog>
+    <dialog id="accounts-modal" class="account-dialog" aria-labelledby="accounts-title"><div class="panel-header"><h2 id="accounts-title">用户账号管理</h2><button class="secondary" onclick="document.getElementById('accounts-modal').close()">关闭</button></div><div class="dialog-body"><p>账号与原业务用户关联。密码留空表示保持原密码，保存后该用户需要重新登录。</p><p id="account-error" role="alert" hidden></p><table><thead><tr><th>业务用户</th><th>姓名</th><th>账号</th><th>新密码</th><th>操作</th></tr></thead><tbody id="accounts-table-body"></tbody></table></div></dialog>
+    <dialog id="password-modal" class="account-dialog password-dialog" aria-labelledby="password-title"><div class="panel-header"><h2 id="password-title">修改密码</h2><button class="secondary" onclick="document.getElementById('password-modal').close()">关闭</button></div><form class="dialog-body" onsubmit="changePassword(event)"><label for="old-password">原密码</label><input id="old-password" type="password" autocomplete="current-password" maxlength="128" required><label for="new-password">新密码</label><input id="new-password" type="password" autocomplete="new-password" maxlength="128" required><label for="new-password-confirm">确认新密码</label><input id="new-password-confirm" type="password" autocomplete="new-password" maxlength="128" required><p id="password-error" role="alert" hidden></p><div class="form-actions"><button class="secondary" type="submit">保存密码</button></div></form></dialog>
+    <script type="application/json" id="auth-identity">__AUTH_IDENTITY__</script>
     <script>
         const $ = id => document.getElementById(id);
         const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -310,7 +316,8 @@
             return Number.isFinite(number) && value !== null && value !== '' && value !== undefined
                 ? number.toLocaleString('zh-CN', {minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
         };
-        const sessionStorageKey = 'wj-ai-inspect-session-id';
+        const authAccount = JSON.parse($('auth-identity').textContent || '{}');
+        const sessionStorageKey = `wj-ai-inspect-session-id:${authAccount.account_id}:${authAccount.effective_user_id}`;
         function createSessionId() {
             const id = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
                 ? crypto.randomUUID() : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
@@ -318,7 +325,7 @@
         }
         let sessionId = sessionStorage.getItem(sessionStorageKey) || createSessionId();
         sessionStorage.setItem(sessionStorageKey, sessionId);
-        let ws = null, flows = [], currentFlowId = null, trackerData = null;
+        let ws = null, flows = [], currentFlowId = null, trackerData = null, leavingPage = false;
         let flowPinned = false, mermaidReady = false, diagramRevision = 0, lastDiagramKey = '', toastTimer;
         const flowNames = {query_order:'查询订单',modify_order_receive_info:'修改收货信息',cancel_order:'取消订单',apply_postsale:'申请售后',query_postsale:'查询售后',query_logistics:'查询物流',pattern_search:'知识检索',pattern_chitchat:'日常对话',pattern_completed:'流程完成',pattern_cancel:'取消流程',pattern_cannot_handle:'默认回复',pattern_session_start:'会话开始',pattern_human_handoff:'转接人工'};
         const slotNames = {order_id:'选择订单',user_id:'识别用户',receive_id:'选择收货信息',modify_content:'选择修改内容',receiver_name:'填写收货人',receiver_phone:'填写联系电话',receive_province:'选择省份',receive_city:'选择城市',receive_district:'选择区县',receive_street_address:'填写详细地址',if_modify_continue:'继续修改？',set_receive_info:'确认收货信息',confirm:'确认操作',postsale_type:'选择售后类型',postsale_reason:'填写售后原因'};
@@ -336,6 +343,7 @@
             if (!connected) $('thinking').hidden = true;
         }
         function connect() {
+            if (leavingPage) return;
             ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/stream`);
             ws.onopen = async () => {
                 setConnection(true); ws.send(JSON.stringify({type:'connect',session_id:sessionId})); await refreshState(true);
@@ -348,7 +356,7 @@
                     setTimeout(() => refreshState(), 100);
                 } else if (data.type === 'error') { $('thinking').hidden = true; toast(data.message || '消息处理失败，请重试'); }
             };
-            ws.onclose = () => { setConnection(false); setTimeout(connect, 3000); };
+            ws.onclose = event => { setConnection(false); if (leavingPage) return; if (event && event.code === 4401) { leavingPage = true; location.replace('/login'); return; } setTimeout(connect, 3000); };
             ws.onerror = () => setConnection(false);
         }
         function renderText(text) {
@@ -427,13 +435,57 @@
             $('flow-diagram').innerHTML = `<div class="no-flow">${icon('flow')}<span>等待流程开始<br>也可以从上方选择流程</span></div>`; $('current-step').textContent = '尚未开始';
             updateUI({slots:{},events:[],flow_history:[],flow_stack:[]});
             if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({type:'connect',session_id:sessionId}));
-            const newSessionId = sessionId;
-            setTimeout(() => { if (newSessionId === sessionId && $('user-id-input').value.trim()) setUserId(false); }, 200);
         }
-        function setUserId(showMessage = true) {
+        async function setUserId() {
+            if (authAccount.role !== 'admin') return;
             const userId = $('user-id-input').value.trim();
-            if (!/^[\w-]+$/.test(userId)) { toast('请输入有效的用户 ID（字母、数字、下划线或短横线）'); return; }
-            submitMessage(`/SetSlots(user_id=${userId})`, `切换用户：${userId}`, !showMessage);
+            try {
+                const response = await apiFetch('/api/auth/context', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:userId})});
+                const data = await response.json(); if (!response.ok) throw new Error(data.detail || '切换失败');
+                leavingPage = true; if (ws) ws.close(); location.reload();
+            } catch (error) { toast(error.message); }
+        }
+        async function apiFetch(path, options) {
+            const response = await fetch(path, options);
+            if (response.status === 401) { leavingPage = true; if (ws) ws.close(); location.replace('/login'); throw new Error('请重新登录'); }
+            return response;
+        }
+        async function logout() {
+            try { const response = await apiFetch('/api/auth/logout', {method:'POST'}); if (!response.ok) throw new Error('退出失败，请重试'); leavingPage = true; if (ws) ws.close(); location.replace('/login'); }
+            catch (error) { toast(error.message); }
+        }
+        async function loadAccounts() {
+            if (authAccount.role !== 'admin') return [];
+            try {
+                const response = await apiFetch('/api/admin/accounts'); const accounts = await response.json();
+                if (!response.ok) throw new Error(accounts.detail || '无法加载账号');
+                $('business-users').innerHTML = accounts.map(account => `<option value="${escapeHtml(account.user_id)}">${escapeHtml(account.user_name || account.username)}</option>`).join('');
+                return accounts;
+            } catch (error) { toast(error.message); return []; }
+        }
+        async function openAccounts() {
+            $('accounts-modal').showModal(); $('account-error').hidden = true;
+            $('accounts-table-body').innerHTML = '<tr><td colspan="5">正在加载…</td></tr>';
+            const accounts = await loadAccounts();
+            $('accounts-table-body').innerHTML = accounts.map(account => `<tr><td>${escapeHtml(account.user_id)}</td><td>${escapeHtml(account.user_name || '—')}</td><td><input id="account-name-${account.account_id}" value="${escapeHtml(account.username)}" aria-label="用户 ${escapeHtml(account.user_id)} 的账号" maxlength="50" ${account.role === 'admin' ? 'disabled' : ''}></td><td><input id="account-password-${account.account_id}" type="password" autocomplete="new-password" maxlength="128" aria-label="用户 ${escapeHtml(account.user_id)} 的新密码" placeholder="留空保持原密码" ${account.role === 'admin' ? 'disabled' : ''}></td><td>${account.role === 'admin' ? '管理员' : `<button class="secondary" onclick="saveAccount(${account.account_id},this)">保存</button>`}</td></tr>`).join('');
+        }
+        async function saveAccount(id, button) {
+            $('account-error').hidden = true; button.disabled = true;
+            try {
+                const response = await apiFetch('/api/admin/accounts/' + id, {method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('account-name-' + id).value.trim(),password:$('account-password-' + id).value})});
+                const data = await response.json(); if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : '请检查账号和密码格式');
+                $('account-password-' + id).value = ''; toast('账号已保存，用户下次登录时生效');
+            } catch (error) { $('account-error').textContent = error.message; $('account-error').hidden = false; }
+            finally { button.disabled = false; }
+        }
+        async function changePassword(event) {
+            event.preventDefault(); $('password-error').hidden = true;
+            if ($('new-password').value !== $('new-password-confirm').value) { $('password-error').textContent = '两次输入的新密码不一致'; $('password-error').hidden = false; return; }
+            try {
+                const response = await apiFetch('/api/auth/password', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({current_password:$('old-password').value,new_password:$('new-password').value})});
+                const data = await response.json(); if (!response.ok) throw new Error(data.detail || '修改失败');
+                event.target.reset(); $('password-modal').close(); toast('密码已更新');
+            } catch (error) { $('password-error').textContent = error.message; $('password-error').hidden = false; }
         }
         function switchTab(name) {
             ['slots','flows','events','tracker'].forEach(tab => {
@@ -443,12 +495,11 @@
         async function refreshState(restoreChat = false) {
             const requestedSessionId = sessionId;
             try {
-                const response = await fetch(`/api/tracker/${encodeURIComponent(requestedSessionId)}/full`); if (!response.ok) return;
+                const response = await apiFetch(`/api/tracker/${encodeURIComponent(requestedSessionId)}/full`); if (!response.ok) return;
                 const data = await response.json(); if (requestedSessionId !== sessionId) return;
                 trackerData = data; updateUI(data);
                 if (restoreChat) {
                     if ($('chat-box').childElementCount === 0) (data.events || []).filter(evt => evt.event === 'user' || evt.event === 'bot').forEach(evt => addMessage(evt.text || '', evt.event, evt.buttons || [], evt.custom, evt.image));
-                    if (data.slots && data.slots.user_id != null) $('user-id-input').value = data.slots.user_id;
                 }
             } catch (error) { console.warn('无法刷新会话状态:', error); }
         }
@@ -476,7 +527,7 @@
         }
         function followActiveFlow() { flowPinned = false; if (trackerData && trackerData.active_flow) selectFlow(trackerData.active_flow); else toast('当前没有正在执行的流程，可从列表选择'); }
         async function refreshFlows() {
-            try { const response = await fetch('/api/flows'); if (response.ok) { flows = await response.json(); lastDiagramKey = ''; renderFlowList(); autoSelectFlow(); } }
+            try { const response = await apiFetch('/api/flows'); if (response.ok) { flows = await response.json(); lastDiagramKey = ''; renderFlowList(); autoSelectFlow(); } }
             catch (error) { console.warn('无法加载流程:', error); }
         }
         function selectFlow(id, pinned = false) {
@@ -553,6 +604,12 @@
             if (!currentFlowId) { toast('请先选择一个流程'); return; }
             $('modal-diagram').innerHTML = $('flow-diagram').innerHTML; $('flow-modal').showModal(); setFlowZoom(true);
         }
+        $('account-name').textContent = authAccount.role === 'admin' ? '管理员 · ' + authAccount.username : (authAccount.user_name || authAccount.username || '');
+        $('user-id-input').value = authAccount.effective_user_id || '';
+        $('user-switch').hidden = authAccount.role !== 'admin';
+        $('manage-accounts-button').hidden = authAccount.role !== 'admin';
+        $('password-button').hidden = authAccount.role === 'admin';
+        $('business-user-label').textContent = authAccount.role === 'admin' ? '' : '业务用户 · ' + (authAccount.effective_user_id || '');
         updateSessionTag(); initializeMermaid(); connect(); refreshFlows();
     </script>
 </body>

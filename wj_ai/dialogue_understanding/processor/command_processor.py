@@ -137,6 +137,7 @@ class CommandProcessor:
         logger.debug(f"Processing {len(commands)} commands")
         
         # 基于 force_slot_filling 机制，过滤 collect 步骤中的无效命令
+        #提示词中做了约束，一次只能生成一个槽位，这个作为兜底，强制匹配当前要收集槽位的命令，其他槽位不执行
         commands = self._filter_commands_during_collect(commands, tracker)
         
         if not commands:

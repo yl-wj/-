@@ -239,6 +239,9 @@ class Agent:
 
         # 获取或创建Tracker
         tracker = await self.tracker_store.get_or_create_tracker(sender_id)
+        auth = (metadata or {}).get('_auth')
+        if auth:
+            tracker.bind_user(auth['effective_user_id'])
         
         # 构建初始状态
         initial_state = create_initial_state(
@@ -315,7 +318,7 @@ class Agent:
         await self._flush_pending_save(sender_id)
         return await self.tracker_store.retrieve(sender_id)
     
-    async def reset_tracker(self, sender_id: str) -> None:
+    async def reset_tracker(self, sender_id: str, user_id: Optional[str] = None) -> None:
         """重置指定用户的对话状态。
         
         Args:
@@ -324,6 +327,8 @@ class Agent:
         await self._flush_pending_save(sender_id)
         tracker = await self.tracker_store.retrieve(sender_id)
         if tracker:
+            if user_id is not None:
+                tracker.bind_user(user_id)
             tracker.restart()
             self._schedule_tracker_save(tracker)
 

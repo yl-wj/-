@@ -30,11 +30,10 @@ from typing import Any, Text, Dict, List, Optional
 from cachetools import TTLCache  # type: ignore[import-untyped]
 from neo4j import GraphDatabase
 from pydantic import BaseModel, Field
-from neo4j.exceptions import CypherSyntaxError
+from neo4j.exceptions import Neo4jError
 from neo4j_graphrag.retrievers import HybridRetriever
 from langchain_community.chat_models.tongyi import ChatTongyi
 from langchain_community.graphs.neo4j_graph import Neo4jGraph
-from neo4j_graphrag.retrievers.text2cypher import extract_cypher
 from langchain_community.chains.graph_qa.cypher import CypherQueryCorrector, Schema
 from langchain_core.prompts import (
     ChatPromptTemplate,
@@ -69,6 +68,18 @@ def get_chat_history(tracker_state: dict[str, Any], user_id) -> str:
     """从 tracker state 中提取聊天历史"""
     chat_history: List[str] = []
     events = tracker_state.get("events") if tracker_state else None
+    # 框架持久化格式使用 dialogue_turns；同时兼容旧版扁平 events。
+    if tracker_state and not events:
+        events = []
+        for turn in tracker_state.get("dialogue_turns", []):
+            if turn.get("user_message"):
+                events.append({"event": "user", "text": turn["user_message"].get("text")})
+            events.extend(
+                {"event": "bot", "text": message.get("text")}
+                for message in turn.get("bot_messages", [])
+            )
+        if not events and tracker_state.get("latest_message"):
+            events.append({"event": "user", "text": tracker_state["latest_message"].get("text")})
     if not events:
         return ""
     for event in events:
@@ -87,6 +98,23 @@ def get_chat_history(tracker_state: dict[str, Any], user_id) -> str:
 
 class GraphRAG(InformationRetrieval):
     """继承了 InformationRetrieval 基类"""
+
+    MAX_CYPHER_CORRECTIONS = 2
+    CYPHER_RULES = (
+        "只生成只读查询。可用参数为 $query（当前提问文本）和 $user_id（当前用户ID字符串），"
+        "不要使用未提供的参数。\n"
+        "公共商品、品牌、分类、属性查询不必包含 User、$user_id 或 View；"
+        "不能仅因上下文提供了user_id，就强制公共查询使用用户关系。\n"
+        "涉及当前用户浏览记录、购买记录、订单、售后、物流、收货信息等私有数据时，"
+        "必须通过schema中实际存在的用户关系限定当前用户，使用 $user_id，"
+        "并以 toString(u.user_id) = $user_id 兼容字符串或整数类型的用户ID。"
+        "没有当前用户ID时不得查询用户私有数据。\n"
+        "只有查询用户浏览行为时才要求对应的 View 关系，不能把浏览关系强加给普通商品查询。"
+        "节点标签、关系类型和方向必须以schema为准，不要编造不存在的关系。\n"
+        "属性也必须在schema中存在。关系属性必须通过关系变量访问，例如先匹配 [v:View]，"
+        "再使用schema声明的 v.view_time；不能使用 u.View.view_time 或把关系属性当成节点属性。"
+        "如果schema没有时间字段，不要编造排序字段，也不要要求补充不存在的时间属性。\n"
+    )
 
     USER_SCOPE_SLOT_KEYS = (
         "user_id",
@@ -140,13 +168,12 @@ class GraphRAG(InformationRetrieval):
                     "你是一个Cypher专家，正在根据入口节点信息和用户输入，参照schema生成准确无误的Cypher查询语句。"
                     "**注意：查询结果中不可以包含嵌入向量等多余属性**\n"
                     "用户范围约束:\n{prefilter}\n"
-                    "如果存在user_id约束，涉及订单、售后、物流、收货信息等用户私有数据时，"
-                    "必须从User节点出发，并使用 `WHERE ... user_id = $user_id` 限定当前用户。\n"
-                    "仅返回Cypher语句。\n"
+                    + self.CYPHER_RULES +
+                    "仅返回Cypher语句，不要Markdown代码围栏、思考过程或解释。\n"
                     "schema:\n{schema}"
                 ),
                 HumanMessagePromptTemplate.from_template(
-                    "入口节点:\n{entry_nodes}\n\n用户输入:\n{query}\n\nCypher语句:"
+                    "对话历史:\n{chat_history}\n\n入口节点:\n{entry_nodes}\n\n用户输入:\n{query}\n\nCypher语句:"
                 ),
             ]
         )
@@ -156,18 +183,18 @@ class GraphRAG(InformationRetrieval):
                 SystemMessagePromptTemplate.from_template(
                     "你是一位Cypher专家，正在审查一位初级开发人员编写的Cypher语句。你需要根据schema和用户输入，检查如下内容：\n"
                     "用户范围约束:\n{prefilter}\n"
-                    "* Cypher语句中是否需要包含用户信息作为过滤条件？\n"
-                    "* 如果存在user_id约束，Cypher语句是否使用 $user_id 参数限定当前用户？\n"
+                    + self.CYPHER_RULES +
+                    "* 根据用户实际问题判断是否需要用户过滤，不要臆造用户浏览意图。\n"
                     "* Cypher语句中是否有任何语法错误？\n"
                     "* Cypher语句中的关系方向是否符合schema中的定义？\n"
                     "* Cypher语句中是否漏定义了变量或使用了未定义的变量？\n"
                     "* Cypher语句检索出的内容能否用于回答用户的问题？\n"
-                    '以严格列表格式输出错误信息，比如"["错误1", "错误2"]"，始终解释schema与Cypher语句之间的差异。'
-                    "如果确认没有问题，返回空内容即可。\n"
+                    '仅返回JSON字符串数组，例如["错误1", "错误2"]。只列出实际存在的问题。'
+                    "没有问题时返回 []，不要返回解释文字或Markdown代码围栏。\n"
                     "schema:\n{schema}"
                 ),
                 HumanMessagePromptTemplate.from_template(
-                    "入口节点:\n{entry_nodes}\n\n"
+                    "对话历史:\n{chat_history}\n\n入口节点:\n{entry_nodes}\n\n"
                     "用户输入:\n{query}\n\n"
                     "待验证的Cypher语句:\n{cypher}"
                 ),
@@ -179,12 +206,12 @@ class GraphRAG(InformationRetrieval):
                 SystemMessagePromptTemplate.from_template(
                     "你是一位Cypher专家，正在审查一位初级开发人员编写的Cypher语句。你需要根据schema以及提供的错误信息更正Cypher语句。"
                     "用户范围约束:\n{prefilter}\n"
-                    "如果存在user_id约束，涉及用户私有数据时必须使用 $user_id 参数限定当前用户。"
-                    "仅返回Cypher语句。\n"
+                    + self.CYPHER_RULES +
+                    "必须返回完整、非空的修正查询；不要Markdown代码围栏、思考过程或解释。\n"
                     "schema:\n{schema}"
                 ),
                 HumanMessagePromptTemplate.from_template(
-                    "入口节点:\n{entry_nodes}\n\n"
+                    "对话历史:\n{chat_history}\n\n入口节点:\n{entry_nodes}\n\n"
                     "用户输入:\n{query}\n\n"
                     "错误信息:\n{errors}\n\n"
                     "待更正的Cypher语句:\n{cypher}\n\n"
@@ -286,6 +313,8 @@ class GraphRAG(InformationRetrieval):
         if isinstance(slots, dict):
             for key in self.USER_SCOPE_SLOT_KEYS:
                 value = slots.get(key)
+                if isinstance(value, dict) and "value" in value:
+                    value = value["value"]
                 if value not in (None, ""):
                     prefilter[key] = value
 
@@ -459,8 +488,8 @@ class GraphRAG(InformationRetrieval):
                 continue
             if i.label == "User":  # 如果标签是"User"，则直接使用Cypher查询在数据库中查找用户节点。
                 user_node = self.driver.execute_query(
-                    "match (u:User) where u.user_id = $user_id return u;",
-                    {"user_id": int(i.entity)},
+                    "MATCH (u:User) WHERE toString(u.user_id) = $user_id RETURN u;",
+                    {"user_id": str(i.entity)},
                 )
                 retrieved_nodes.setdefault(i.label, []).append(user_node)  # 将结果添加到retrieved_nodes字典中
             else:  # 如果不是用户节点，则将标签和实体作为一个元组添加到pairs列表中，供后续检索使用
@@ -534,11 +563,63 @@ class GraphRAG(InformationRetrieval):
         logger.info("入口节点:%s", retrieved_nodes)
         return retrieved_nodes
 
+    @staticmethod
+    def _llm_text(content: Any) -> str:
+        """兼容模型文本块并剔除思考过程。"""
+        if isinstance(content, list):
+            content = "\n".join(
+                block if isinstance(block, str) else str(block.get("text", ""))
+                for block in content if isinstance(block, (str, dict))
+            )
+        if not isinstance(content, str):
+            return ""
+        return re.sub(r"<think\b[^>]*>[\s\S]*?</think>", "", content, flags=re.I).strip().lstrip("\ufeff")
+
+    @classmethod
+    def _clean_cypher(cls, content: Any) -> str:
+        """提取查询并移除孤立围栏，保留Cypher标识符中的单反引号。"""
+        text = cls._llm_text(content)
+        if not text:
+            return ""
+        block = re.search(
+            r"^[ \t]*(?P<fence>`{3,}|~{3,})[ \t]*(?:cypher|cql)?[ \t]*\r?\n"
+            r"(?P<code>[\s\S]*?)^[ \t]*(?P=fence)[ \t]*$",
+            text, flags=re.I | re.M,
+        )
+        cypher = block.group("code") if block else text
+        return re.sub(
+            r"^[ \t]*(?:`{3,}|~{3,})[ \t]*(?:cypher|cql)?[ \t]*(?:\r?\n|$)",
+            "", cypher, flags=re.I | re.M,
+        ).strip()
+
+    @staticmethod
+    def _query_parameters(query: str, prefilter: Dict[str, Any]) -> Dict[str, Any]:
+        parameters = {"query": query}
+        if prefilter.get("user_id") not in (None, ""):
+            parameters["user_id"] = str(prefilter["user_id"])
+        return parameters
+
+    @classmethod
+    def _validation_errors(cls, content: Any) -> List[str]:
+        text = cls._llm_text(content)
+        block = re.search(r"```(?:json)?\s*([\s\S]*?)```", text, flags=re.I)
+        if block:
+            text = block.group(1).strip()
+        try:
+            errors = json.loads(text)
+            if isinstance(errors, list) and all(isinstance(item, str) for item in errors):
+                return [item for item in errors if item.strip()]
+        except (ValueError, TypeError):
+            pass
+        # 不能把格式错误的校验输出当成“验证通过”。
+        return ["校验模型未返回有效的JSON错误列表，请返回 [] 或错误字符串数组。"]
+
     async def generate_cypher(
         self,
         query,
         entry_nodes,
         prefilter: Optional[Dict[str, Any]] = None,
+        chat_history: str = "",
     ):
         """
         Cypher语句生成：生成 Cypher 语句
@@ -551,15 +632,16 @@ class GraphRAG(InformationRetrieval):
             query=query,
             entry_nodes=entry_nodes,
             prefilter=self._format_prefilter(prefilter or {}),
+            chat_history=chat_history,
         )
 
         # 2、调用LLM
         llm_output = await self.llm.ainvoke(prompt)
 
-        # 3、使用neo4j_graphrag库的extract_cypher函数提取Cypher语句
-        cypher = extract_cypher(llm_output.content)
+        # 3、清理模型输出中的思考过程及代码围栏。
+        cypher = self._clean_cypher(llm_output.content)
 
-        logger.info("Cypher生成:%s", cypher)
+        logger.info("Cypher生成:%r", cypher)
         return cypher
 
     async def validate_cypher(
@@ -568,18 +650,31 @@ class GraphRAG(InformationRetrieval):
         entry_nodes,
         cypher,
         prefilter: Optional[Dict[str, Any]] = None,
+        chat_history: str = "",
     ):
         """
         Cypher语句验证：验证 Cypher 语句
         使用 LLM 验证生成的Cypher语句的语法和逻辑正确性
         """
 
-        # 1、验证 Cypher 语法
-        errors = []  # 错误列表，用于收集验证过程中发现的错误
+        # 1、使用与正式查询相同的参数进行只读计划检查。
+        if not cypher.strip():
+            return ["Cypher查询为空，需要重新生成完整查询。"]
+        errors = []
         try:
-            self.driver.execute_query(f"explain {cypher}")  # 通过explain关键字只检查语法而不实际执行
-        except CypherSyntaxError as e:  # 捕获语法错误并添加到错误列表中
-            errors.append(str(e))
+            plan = self.driver.execute_query(
+                f"EXPLAIN {cypher}", self._query_parameters(query, prefilter or {}),
+            )
+            if plan.summary.query_type != "r":
+                errors.append("知识检索只允许只读Cypher查询，不允许写入、删除或修改数据库。")
+            for status in getattr(plan.summary, "gql_status_objects", []):
+                if status.raw_classification == "UNRECOGNIZED":
+                    errors.append(status.status_description)
+        except Neo4jError as error:
+            errors.append(str(error))
+        if errors:
+            logger.info("Cypher数据库验证:%s", errors)
+            return errors
 
         # 2、验证 Cypher 逻辑是否符合用户查询意图
         prompt = self.validate_cypher_prompt.format_prompt(
@@ -588,15 +683,11 @@ class GraphRAG(InformationRetrieval):
             cypher=cypher,
             entry_nodes=entry_nodes,
             prefilter=self._format_prefilter(prefilter or {}),
+            chat_history=chat_history,
         )
         llm_output = await self.llm.ainvoke(prompt)
 
-        try:
-            llm_errors = json.loads(llm_output.content)
-            if isinstance(llm_errors, list):
-                errors.extend(llm_errors)
-        except:
-            pass
+        errors.extend(self._validation_errors(llm_output.content))
         logger.info("Cypher验证:%s", errors)
         return errors
 
@@ -607,6 +698,7 @@ class GraphRAG(InformationRetrieval):
         cypher,
         errors,
         prefilter: Optional[Dict[str, Any]] = None,
+        chat_history: str = "",
     ):
         """
         Cypher语句校正：校正 Cypher 语句
@@ -621,14 +713,15 @@ class GraphRAG(InformationRetrieval):
             entry_nodes=entry_nodes,
             errors=errors,
             prefilter=self._format_prefilter(prefilter or {}),
+            chat_history=chat_history,
         )
 
         # 2、调用LLM
         llm_output = await self.llm.ainvoke(prompt)
 
-        # 3、使用neo4j_graphrag库的extract_cypher函数提取Cypher语句
-        cypher = extract_cypher(llm_output.content)
-
+        # 3、校正结果也必须经过同样的清理。
+        cypher = self._clean_cypher(llm_output.content)
+        logger.info("Cypher模型校正:%r", cypher)
         return cypher
 
     def _format_record_as_text(self, record: dict) -> str:
@@ -725,7 +818,7 @@ class GraphRAG(InformationRetrieval):
         prefilter = self._extract_user_prefilter(tracker_state)
         user_id = prefilter.get("user_id")
         # 获取聊天历史
-        chat_history = get_chat_history(tracker_state, user_id) if tracker_state else query
+        chat_history = get_chat_history(tracker_state, user_id) or query
         cache_key = self._build_search_cache_key(
             query,
             top_k,
@@ -743,31 +836,33 @@ class GraphRAG(InformationRetrieval):
         # 检索入口节点
         entry_nodes = await self.node_retrieval(route_res, 10)
         # 生成 Cypher 语句
-        cypher = await self.generate_cypher(query, entry_nodes, prefilter)
-        # 验证 Cypher 语句
-        errors = await self.validate_cypher(
-            query,
-            entry_nodes,
-            cypher,
-            prefilter,
-        )
-        # 校正 Cypher 语句
-        if errors:
+        cypher = await self.generate_cypher(query, entry_nodes, prefilter, chat_history)
+        # 每次模型修复后重新检查关系、语法及语义；失败达到上限则停止检索。
+        for attempt in range(self.MAX_CYPHER_CORRECTIONS + 1):
+            cypher = self._clean_cypher(cypher)
+            errors = []
+            if not cypher:
+                errors.append("模型返回的Cypher查询为空，需要重新生成完整查询。")
+            else:
+                corrected = self._clean_cypher(self.cypher_corrector(cypher))
+                logger.info("Cypher关系校正:%r", corrected)
+                if not corrected:
+                    errors.append("关系校正器拒绝了查询：节点标签、关系类型或方向不符合schema，请重新生成合法路径。")
+                else:
+                    cypher = corrected
+                    errors = await self.validate_cypher(query, entry_nodes, cypher, prefilter, chat_history)
+            if not errors:
+                break
+            if attempt == self.MAX_CYPHER_CORRECTIONS:
+                logger.warning("Cypher校验失败，修复%d次后终止本次检索: %s", attempt, errors)
+                return []
+            logger.info("Cypher准备第%d次模型修复: %s", attempt + 1, errors)
             cypher = await self.correct_cypher(
-                query,
-                entry_nodes,
-                cypher,
-                errors,
-                prefilter,
+                query, entry_nodes, cypher, errors, prefilter, chat_history,
             )
-        # 校正关系方向。如果某个关系和其反向关系都不合法，会返回空字符串
-        cypher = self.cypher_corrector(cypher)
-        logger.info("Cypher校正:%s", cypher)
         # 执行 Cypher 语句
         results = []
-        query_params = {}
-        if user_id:
-            query_params["user_id"] = str(user_id)
+        query_params = self._query_parameters(query, prefilter)
         try:
             records = self.driver.execute_query(cypher, query_params).records
             for rec in records:
@@ -790,6 +885,7 @@ class GraphRAG(InformationRetrieval):
                 ))
         except Exception as e:
             logger.warning("执行Cypher语句异常: %s", e)
+            return []
         if results:
             self._search_cache[cache_key] = list(results)
         logger.info("检索结果: %s", results)

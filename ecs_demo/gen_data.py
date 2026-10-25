@@ -565,6 +565,9 @@ def main() -> None:
         with Session(engine) as session, session.begin():
             report = generate_data(session, args.start_user_id, args.users,
                                    args.include_existing_users, args.orders_per_user, args.seed)
+        from wj_ai.api.auth import AuthService
+        from sqlalchemy.orm import sessionmaker
+        AuthService(sessionmaker(bind=engine)).initialize()
         report["backup"] = str(backup)
         OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
         report_path = OUTPUT_DIR / "latest-report.json"

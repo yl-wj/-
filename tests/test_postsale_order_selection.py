@@ -6,10 +6,9 @@ from pathlib import Path
 import unittest
 from unittest.mock import AsyncMock
 
-from fastapi.testclient import TestClient
+from tests.auth_support import authenticated_client
 
 from wj_ai.agent.graph.nodes.understand import parse_set_slots_payload
-from wj_ai.api.server import WJServer
 from wj_ai.core.domain import Domain
 from wj_ai.core.tracker import DialogueStateTracker, UserMessage
 from wj_ai.dialogue_understanding.flow import FlowLoader
@@ -48,7 +47,7 @@ class PostsaleOrderSelectionTests(unittest.IsolatedAsyncioTestCase):
         restored = DialogueStateTracker.from_dict(state, domain_slots=self.domain.slots)
         agent = AsyncMock()
         agent.get_tracker.return_value = restored
-        with TestClient(WJServer(agent=agent).app) as client:
+        with authenticated_client(agent) as client:
             response = client.get("/api/tracker/postsale-selection-test/full")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["slots"]["order_id"], "ord_demo_1001_04")

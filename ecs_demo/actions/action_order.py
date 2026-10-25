@@ -205,7 +205,7 @@ class ActionGetOrderDetail(Action):
                     .options(joinedload(OrderInfo.logistics))
                     .options(joinedload(OrderInfo.receive))
                     .options(joinedload(OrderInfo.order_status_))
-                    .filter_by(order_id=order_id)
+                    .filter_by(order_id=order_id, user_id=tracker.get_slot("user_id") or "1001")
                     .first()
                 )
                 
@@ -399,7 +399,7 @@ class ActionAskReceiveId(Action):
                 # 获取当前订单的收货信息
                 current_receive_info = None
                 if order_id:
-                    order_info = session.query(OrderInfo).filter_by(order_id=order_id).first()
+                    order_info = session.query(OrderInfo).filter_by(order_id=order_id, user_id=tracker.get_slot("user_id") or "1001").first()
                     if order_info:
                         current_receive_info = order_info.receive
                 
@@ -611,7 +611,7 @@ class ActionAskSetReceiveInfo(Action):
             try:
                 with SessionLocal() as session:
                     receive_info = (
-                        session.query(ReceiveInfo).filter_by(receive_id=receive_id).first()
+                        session.query(ReceiveInfo).filter_by(receive_id=receive_id, user_id=tracker.get_slot("user_id") or "1001").first()
                     )
                     if not receive_info:
                         result.add_response("未找到收货信息，请重新选择。")
@@ -627,7 +627,7 @@ class ActionAskSetReceiveInfo(Action):
             try:
                 with SessionLocal() as session:
                     order_info = (
-                        session.query(OrderInfo).filter_by(order_id=order_id).first()
+                        session.query(OrderInfo).filter_by(order_id=order_id, user_id=tracker.get_slot("user_id") or "1001").first()
                     )
                     
                     if not order_info:
@@ -719,7 +719,7 @@ class ActionCancelOrder(Action):
         
         try:
             with SessionLocal() as session:
-                order_info = session.query(OrderInfo).filter_by(order_id=order_id).first()
+                order_info = session.query(OrderInfo).filter_by(order_id=order_id, user_id=tracker.get_slot("user_id") or "1001").first()
                 
                 if not order_info:
                     result.add_response("未找到该订单，请检查订单号是否正确。")

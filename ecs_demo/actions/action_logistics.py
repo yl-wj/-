@@ -83,7 +83,7 @@ class ActionGetLogisticsInfo(Action):
                     session.query(OrderInfo)
                     .options(joinedload(OrderInfo.logistics))
                     .options(joinedload(OrderInfo.order_detail))
-                    .filter_by(order_id=order_id)
+                    .filter_by(order_id=order_id, user_id=tracker.get_slot("user_id") or "1001")
                     .first()
                 )
                 

@@ -244,6 +244,16 @@ class ActionApplyPostsale(Action):
         if not all([order_id, postsale_type, postsale_reason]):
             result.add_response("售后信息不完整，请重新申请。")
             return result
+
+        # 旧会话中的原始编号或其他非法值，不能默认作为退款提交。
+        status_map = {
+            "退款": "退款待审核",
+            "退货": "退货待审核",
+            "换货": "换货待审核",
+        }
+        if not isinstance(postsale_type, str) or postsale_type not in status_map:
+            result.add_response("售后类型无效，请重新选择退款、退货或换货。")
+            return result
         
         try:
             with SessionLocal() as session:
@@ -270,12 +280,7 @@ class ActionApplyPostsale(Action):
                     return result
                 
                 # 确定初始售后状态
-                status_map = {
-                    "退款": "退款待审核",
-                    "退货": "退货待审核", 
-                    "换货": "换货待审核",
-                }
-                initial_status = status_map.get(postsale_type, "退款待审核")
+                initial_status = status_map[postsale_type]
                 
                 # 为每个订单明细创建售后记录
                 created_postsales = []
@@ -300,7 +305,7 @@ class ActionApplyPostsale(Action):
                 
                 logger.info(f"售后申请已创建: 订单{order_id}, 类型{postsale_type}, 数量{len(created_postsales)}")
             
-            type_text = {"退款": "退款", "退货": "退货退款", "换货": "换货"}.get(postsale_type, "售后")
+            type_text = {"退款": "退款", "退货": "退货退款", "换货": "换货"}[postsale_type]
             result.add_response(
                 f"您的{type_text}申请已提交！\n\n"
                 f"- 订单号: {order_id}\n"

@@ -128,6 +128,15 @@ class SetSlotCommand(Command):
         if slot_obj and hasattr(slot_obj, 'type_name'):
             if slot_obj.type_name == "text" and value_to_set is not None:
                 value_to_set = str(value_to_set)
+            elif slot_obj.type_name == "categorical" and value_to_set is not None:
+                # 分类选项使用从 1 开始的编号，入槽时保存对应的规范值。
+                # 已经是合法值时直接保留，避免把数字类别本身误当成序号。
+                choices = slot_obj.values
+                if value_to_set not in choices:
+                    numbered_choices = {
+                        str(index): choice for index, choice in enumerate(choices, 1)
+                    }
+                    value_to_set = numbered_choices.get(str(value_to_set).strip(), value_to_set)
         
         # 设置槽位值
         try:

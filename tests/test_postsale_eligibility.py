@@ -63,6 +63,27 @@ class PostsaleSubmissionEligibilityTests(unittest.IsolatedAsyncioTestCase):
         self.session.commit.assert_called_once()
         self.assertEqual(self.order.order_status, "售后中")
 
+    async def test_exchange_saves_exchange_status_without_a_refund(self):
+        self.tracker.set_slot("postsale_type", "换货")
+        result = await ActionApplyPostsale().run(self.tracker)
+        self.assertIn("您的换货申请已提交", result.responses[0]["text"])
+        postsale = self.session.add.call_args.args[0]
+        self.assertEqual(postsale.postsale_type, "换货")
+        self.assertEqual(postsale.postsale_status, "换货待审核")
+        self.assertIsNone(postsale.refund_amount)
+        self.session.commit.assert_called_once()
+
+    async def test_invalid_or_legacy_raw_types_never_create_applications(self):
+        for value in ("3", 3, "99", "维修"):
+            with self.subTest(value=value):
+                self.tracker.set_slot("postsale_type", value)
+                result = await ActionApplyPostsale().run(self.tracker)
+                self.assertIn("售后类型无效", result.responses[0]["text"])
+                self.session.query.assert_not_called()
+                self.session.add.assert_not_called()
+                self.session.commit.assert_not_called()
+                self.assertEqual(self.order.order_status, "已签收")
+
 
 if __name__ == "__main__":
     unittest.main()

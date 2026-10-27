@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 from datetime import datetime, timedelta
+from decimal import Decimal
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
@@ -9,7 +10,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import ecs_demo.actions as demo_actions
 from ecs_demo.actions import db_table_class
-from ecs_demo.actions.action_postsale import ActionCheckPostsaleEligible
+from ecs_demo.actions.action_postsale import ActionApplyPostsale, ActionCheckPostsaleEligible
 from wj_ai.agent.actions import ActionResult, get_action
 from wj_ai.agent.graph.builder import build_message_processing_graph
 from wj_ai.agent.graph.state import create_initial_state
@@ -35,18 +36,20 @@ class PostsalePromptTests(unittest.IsolatedAsyncioTestCase):
         self.graph = build_message_processing_graph()
         self.processor = CommandProcessor(domain=self.domain, flows=self.flows.flows)
         self.ensemble = PolicyEnsemble([FlowPolicy(flows=self.flows)])
-        client = SimpleNamespace(complete=AsyncMock(return_value=SimpleNamespace(
+        self.client = SimpleNamespace(complete=AsyncMock(return_value=SimpleNamespace(
             content="start flow apply_postsale", model="test", usage={}, latency=0,
         )))
-        self.generator = LLMCommandGenerator(llm_client=client)
+        self.generator = LLMCommandGenerator(llm_client=self.client)
 
         # 外部数据库查询由固定订单替代，资格判断和图中其余步骤使用真实实现。
         db = SimpleNamespace(SessionLocal=MagicMock())
         session = db.SessionLocal.return_value.__enter__.return_value
+        self.session = session
         query = session.query.return_value
         query.join.return_value = query
         query.options.return_value = query
         query.filter.return_value = query
+        query.filter_by.return_value = query
         self.query = query
         self.order = SimpleNamespace(
             order_status="已签收",
@@ -77,7 +80,8 @@ class PostsalePromptTests(unittest.IsolatedAsyncioTestCase):
             side_effect=lambda name: custom_actions.get(name) or get_action(name),
         ))
 
-    async def run_turn(self, message):
+    async def run_turn(self, message, command="start flow apply_postsale"):
+        self.client.complete.return_value.content = command
         state = create_initial_state(
             tracker=self.tracker, input_message=message,
             domain=self.domain, flows=self.flows,
@@ -128,6 +132,70 @@ class PostsalePromptTests(unittest.IsolatedAsyncioTestCase):
         frame = self.tracker.dialogue_stack.top_flow_frame()
         self.assertEqual(frame.step_id, "collect_reason")
         self.assertEqual(frame.slot_to_collect, "postsale_reason")
+
+    async def test_typed_numbers_select_the_same_types_as_buttons(self):
+        for number, expected_type in enumerate(("退款", "退货", "换货"), 1):
+            with self.subTest(number=number):
+                await self.run_turn("我要申请售后")
+                await self.run_turn("/SetSlots(order_id=ord_demo_1001_04)")
+                # 模拟截图中的 LLM 原样输出数字，经过真实解析器和消息处理图。
+                responses = await self.run_turn(
+                    str(number), f"set slot postsale_type {number}",
+                )
+                self.assertEqual(self.tracker.get_slot("postsale_type"), expected_type)
+                self.assertEqual(
+                    [response["text"] for response in responses],
+                    ["请说明您申请售后的原因："],
+                )
+                await self.run_turn("商品有破损", "set slot postsale_reason 商品有破损")
+                self.assertEqual(self.apply.run.await_count, number)
+
+    async def test_invalid_types_wait_for_a_valid_selection(self):
+        await self.run_turn("我要申请售后")
+        await self.run_turn("/SetSlots(order_id=ord_demo_1001_04)")
+        for value in ("维修", "99", "0", "-1"):
+            with self.subTest(value=value):
+                responses = await self.run_turn(value, f"set slot postsale_type {value}")
+                self.assertIsNone(self.tracker.get_slot("postsale_type"))
+                frame = self.tracker.dialogue_stack.top_flow_frame()
+                self.assertEqual(frame.slot_to_collect, "postsale_type")
+                self.assertIn("请选择售后类型", responses[0]["text"])
+                self.apply.run.assert_not_awaited()
+        await self.run_turn("3", "set slot postsale_type 3")
+        self.assertEqual(self.tracker.get_slot("postsale_type"), "换货")
+        await self.run_turn("商品有破损", "set slot postsale_reason 商品有破损")
+        self.apply.run.assert_awaited_once()
+
+    async def test_typed_three_submits_an_exchange_application(self):
+        self.order.receive_id = "receive-test"
+        self.order.order_detail = [SimpleNamespace(
+            order_detail_id="detail-test", final_amount=Decimal("10.00"),
+        )]
+        self.apply.run.side_effect = ActionApplyPostsale().run
+        await self.run_turn("我要申请售后")
+        await self.run_turn("/SetSlots(order_id=ord_demo_1001_04)")
+        await self.run_turn("3", "set slot postsale_type 3")
+        responses = await self.run_turn(
+            "商品有破损，想换一个新的", "set slot postsale_reason 商品有破损，想换一个新的",
+        )
+        self.session.add.assert_called_once()
+        postsale = self.session.add.call_args.args[0]
+        self.assertEqual(postsale.postsale_type, "换货")
+        self.assertEqual(postsale.postsale_status, "换货待审核")
+        self.assertIsNone(postsale.refund_amount)
+        self.session.commit.assert_called_once()
+        self.assertIn("申请类型: 换货", responses[0]["text"])
+
+    async def test_command_prompt_maps_numbers_to_canonical_types(self):
+        await self.run_turn("我要申请售后")
+        await self.run_turn("/SetSlots(order_id=ord_demo_1001_04)")
+        prompt = self.generator.prompt_builder.build_prompt(
+            self.tracker, self.domain, self.flows.flows,
+        )
+        self.assertIn('"type":"categorical"', prompt)
+        for number, value in enumerate(("退款", "退货", "换货"), 1):
+            self.assertIn(f'用户说"{number}" → `set slot postsale_type "{value}"`', prompt)
+        self.assertNotIn('用户说"2" → `set slot postsale_type 2`', prompt)
 
     async def assert_rejected_without_followup(self, expected_text):
         await self.run_turn("我要申请售后")

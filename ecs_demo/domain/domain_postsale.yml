@@ -16,7 +16,11 @@ slots:
     description: 售后订单ID
   
   postsale_type:
-    type: text
+    type: categorical
+    values:
+      - 退款
+      - 退货
+      - 换货
     description: 售后类型（退款/退货/换货）
   
   postsale_reason:

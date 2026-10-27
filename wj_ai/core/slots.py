@@ -155,6 +155,9 @@ class Slot(ABC):
         """
         slot_type = data.get("type", SLOT_TYPE_ANY)
         slot_class = SLOT_TYPE_MAP.get(slot_type, AnySlot)
+        slot_kwargs = {}
+        if slot_type == SLOT_TYPE_CATEGORICAL:
+            slot_kwargs["values"] = data.get("values")
         
         slot = slot_class(
             name=data["name"],
@@ -163,6 +166,7 @@ class Slot(ABC):
             mappings=data.get("mappings"),
             mapping_type=data.get("mapping_type", SlotMappingType.FROM_LLM),
             description=data.get("description"),
+            **slot_kwargs,
         )
         
         # 设置当前值
@@ -289,7 +293,7 @@ class CategoricalSlot(Slot):
     只允许设置预定义的值列表中的值。
     
     属性：
-        values: 允许的值列表
+        values: 允许的值列表，按展示给用户的选项顺序排列
     """
     
     type_name = SLOT_TYPE_CATEGORICAL
@@ -312,6 +316,11 @@ class CategoricalSlot(Slot):
         if not self.values:
             return True
         return value in self.values
+
+    def to_dict(self) -> Dict[str, Any]:
+        data = super().to_dict()
+        data["values"] = list(self.values)
+        return data
 
 
 class AnySlot(Slot):

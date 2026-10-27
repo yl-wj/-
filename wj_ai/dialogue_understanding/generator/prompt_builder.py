@@ -142,6 +142,8 @@ class PromptBuilder:
         context["current_slot_description"] = self._get_current_slot_description(
             tracker, domain
         )
+        current_slot = domain.slots.get(context["current_slot"]) if domain else None
+        context["current_slot_values"] = getattr(current_slot, "values", None) or []
         context["flow_slots"] = self._get_flow_slots(tracker, domain, flows)
         
         # 对话历史
@@ -189,11 +191,11 @@ class PromptBuilder:
         if domain and domain.slots:
             for name, slot in domain.slots.items():
                 info = {
-                    "type": getattr(slot, "slot_type", "text"),
+                    "type": slot.type_name,
                     "description": getattr(slot, "description", ""),
                 }
                 # 获取允许的值（如果是分类槽位）
-                allowed_values = getattr(slot, "allowed_values", None)
+                allowed_values = getattr(slot, "values", None)
                 if allowed_values:
                     info["allowed_values"] = allowed_values
                 slot_info[name] = info
@@ -292,7 +294,7 @@ class PromptBuilder:
             if domain and domain.slots:
                 slot_def = domain.slots.get(slot_name)
                 if slot_def:
-                    slot_data["type"] = getattr(slot_def, "slot_type", "text")
+                    slot_data["type"] = slot_def.type_name
                     slot_data["description"] = getattr(slot_def, "description", "")
             
             flow_slots.append(slot_data)

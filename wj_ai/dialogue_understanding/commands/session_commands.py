@@ -74,6 +74,36 @@ class SessionStartCommand(Command):
 
 @register_command
 @dataclass
+class HelpCommand(Command):
+    """请求客服能力介绍，由 ActionHandleHelp 返回帮助内容。"""
+
+    @classmethod
+    def command_name(cls) -> str:
+        return "help"
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "HelpCommand":
+        return cls()
+
+    def run(
+        self,
+        tracker: "DialogueStateTracker",
+        flows: Optional[Any] = None,
+    ) -> List[Dict[str, Any]]:
+        # 帮助请求不修改业务流程、槽位或对话栈。
+        return [{"event": "help_requested", "timestamp": None}]
+
+    @classmethod
+    def regex_pattern(cls) -> str:
+        return r"^help$"
+
+    @classmethod
+    def _from_regex_match(cls, match: re.Match) -> Optional["HelpCommand"]:
+        return cls()
+
+
+@register_command
+@dataclass
 class ClarifyCommand(Command):
     """澄清命令。
     
@@ -301,6 +331,7 @@ class NoopCommand(Command):
 # 导出
 __all__ = [
     "SessionStartCommand",
+    "HelpCommand",
     "ClarifyCommand",
     "HumanHandoffCommand",
     "RestartCommand",

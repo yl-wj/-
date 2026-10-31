@@ -27,6 +27,7 @@ from wj_ai.dialogue_understanding.commands import (
     HumanHandoffCommand,
     ErrorCommand,
     SessionStartCommand,
+    HelpCommand,
 )
 
 __all__ = [
@@ -41,4 +42,5 @@ __all__ = [
     "HumanHandoffCommand",
     "ErrorCommand",
     "SessionStartCommand",
+    "HelpCommand",
 ]

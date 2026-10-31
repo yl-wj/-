@@ -25,6 +25,7 @@ from wj_ai.dialogue_understanding.commands.answer_commands import (
 )
 from wj_ai.dialogue_understanding.commands.session_commands import (
     ClarifyCommand,
+    HelpCommand,
     HumanHandoffCommand,
     SessionStartCommand,
     RestartCommand,
@@ -208,6 +209,8 @@ class CommandProcessor:
             result.response_type = "session_start"
         elif isinstance(command, RestartCommand):
             result.response_type = "restart"
+        elif isinstance(command, HelpCommand):
+            result.response_type = "help"
         elif isinstance(command, ChitChatAnswerCommand):
             result.response_type = "chitchat"
         elif isinstance(command, KnowledgeAnswerCommand):
@@ -256,6 +259,9 @@ class CommandProcessor:
         
         elif result.response_type == "restart":
             result.next_action = "action_restart"
+
+        elif result.response_type == "help":
+            result.next_action = "action_handle_help"
         
         elif result.response_type == "clarify":
             # ClarifyCommand 没有压入栈帧，需要显式设置 next_action

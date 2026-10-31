@@ -144,7 +144,8 @@ async def action_node(state: "MessageProcessingState") -> Dict[str, Any]:
             "current_action_result": result,
             "final_responses": final_responses,
             "action_count": action_count + 1,
-            "is_finished": wait_for_input,  # 收集槽位后等待用户输入（flow_completed 时除外）
+            # 帮助回复后结束本轮，保留当前 Flow，等待用户继续办理。
+            "is_finished": wait_for_input or action_name == "action_handle_help",
             "node_history": state.get("node_history", []) + ["action"],
         }
         

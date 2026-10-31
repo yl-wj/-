@@ -26,6 +26,7 @@ from wj_ai.dialogue_understanding.commands.answer_commands import (
 )
 from wj_ai.dialogue_understanding.commands.session_commands import (
     SessionStartCommand,
+    HelpCommand,
     ClarifyCommand,
     HumanHandoffCommand,
 )
@@ -45,6 +46,7 @@ __all__ = [
     "KnowledgeAnswerCommand",
     # Session commands
     "SessionStartCommand",
+    "HelpCommand",
     "ClarifyCommand",
     "HumanHandoffCommand",
     # Error commands

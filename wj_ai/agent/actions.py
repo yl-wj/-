@@ -460,14 +460,17 @@ class ActionHandleHelp(Action):
         """处理帮助请求。"""
         result = ActionResult()
         
-        # 获取用户最近的消息，尝试提供针对性帮助
-        help_text = "我可以帮助您完成以下任务：\n"
-        help_text += "1. 回答问题\n"
-        help_text += "2. 提供信息查询\n"
-        help_text += "3. 进行日常对话\n"
-        help_text += "\n请告诉我您具体需要什么帮助？"
-        
-        result.add_response(help_text)
+        help_text = (
+            "您好，我是电商客服助手，可以帮您：\n"
+            "1. 查询订单详情和物流信息\n"
+            "2. 修改收货信息，或取消符合条件的订单\n"
+            "3. 申请退货或换货\n"
+            "4. 咨询商品信息、物流规则和售后政策\n"
+            "\n请告诉我您需要办理什么业务？"
+        )
+
+        # 能力说明使用固定内容，避免润色模型额外承诺未提供的服务。
+        result.add_response(help_text, metadata={"rephrase": False})
         return result
 
 

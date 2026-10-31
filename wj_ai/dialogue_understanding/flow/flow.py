@@ -88,7 +88,7 @@ class FlowStep:
         elif data.get("id") == "end" or data.get("action") == "end":
             step_type = StepType.END
         
-        # 提取字段
+        # 提取字段，获取各自的配置信息
         action = data.get("action")
         collect = data.get("collect")
         ask_before_filling = data.get("ask_before_filling", False)

@@ -436,7 +436,11 @@ class ActionSendText(Action):
         
         text = kwargs.get("text", "")
         if text:
-            result.add_response(text)
+            response_metadata = kwargs.get("response_metadata")
+            if response_metadata:
+                result.add_response(text, metadata=response_metadata)
+            else:
+                result.add_response(text)
         
         return result
 

@@ -26,6 +26,7 @@ import dotenv
 import jieba
 import logging
 import asyncio
+import time
 from typing import Any, Text, Dict, List, Optional
 from cachetools import TTLCache  # type: ignore[import-untyped]
 from neo4j import GraphDatabase
@@ -43,6 +44,10 @@ from langchain_core.prompts import (
 
 # 导入 wj_ai 基类
 from wj_ai.retrieval.base_retriever import InformationRetrieval, SearchResult
+if __package__:
+    from .product_catalog import ProductCatalog
+else:
+    from product_catalog import ProductCatalog
 
 # 配置控制台日志
 logger = logging.getLogger("retrieval")
@@ -131,6 +136,11 @@ class GraphRAG(InformationRetrieval):
         search_cache_ttl: int = 300,
     ):
         super().__init__(embeddings)
+        self.driver = None
+        self._catalog = None
+        self._graph_config = None
+        self._graph_available = False
+        self._graph_last_attempt = 0.0
         self._search_cache = TTLCache(
             maxsize=max(search_cache_maxsize, 1),
             ttl=max(search_cache_ttl, 1),
@@ -247,7 +257,28 @@ class GraphRAG(InformationRetrieval):
         logger.info("嵌入模型已加载: %s", model_path)
 
     def connect(self, config: Optional[Dict[str, Any]] = None) -> None:
-        """连接检索系统：连接到Neo4j数据库并初始化相关组件"""
+        """连接商品目录与知识图谱；图服务不可用时仍保留商品查询。"""
+        self._graph_config = dict(config or {})
+        if self._graph_config.get("catalog_enabled", True):
+            try:
+                self._catalog = ProductCatalog.from_project()
+            except Exception as error:
+                logger.warning("商品目录初始化失败: %s", type(error).__name__)
+        self._graph_last_attempt = time.monotonic()
+        try:
+            self._connect_graph(self._graph_config)
+            self._graph_available = True
+        except Exception as error:
+            self._graph_available = False
+            if self.driver is not None:
+                self.driver.close()
+                self.driver = None
+            if self._catalog is None:
+                raise
+            logger.warning("知识图谱暂不可用，商品目录查询继续提供服务: %s", type(error).__name__)
+
+    def _connect_graph(self, config: Optional[Dict[str, Any]] = None) -> None:
+        """连接 Neo4j 并初始化 Cypher 生成组件。"""
         config = config or {}
 
         # 1、创建Neo4j驱动程序
@@ -256,7 +287,8 @@ class GraphRAG(InformationRetrieval):
         neo4j_password = config.get("password", "")
         neo4j_auth = (neo4j_user, neo4j_password)
         # Neo4j 驱动
-        self.driver = GraphDatabase.driver(neo4j_url, auth=neo4j_auth)
+        driver_config = {"connection_timeout": 5, "max_transaction_retry_time": 5}
+        self.driver = GraphDatabase.driver(neo4j_url, auth=neo4j_auth, **driver_config)
 
         # 2、获取图数据库schema
         # Neo4j Graph 包装器
@@ -264,7 +296,9 @@ class GraphRAG(InformationRetrieval):
             neo4j_url,
             neo4j_auth[0],  # 连接Neo4j数据库的用户名
             neo4j_auth[1],  # 连接Neo4j数据库的密码
-            enhanced_schema=True  # 是否使用增强的schema信息，设为True 提供更详细的schema信息，包括节点标签、关系类型和属性等
+            enhanced_schema=True,  # 提供更详细的节点、关系和属性信息
+            timeout=10,
+            driver_config=driver_config,
         )
         # Neo4j schema
         self.neo4j_schema = neo4j_graph.schema
@@ -283,9 +317,6 @@ class GraphRAG(InformationRetrieval):
         dotenv.load_dotenv()
         model_api_key = os.getenv("DASHSCOPE_API_KEY")
         self.llm = ChatTongyi(model=model_name, api_key=model_api_key)
-
-        # 5、初始化嵌入模型
-        self._init_embeddings()
 
         logger.info("GraphRAG 已连接到 Neo4j: %s", neo4j_url)
 
@@ -514,6 +545,7 @@ class GraphRAG(InformationRetrieval):
             for entity in entities
         ]
         # 对实体进行向量化处理，生成向量表示，用于向量检索
+        self._init_embeddings()
         query_vectors = self.embeddings.embed_documents(entities)
 
         # 为每个标签创建混合检索任务
@@ -819,6 +851,31 @@ class GraphRAG(InformationRetrieval):
         user_id = prefilter.get("user_id")
         # 获取聊天历史
         chat_history = get_chat_history(tracker_state, user_id) or query
+
+        # 目录、价格和库存以店铺业务表为准，不使用图谱缓存中的旧数据。
+        if self._catalog is not None:
+            catalog_results = await self._catalog.search(query, top_k, chat_history)
+            if catalog_results is not None:
+                return catalog_results
+
+        # 图服务启动后可以恢复查询，不必一直保留启动时的失败状态。
+        if self._graph_config is not None and not self._graph_available:
+            if time.monotonic() - self._graph_last_attempt >= 60:
+                self._graph_last_attempt = time.monotonic()
+                try:
+                    await asyncio.to_thread(self._connect_graph, self._graph_config)
+                    self._graph_available = True
+                except Exception as error:
+                    if self.driver is not None:
+                        self.driver.close()
+                        self.driver = None
+                    logger.warning("知识图谱重连失败: %s", type(error).__name__)
+            if not self._graph_available:
+                return [SearchResult(
+                    text="当前知识查询服务暂不可用，请稍后重试。", score=1.0,
+                    metadata={"source": "知识查询服务", "retrieval_error": True},
+                )]
+
         cache_key = self._build_search_cache_key(
             query,
             top_k,
@@ -878,6 +935,7 @@ class GraphRAG(InformationRetrieval):
                     text=text,
                     metadata={
                         "source": source,
+                        "backend": "neo4j",
                         "raw_data": record_dict,
                         "prefilter": prefilter,
                     },
@@ -893,6 +951,8 @@ class GraphRAG(InformationRetrieval):
 
     def close(self):
         """关闭连接"""
+        if self._catalog is not None:
+            self._catalog.close()
         if self.driver:
             self.driver.close()
             logger.info("Neo4j 连接已关闭")

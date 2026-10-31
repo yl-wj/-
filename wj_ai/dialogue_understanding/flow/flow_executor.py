@@ -102,7 +102,7 @@ class FlowExecutor:
             logger.debug("No active flow")
             result.flow_completed = True
             return result
-        
+        #flow对象含有对应的所有的步骤信息，即steps类对象，对应next都被编排好了
         flow = self.flows.get_flow(flow_id)
         if not flow:
             logger.warning(f"Flow not found: {flow_id}")
@@ -173,12 +173,16 @@ class FlowExecutor:
         return first_step.id if first_step else "START"
     
     def _execute_action_step(
+
         self,
         step: FlowStep,
         tracker: "DialogueStateTracker",
         flow: Flow,
     ) -> ExecutionResult:
-        """执行动作步骤。"""
+        """执行动作步骤。
+        这里并不直接执行action，action由ActionNode执行
+        这里要做到的是：设置当前的action的名字，设置下一个步骤的ID
+        """
         result = ExecutionResult()
         result.action = step.action
         result.next_step_id = step.next

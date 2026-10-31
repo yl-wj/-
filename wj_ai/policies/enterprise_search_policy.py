@@ -96,6 +96,9 @@ class EnterpriseSearchPolicy(Policy):
 5. 如果文档包含具体的产品名称、品牌、规格等，必须准确引用
 6. 最多2-3句话，避免冗余
 7. 如果文档信息不足以回答问题，仅回复"[NO_RAG_ANSWER]"
+8. 文档包含店铺商品目录时，按真实分类和商品信息回答，不得声称看不到商品列表或要求用户自行去商城查看
+9. 区分商品总数和本次展示的部分商品，不能把部分结果说成店铺的全部商品
+10. 直接面向顾客介绍商品，不使用“文档中明确列出”“数据库查询结果”等内部处理表述
 
 回答：
 """
@@ -279,6 +282,7 @@ class EnterpriseSearchPolicy(Policy):
                             policy_name=self.name,
                             metadata={
                                 "text": answer,
+                                "response_metadata": {"rephrase": False},
                                 "degradation_reason": DegradationReason.DEFAULT,
                                 "search_results": [r.content for r in search_results],
                             },

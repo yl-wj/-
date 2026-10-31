@@ -551,6 +551,12 @@ class EnterpriseSearchPolicy(Policy):
         """
         if not search_results:
             return None
+
+        # 商品完整列表与指定数量列表已由目录组件逐项生成，保留所有返回项。
+        for result in search_results:
+            catalog_response = result.metadata.get("catalog_response")
+            if result.metadata.get("backend") == "mysql.sku_info" and isinstance(catalog_response, str):
+                return catalog_response
         
         # 构建上下文
         context_parts = []

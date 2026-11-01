@@ -14,6 +14,7 @@ from typing import Any, Dict, List, Optional, TYPE_CHECKING
 
 from wj_ai.core.tracker import UserMessage
 from wj_ai.dialogue_understanding.commands.slot_commands import SetSlotCommand
+from wj_ai.dialogue_understanding.processor.command_processor import ProcessResult
 
 if TYPE_CHECKING:
     from wj_ai.agent.graph.state import MessageProcessingState
@@ -119,7 +120,14 @@ async def understand_node(state: "MessageProcessingState") -> Dict[str, Any]:
             
             # 直接处理解析出的命令
             #command_processor就是llm_generator
-            process_result = command_processor.process(commands, tracker)
+            if tracker.active_flow is None:
+                # 结束后的历史按钮不能静默写槽；给出重新发起操作的提示。
+                process_result = ProcessResult(
+                    response_type="invalid_button",
+                    next_action="action_invalid_button",
+                )
+            else:
+                process_result = command_processor.process(commands, tracker)
             
             logger.info(
                 f"[understand_node] payload 解析了 {len(commands)} 个命令, "

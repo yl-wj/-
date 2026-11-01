@@ -588,6 +588,31 @@ class ActionTriggerSearch(Action):
         return result
 
 
+class ActionInvalidButton(Action):
+    """提示流程已结束，阻止历史按钮污染会话槽值。"""
+
+    @property
+    def name(self) -> str:
+        return "action_invalid_button"
+
+    async def run(
+        self,
+        tracker: "DialogueStateTracker",
+        domain: Optional["Domain"] = None,
+        **kwargs: Any,
+    ) -> ActionResult:
+        message = "这个选项所属的操作已结束，请重新告诉我您要办理的业务。"
+        last_flow = next((
+            item.get("flow_name") for item in reversed(tracker.flow_history)
+            if not item.get("flow_name", "").startswith("pattern_")
+        ), None)
+        if last_flow == "apply_postsale":
+            message = "本次售后申请已结束，原订单按钮已失效。请重新发送“我要申请售后”，再从新的订单列表中选择。"
+        result = ActionResult()
+        result.add_response(message, metadata={"rephrase": False})
+        return result
+
+
 class ActionFlowCompleted(Action):
     """Flow完成动作。
     
@@ -680,6 +705,7 @@ class ActionUtter(Action):
 # 内置动作注册表
 _BUILTIN_ACTIONS: Dict[str, type] = {
     "action_listen": ActionListen,
+    "action_invalid_button": ActionInvalidButton,
     "action_restart": ActionRestart,
     "action_session_start": ActionSessionStart,
     "action_default_fallback": ActionDefaultFallback,

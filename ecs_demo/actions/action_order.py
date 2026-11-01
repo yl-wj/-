@@ -4,7 +4,7 @@
 
 实现订单查询、修改收货信息、取消订单等功能。
 适配wj_ai框架Action接口。
-使用 goto 槽机制统一订单查询逻辑。
+使用 order_query_scope 槽统一订单查询范围。
 """
 
 import logging
@@ -20,13 +20,13 @@ logger = logging.getLogger(__name__)
 class ActionAskOrderId(Action):
     """
     统一的订单查询Action。
-    根据 goto 槽的值决定查询条件：
-    - action_ask_order_id_before_completed_3_days: 进行中或3日内已完成的订单
-    - action_ask_order_id_before_delivered: 已签收之前的订单（可修改收货信息）
-    - action_ask_order_id_before_shipped: 待发货之前的订单（可取消）
-    - action_ask_order_id_shipped: 已发货的订单（查物流）
-    - action_ask_order_id_shipped_delivered: 已发货和已签收的订单（投诉物流）
-    - action_ask_order_id_after_delivered: 已签收后的订单（售后）
+    根据 order_query_scope 槽的值决定查询范围：
+    - before_completed_3_days: 进行中或3日内已完成的订单
+    - before_delivered: 已签收之前的订单（可修改收货信息）
+    - before_shipped: 待发货之前的订单（可取消）
+    - shipped: 已发货的订单（查物流）
+    - shipped_delivered: 已发货和已签收的订单（投诉物流）
+    - after_delivered: 已签收后的订单（售后）
     """
     
     @property
@@ -46,17 +46,24 @@ class ActionAskOrderId(Action):
         
         result = ActionResult()
         user_id = tracker.get_slot("user_id") or "1001"
-        goto = tracker.get_slot("goto")
+        query_scope = tracker.get_slot("order_query_scope")
+        # 兼容升级前的模型和已持久化会话，新配置优先。
+        if query_scope is None:
+            legacy_scope = tracker.get_slot("goto")
+            if isinstance(legacy_scope, str):
+                query_scope = legacy_scope.removeprefix("action_ask_order_id_")
         
         try:
             with SessionLocal() as session:
-                # 根据 goto 值构建查询条件
-                query_condition = self._get_query_condition(user_id, goto)
+                query_condition = self._get_query_condition(user_id, query_scope)
                 
                 order_infos = (
                     session.query(OrderInfo)
                     .join(OrderInfo.order_status_)
-                    .options(joinedload(OrderInfo.order_detail))
+                    .options(
+                        joinedload(OrderInfo.order_detail),
+                        joinedload(OrderInfo.order_status_),
+                    )
                     .filter(query_condition)
                     .order_by(OrderInfo.create_time.desc())
                     .all()
@@ -70,6 +77,33 @@ class ActionAskOrderId(Action):
                     tracker.set_slot("order_id", "false")
                     # 设置 action_listen_rejected 标记，打断流程
                     result.reject_action_listen = True
+                    return result
+
+                if query_scope == "after_delivered":
+                    from .action_postsale import _postsale_rejection_reason
+
+                    buttons = []
+                    for order_info in order_infos:
+                        title_parts = [f"[{order_info.order_status}]订单ID：{order_info.order_id}"]
+                        title_parts.extend(
+                            f"- {detail.sku_name} × {detail.sku_count}"
+                            for detail in order_info.order_detail
+                        )
+                        reason = _postsale_rejection_reason(order_info)
+                        buttons.append({
+                            "title": "\n".join(title_parts),
+                            "payload": f"/SetSlots(order_id={order_info.order_id})",
+                            "disabled": reason is not None,
+                            "description": reason or "",
+                        })
+                    has_available_order = any(not button["disabled"] for button in buttons)
+                    message = (
+                        "请选择要申请售后的订单："
+                        if has_available_order else
+                        "当前没有可申请售后的订单，原因见下方。您可以返回或查询已有售后进度。"
+                    )
+                    buttons.append({"title": "返回", "payload": "/SetSlots(order_id=false)"})
+                    result.add_response(message, buttons=buttons)
                     return result
                 
                 # 只有一个订单
@@ -115,25 +149,25 @@ class ActionAskOrderId(Action):
         
         return result
     
-    def _get_query_condition(self, user_id: str, goto: Optional[str]):
-        """根据 goto 值构建查询条件"""
+    def _get_query_condition(self, user_id: str, query_scope: Optional[str]):
+        """根据订单查询范围构建筛选条件。"""
         from actions.db_table_class import OrderInfo, OrderStatus
         from sqlalchemy import and_, or_
         
-        match goto:
-            case "action_ask_order_id_shipped":
+        match query_scope:
+            case "shipped":
                 # 查询已发货的订单
                 return and_(
                     OrderInfo.user_id == user_id,
                     OrderInfo.order_status == "已发货",
                 )
-            case "action_ask_order_id_shipped_delivered":
+            case "shipped_delivered":
                 # 查询已发货和已签收的订单
                 return and_(
                     OrderInfo.user_id == user_id,
                     OrderInfo.order_status.in_(["已发货", "已签收"]),
                 )
-            case "action_ask_order_id_before_completed_3_days":
+            case "before_completed_3_days":
                 # 查询进行中，或3日内已完成的订单
                 return and_(
                     OrderInfo.user_id == user_id,
@@ -143,21 +177,21 @@ class ActionAskOrderId(Action):
                         OrderInfo.complete_time > datetime.now() - timedelta(days=3),
                     ),
                 )
-            case "action_ask_order_id_before_delivered":
+            case "before_delivered":
                 # 查询已签收之前状态的订单（可修改收货信息）
                 return and_(
                     OrderInfo.user_id == user_id,
                     OrderInfo.order_status != "已取消",
                     OrderStatus.status_code <= 320,
                 )
-            case "action_ask_order_id_before_shipped":
+            case "before_shipped":
                 # 查询已发货之前状态的订单（可取消）
                 return and_(
                     OrderInfo.user_id == user_id,
                     OrderInfo.order_status != "已取消",
                     OrderStatus.status_code <= 310,
                 )
-            case "action_ask_order_id_after_delivered":
+            case "after_delivered":
                 # 查询已签收、售后中、已完成的订单（售后）
                 return and_(
                     OrderInfo.user_id == user_id,

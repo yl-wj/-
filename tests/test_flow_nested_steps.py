@@ -63,6 +63,25 @@ class NestedFlowStepsTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await policy.predict(tracker)).action, "action_finish")
         self.assertEqual((await policy.predict(tracker)).action, "action_flow_completed")
 
+    async def test_null_slot_values_clear_stale_values_after_model_reload(self):
+        flow = Flow.from_dict("reselect", {"steps": [
+            {"set_slots": [{"order_id": None}, {"eligible": False}]},
+            {"collect": "order_id"},
+            {"action": "action_check_order"},
+        ]})
+        flow = Flow.from_dict("reselect", json.loads(json.dumps(flow.as_dict())))
+        tracker = DialogueStateTracker(sender_id="reselect-order")
+        tracker.set_slot("order_id", "old-order")
+        tracker.set_slot("eligible", True)
+        tracker.start_flow("reselect")
+
+        prediction = await FlowPolicy(flows=FlowsList([flow])).predict(tracker)
+
+        self.assertEqual(prediction.metadata["slot_to_collect"], "order_id")
+        self.assertIsNone(tracker.get_slot("order_id"))
+        self.assertIs(tracker.get_slot("eligible"), False)
+        self.assertIn({"event": "slot_set", "name": "order_id", "value": None}, prediction.events)
+
     async def test_recursively_nested_condition_does_not_fall_into_other_branch(self):
         flow = Flow.from_dict("nested", {
             "steps": [{"collect": "choice", "next": [

@@ -14,8 +14,9 @@ slots:
       - type: from_llm
 
   # === 查询订单 ===
-  goto:  # 控制订单查询条件
+  order_query_scope:  # 订单查询范围
     type: text
+    description: 订单筛选范围，例如 after_delivered 表示已签收之后
 
   order_id:  # 订单ID
     type: text
@@ -120,7 +121,7 @@ responses:
 
 # 订单相关Action声明
 actions:
-  - action_ask_order_id  # 统一的订单查询action，根据goto值决定查询条件
+  - action_ask_order_id  # 统一的订单查询action，根据order_query_scope筛选订单
   - action_get_order_detail  # 获取订单详情
   # === 修改订单相关action ===
   - action_ask_receive_id  # 询问重新选择现有的收货信息，或修改并新建收货信息

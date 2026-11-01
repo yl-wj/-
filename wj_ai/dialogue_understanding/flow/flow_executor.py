@@ -298,13 +298,13 @@ class FlowExecutor:
         # 使用 slots 字典设置所有槽位
         if step.slots:
             for slot_name, slot_value in step.slots.items():
-                if slot_value is not None:
-                    tracker.set_slot(slot_name, slot_value)
-                    result.events.append({
-                        "event": "slot_set",
-                        "name": slot_name,
-                        "value": slot_value,
-                    })
+                # 显式的 null 表示清空槽位，重新收集时不能保留旧值。
+                tracker.set_slot(slot_name, slot_value)
+                result.events.append({
+                    "event": "slot_set",
+                    "name": slot_name,
+                    "value": slot_value,
+                })
         
         result.next_step_id = step.next
         

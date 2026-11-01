@@ -18,6 +18,9 @@ logger = logging.getLogger(__name__)
 
 def _postsale_rejection_reason(order_info: Any) -> Optional[str]:
     """资格检查和最终提交使用相同的状态、期限规则。"""
+    if order_info.order_status == "售后中":
+        return "该订单已有进行中的售后申请，请勿重复申请，可查询售后进度。"
+
     if order_info.order_status_.status_code < 330:
         return "抱歉，该订单当前状态不支持售后申请。需要订单已签收后才能申请售后。"
 

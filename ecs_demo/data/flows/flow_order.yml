@@ -23,7 +23,7 @@ flows:
     description: 查询订单详情
     steps:
       - set_slots:  # 查询进行中，或3日内已完成的订单
-          - goto: action_ask_order_id_before_completed_3_days
+          - order_query_scope: before_completed_3_days
       - collect: order_id  # button展示给用户，用户选择一个订单
         next:
           - if: slots.order_id != "false"  # 选择的订单id不是false，进行下一步
@@ -38,7 +38,7 @@ flows:
     description: 修改订单收货信息
     steps:
       - set_slots:  # 查询已签收之前状态的订单，这些订单才能修改信息
-          - goto: action_ask_order_id_before_delivered
+          - order_query_scope: before_delivered
       - collect: order_id  # button展示给用户，用户选择一个订单
         next:
           - if: slots.order_id != "false"
@@ -112,7 +112,7 @@ flows:
     description: 取消订单
     steps:
       - set_slots:  # 查询待支付或待发货的订单
-          - goto: action_ask_order_id_before_shipped
+          - order_query_scope: before_shipped
       - collect: order_id  # button展示给用户，用户选择一个订单
         next:
           - if: slots.order_id != "false"

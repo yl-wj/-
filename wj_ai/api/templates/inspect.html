@@ -82,7 +82,8 @@
         .message-buttons { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
         .message-btn { display:inline-flex; align-items:center; gap:7px; padding:8px 13px; border:1px solid #60edcb2c; background:#60edcb07; color:#b8dfd8; border-radius:8px; font-size:12px; text-align:left; }
         .message-btn .icon { width:15px; height:15px; color:var(--mint); }
-        .message-btn:hover { background:#60edcb16; border-color:#60edcb65; transform:translateY(-1px); }
+        .message-btn:hover:not(:disabled) { background:#60edcb16; border-color:#60edcb65; transform:translateY(-1px); }
+        .message-btn:disabled { cursor:not-allowed; opacity:.65; }
         .message-btn.order-option { width:100%; max-width:550px; padding:14px; gap:12px; color:#dce7f3; }
         .order-option > .icon { width:23px; height:23px; }
         .order-option-copy { flex:1; min-width:0; }
@@ -389,8 +390,12 @@
         function orderButtonContent(button) {
             const title = String(button.title || '选择');
             const match = title.match(/^\[([^\]]+)\]订单ID[：:]\s*([^\n]+)(?:\n([\s\S]*))?$/);
-            return match ? `${icon('box')}<span class="order-option-copy"><strong>${escapeHtml(match[2])}</strong><small>${escapeHtml((match[3] || '').replace(/^-\s*/gm,''))}</small></span><span class="choice-status">${escapeHtml(match[1])}</span>${icon('arrow')}`
+            const description = button.description ? `<small>${escapeHtml(button.description)}</small>` : '';
+            return match ? `${icon('box')}<span class="order-option-copy"><strong>${escapeHtml(match[2])}</strong><small>${escapeHtml((match[3] || '').replace(/^-\s*/gm,''))}</small>${description}</span><span class="choice-status">${escapeHtml(match[1])}</span>${icon('arrow')}`
                 : `${icon(/返回|取消|否/.test(title) ? 'return' : /确认|是/.test(title) ? 'check' : 'arrow')}<span>${escapeHtml(title)}</span>`;
+        }
+        function disableMessageButtons() {
+            document.querySelectorAll('.message-btn').forEach(button => { button.disabled = true; });
         }
         function addMessage(text, type, buttons = [], custom = null, imageUrl = null) {
             if (!text && !buttons.length && !custom && !imageUrl) return;
@@ -407,10 +412,17 @@
                 const img = document.createElement('img'); img.className = 'message-image'; img.src = imageUrl; img.alt = '客服提供的图片'; img.loading = 'lazy'; body.appendChild(img);
             }
             if (buttons.length) {
+                disableMessageButtons();
                 const container = document.createElement('div'); container.className = 'message-buttons';
                 buttons.forEach(button => {
                     const choice = document.createElement('button'); choice.className = 'message-btn' + (/^\[.+\]订单ID[：:]/.test(button.title || '') ? ' order-option' : '');
-                    choice.innerHTML = orderButtonContent(button); choice.onclick = () => submitMessage(button.payload || button.title, button.title); container.appendChild(choice);
+                    choice.disabled = Boolean(button.disabled);
+                    choice.innerHTML = orderButtonContent(button);
+                    choice.onclick = () => {
+                        if (choice.disabled) return;
+                        if (submitMessage(button.payload || button.title, button.title)) disableMessageButtons();
+                    };
+                    container.appendChild(choice);
                 });
                 body.appendChild(container);
             }
@@ -494,13 +506,16 @@
         }
         async function refreshState(restoreChat = false) {
             const requestedSessionId = sessionId;
+            const requestedMessageCount = $('chat-box').childElementCount;
             try {
                 const response = await apiFetch(`/api/tracker/${encodeURIComponent(requestedSessionId)}/full`); if (!response.ok) return;
-                const data = await response.json(); if (requestedSessionId !== sessionId) return;
+                const data = await response.json();
+                if (requestedSessionId !== sessionId || requestedMessageCount !== $('chat-box').childElementCount) return;
                 trackerData = data; updateUI(data);
                 if (restoreChat) {
                     if ($('chat-box').childElementCount === 0) (data.events || []).filter(evt => evt.event === 'user' || evt.event === 'bot').forEach(evt => addMessage(evt.text || '', evt.event, evt.buttons || [], evt.custom, evt.image));
                 }
+                if (!data.active_flow) disableMessageButtons();
             } catch (error) { console.warn('无法刷新会话状态:', error); }
         }
         function updateUI(data) {

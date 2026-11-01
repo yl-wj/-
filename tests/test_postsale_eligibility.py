@@ -56,6 +56,13 @@ class PostsaleSubmissionEligibilityTests(unittest.IsolatedAsyncioTestCase):
         self.session.add.assert_not_called()
         self.session.commit.assert_not_called()
 
+    async def test_order_with_ongoing_postsale_cannot_create_another_application(self):
+        self.order.order_status = "售后中"
+        result = await ActionApplyPostsale().run(self.tracker)
+        self.assertIn("已有进行中的售后", result.responses[0]["text"])
+        self.session.add.assert_not_called()
+        self.session.commit.assert_not_called()
+
     async def test_eligible_order_still_creates_application(self):
         result = await ActionApplyPostsale().run(self.tracker)
         self.assertIn("申请已提交", result.responses[0]["text"])

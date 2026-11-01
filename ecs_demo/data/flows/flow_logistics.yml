@@ -18,7 +18,7 @@ flows:
     description: 查询订单的物流信息
     steps:
       - set_slots:  # 查询已发货的订单
-          - goto: action_ask_order_id_shipped  # goto的值设为action_ask_order_id_shipped，表示已发货
+          - order_query_scope: shipped  # 只查询已发货的订单
       - collect: order_id  # button展示给用户，用户选择一个订单
         next:
           - if: slots.order_id != "false"

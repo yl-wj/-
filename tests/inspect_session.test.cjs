@@ -36,6 +36,11 @@ function findElement(parent, className) {
     }
 }
 
+function findElements(parent, className) {
+    const found = (parent.className || '').split(' ').includes(className) ? [parent] : [];
+    return found.concat(parent.children.flatMap(child => findElements(child, className)));
+}
+
 function trackerState(sessionId) {
     return {
         sender_id: sessionId,
@@ -46,7 +51,7 @@ function trackerState(sessionId) {
                 { title: 'Order 42', payload: '/SetSlots(order_id=42)' },
             ] },
         ],
-        flow_history: [], flow_stack: [], active_flow: null,
+        flow_history: [], flow_stack: [{flow_id:'apply_postsale',step_id:'collect_order'}], active_flow: 'apply_postsale',
     };
 }
 
@@ -71,7 +76,10 @@ function createPage(storage, trackers, trackerFetch) {
             getItem: key => storage.get(key) ?? null,
             setItem: (key, value) => storage.set(key, String(value)),
         },
-        document: { getElementById: element, createElement: () => new Element(), querySelectorAll: () => [] },
+        document: {
+            getElementById: element, createElement: () => new Element(),
+            querySelectorAll: selector => selector === '.message-btn' ? findElements(element('chat-box'), 'message-btn') : [],
+        },
         WebSocket: FakeWebSocket,
         setTimeout() {},
         clearTimeout() {},
@@ -203,6 +211,64 @@ test('offline sends retain the draft without adding a message that was never sen
     assert.equal(page.element('chat-box').childElementCount, 0);
     assert.equal(page.socket.sent.length, 0);
     assert.equal(page.element('toast').hidden, false);
+});
+
+test('unavailable orders show their reason and cannot send a selection', () => {
+    const page = createPage(new Map(), new Map());
+    page.context.addMessage('当前没有可申请售后的订单。', 'bot', [{
+        title:'[售后中]订单ID：order-42\n- 测试商品 × 1',
+        payload:'/SetSlots(order_id=order-42)', disabled:true,
+        description:'该订单已有进行中的售后申请。',
+    }]);
+    const button = findElement(page.element('chat-box'), 'message-btn');
+    assert.equal(button.disabled, true);
+    assert.ok(button.innerHTML.includes('已有进行中的售后'));
+    if (button.onclick) button.onclick();
+    assert.equal(page.socket.sent.length, 0);
+});
+
+test('a new order list disables previous lists while the new choices still work', () => {
+    const page = createPage(new Map(), new Map());
+    const choices = [{title:'Order 42',payload:'/SetSlots(order_id=42)'}];
+    page.context.addMessage('选择订单', 'bot', choices);
+    const oldButton = findElement(page.element('chat-box'), 'message-btn');
+    page.context.addMessage('重新选择订单', 'bot', choices);
+    const latestButton = findElements(page.element('chat-box'), 'message-btn').at(-1);
+    assert.equal(oldButton.disabled, true);
+    oldButton.onclick();
+    assert.equal(page.socket.sent.length, 0);
+    assert.equal(latestButton.disabled, false);
+    latestButton.onclick();
+    assert.equal(page.socket.sent.at(-1).message, '/SetSlots(order_id=42)');
+});
+
+test('restoring a completed flow keeps its historical buttons disabled', async () => {
+    const state = trackerState('inspect-completed');
+    state.active_flow = null;
+    state.flow_stack = [];
+    const page = createPage(new Map([[storageKey, state.sender_id]]), new Map([[state.sender_id, state]]));
+    await open(page);
+    const button = findElement(page.element('chat-box'), 'message-btn');
+    assert.equal(button.disabled, true);
+    button.onclick();
+    assert.equal(page.socket.sent.filter(message => message.type === 'message').length, 0);
+});
+
+test('a late completed state cannot disable a newer order list in the same session', async () => {
+    const state = trackerState('inspect-late-completed');
+    state.active_flow = null;
+    state.flow_stack = [];
+    let resolve;
+    const pending = new Promise(done => { resolve = done; });
+    const page = createPage(new Map([[storageKey, state.sender_id]]), new Map(), () => pending);
+    const opening = page.socket.onopen();
+    page.context.addMessage('重新选择订单', 'bot', [{title:'Order 42',payload:'/SetSlots(order_id=42)'}]);
+    resolve({ok:true,json:async () => state});
+    await opening;
+    const button = findElement(page.element('chat-box'), 'message-btn');
+    assert.equal(button.disabled, false);
+    button.onclick();
+    assert.equal(page.socket.sent.at(-1).message, '/SetSlots(order_id=42)');
 });
 
 test('Mermaid shows both eligibility branches and highlights the active collector', () => {

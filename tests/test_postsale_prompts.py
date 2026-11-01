@@ -10,6 +10,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import ecs_demo.actions as demo_actions
 from ecs_demo.actions import db_table_class
+from ecs_demo.actions.action_order import ActionAskOrderId
 from ecs_demo.actions.action_postsale import ActionApplyPostsale, ActionCheckPostsaleEligible
 from wj_ai.agent.actions import ActionResult, get_action
 from wj_ai.agent.graph.builder import build_message_processing_graph
@@ -64,7 +65,11 @@ class PostsalePromptTests(unittest.IsolatedAsyncioTestCase):
         }))
         order_prompt = ActionResult(responses=[{
             "text": "请选择要申请售后的订单：",
-            "buttons": [{"title": "订单 04", "payload": "/SetSlots(order_id=ord_demo_1001_04)"}],
+            "buttons": [
+                {"title": "订单 04", "payload": "/SetSlots(order_id=ord_demo_1001_04)"},
+                {"title": "订单 06", "payload": "/SetSlots(order_id=ord_demo_1001_06)"},
+                {"title": "返回", "payload": "/SetSlots(order_id=false)"},
+            ],
         }])
         self.ask_order = SimpleNamespace(run=AsyncMock(return_value=order_prompt))
         self.apply = SimpleNamespace(run=AsyncMock(return_value=ActionResult(
@@ -103,6 +108,177 @@ class PostsalePromptTests(unittest.IsolatedAsyncioTestCase):
         frame = self.tracker.dialogue_stack.top_flow_frame()
         self.assertEqual(frame.slot_to_collect, "order_id")
         self.assertIsNone(self.tracker.get_slot("order_id"))
+
+    async def test_start_clears_order_and_application_values_from_old_buttons(self):
+        # 兼容旧版本已保存的残留槽值，重新申请时必须重新选择。
+        for name, value in {
+            "order_id": "ord_demo_1001_10", "postsale_type": "退货",
+            "postsale_reason": "上一次申请的原因", "postsale_eligible": True,
+            "order_query_scope": "before_shipped",
+            "goto": "action_ask_order_id_before_shipped",
+        }.items():
+            self.tracker.set_slot(name, value)
+        self.query.first.reset_mock()
+
+        responses = await self.run_turn("我要申请售后")
+
+        self.assertEqual([r["text"] for r in responses], ["请选择要申请售后的订单："])
+        self.query.first.assert_not_called()
+        for name in ("order_id", "postsale_type", "postsale_reason"):
+            self.assertIsNone(self.tracker.get_slot(name), name)
+        self.assertIs(self.tracker.get_slot("postsale_eligible"), False)
+        self.assertEqual(self.tracker.get_slot("order_query_scope"), "after_delivered")
+        self.apply.run.assert_not_awaited()
+
+    async def test_rejected_order_button_can_be_clicked_repeatedly(self):
+        self.order.delivered_time = datetime.now() - timedelta(days=30)
+        order_buttons = (await self.run_turn("我要申请售后"))[0]["buttons"]
+        llm_calls = self.client.complete.await_count
+
+        for _ in range(2):
+            responses = await self.run_turn(order_buttons[0]["payload"])
+            self.assertEqual([r["text"] for r in responses], [
+                "抱歉，该订单已超过7天售后期限。", "请选择要申请售后的订单：",
+            ])
+            self.assertIsNone(self.tracker.get_slot("order_id"))
+            frame = self.tracker.dialogue_stack.top_flow_frame()
+            self.assertEqual(frame.slot_to_collect, "order_id")
+
+        self.assertEqual(self.query.first.call_count, 2)
+        self.assertEqual(self.client.complete.await_count, llm_calls)
+        self.apply.run.assert_not_awaited()
+
+    async def test_another_order_button_after_rejection_is_checked_and_can_submit(self):
+        self.order.delivered_time = datetime.now() - timedelta(days=30)
+        order_buttons = (await self.run_turn("我要申请售后"))[0]["buttons"]
+        await self.run_turn(order_buttons[0]["payload"])
+
+        self.order.delivered_time = datetime.now()
+        responses = await self.run_turn(order_buttons[1]["payload"])
+
+        self.assertEqual(self.tracker.get_slot("order_id"), "ord_demo_1001_06")
+        self.assertIn("订单 ord_demo_1001_06 符合售后条件。", responses[0]["text"])
+        self.assertIn("请选择售后类型", responses[1]["text"])
+        self.assertEqual(self.query.first.call_count, 2)
+        self.apply.run.assert_not_awaited()
+
+        def submit(tracker, *args, **kwargs):
+            self.assertEqual(tracker.get_slot("order_id"), "ord_demo_1001_06")
+            return ActionResult(responses=[{"text": "售后申请已提交"}])
+
+        self.apply.run.side_effect = submit
+        await self.run_turn("/SetSlots(postsale_type=换货)")
+        await self.run_turn("商品有破损", "set slot postsale_reason 商品有破损")
+        self.apply.run.assert_awaited_once()
+
+    async def test_requesting_postsale_again_after_rejection_still_asks_for_order(self):
+        self.order.delivered_time = datetime.now() - timedelta(days=30)
+        order_buttons = (await self.run_turn("我要申请售后"))[0]["buttons"]
+        await self.run_turn(order_buttons[0]["payload"])
+        await self.run_turn(order_buttons[1]["payload"])
+        checked_orders = self.query.first.call_count
+
+        responses = await self.run_turn("我要申请售后")
+
+        self.assertEqual([r["text"] for r in responses], ["请选择要申请售后的订单："])
+        self.assertEqual(self.query.first.call_count, checked_orders)
+        self.assertIsNone(self.tracker.get_slot("order_id"))
+        self.apply.run.assert_not_awaited()
+
+    async def test_return_button_ends_initial_selection_and_reselection(self):
+        for after_rejection in (False, True):
+            with self.subTest(after_rejection=after_rejection):
+                order_buttons = (await self.run_turn("我要申请售后"))[0]["buttons"]
+                if after_rejection:
+                    self.order.delivered_time = datetime.now() - timedelta(days=30)
+                    await self.run_turn(order_buttons[0]["payload"])
+                checked_orders = self.query.first.call_count
+
+                responses = await self.run_turn(order_buttons[-1]["payload"])
+
+                self.assertEqual(responses, [])
+                self.assertIsNone(self.tracker.active_flow)
+                self.assertIsNone(self.tracker.get_slot("order_id"))
+                self.assertEqual(self.query.first.call_count, checked_orders)
+                self.apply.run.assert_not_awaited()
+
+    async def test_old_order_button_after_return_replies_without_setting_slots(self):
+        buttons = (await self.run_turn("我要申请售后"))[0]["buttons"]
+        await self.run_turn(buttons[-1]["payload"])
+        self.tracker.record_pattern("completed")
+        llm_calls = self.client.complete.await_count
+
+        responses = await self.run_turn(buttons[0]["payload"])
+
+        self.assertEqual(len(responses), 1)
+        self.assertIn("已结束", responses[0]["text"])
+        self.assertIn("我要申请售后", responses[0]["text"])
+        self.assertIsNone(self.tracker.active_flow)
+        self.assertIsNone(self.tracker.get_slot("order_id"))
+        self.assertEqual(self.client.complete.await_count, llm_calls)
+        self.query.first.assert_not_called()
+        self.apply.run.assert_not_awaited()
+        responses = await self.run_turn("我要申请售后")
+        self.assertEqual(responses[0]["text"], "请选择要申请售后的订单：")
+
+    async def test_reselection_uses_real_order_list_and_marks_unavailable_orders(self):
+        self.order.order_id = "ord_demo_1001_04"
+        self.order.order_detail = [SimpleNamespace(sku_name="测试商品", sku_count=1)]
+        another_order = SimpleNamespace(
+            order_id="ord_demo_1001_06", order_status="已签收",
+            order_status_=SimpleNamespace(status_code=330),
+            delivered_time=datetime.now(), create_time=datetime.now(), order_detail=[],
+        )
+        self.query.order_by.return_value = self.query
+        self.query.all.return_value = [self.order, another_order]
+        self.ask_order.run.side_effect = ActionAskOrderId().run
+        buttons = (await self.run_turn("我要申请售后"))[0]["buttons"]
+        self.assertFalse(buttons[0].get("disabled", False))
+        self.order.delivered_time = datetime.now() - timedelta(days=30)
+
+        responses = await self.run_turn(buttons[0]["payload"])
+        choices = responses[-1]["buttons"]
+        self.assertTrue(choices[0]["disabled"])
+        self.assertIn("超过7天", choices[0]["description"])
+        self.assertFalse(choices[1].get("disabled", False))
+        self.assertEqual(self.tracker.active_flow, "apply_postsale")
+
+        self.query.first.return_value = another_order
+        responses = await self.run_turn(choices[1]["payload"])
+        self.assertIn("ord_demo_1001_06 符合售后条件", responses[0]["text"])
+        self.assertIn("请选择售后类型", responses[1]["text"])
+        self.assertEqual(self.tracker.get_slot("order_id"), "ord_demo_1001_06")
+
+    async def test_order_list_explains_when_every_order_is_unavailable(self):
+        self.order.order_id = "ord_demo_1001_04"
+        self.order.order_status = "售后中"
+        self.order.order_detail = []
+        self.query.order_by.return_value = self.query
+        self.query.all.return_value = [self.order]
+        self.ask_order.run.side_effect = ActionAskOrderId().run
+
+        responses = await self.run_turn("我要申请售后")
+
+        self.assertIn("没有可申请售后的订单", responses[0]["text"])
+        button, back = responses[0]["buttons"]
+        self.assertTrue(button["disabled"])
+        self.assertIn("进行中的售后", button["description"])
+        self.assertEqual(back["payload"], "/SetSlots(order_id=false)")
+        self.assertFalse(back.get("disabled", False))
+        self.apply.run.assert_not_awaited()
+
+    async def test_legacy_query_scope_still_uses_postsale_order_options(self):
+        self.order.order_id = "ord_demo_1001_04"
+        self.order.order_status = "售后中"
+        self.order.order_detail = []
+        self.query.order_by.return_value = self.query
+        self.query.all.return_value = [self.order]
+        self.tracker.set_slot("goto", "action_ask_order_id_after_delivered")
+
+        result = await ActionAskOrderId().run(self.tracker)
+
+        self.assertIn("没有可申请售后的订单", result.responses[0]["text"])
+        self.assertTrue(result.responses[0]["buttons"][0]["disabled"])
 
     async def test_selecting_order_asks_type_once_with_consistent_choices(self):
         await self.run_turn("我要申请售后")
@@ -197,38 +373,46 @@ class PostsalePromptTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn(f'用户说"{number}" → `set slot postsale_type "{value}"`', prompt)
         self.assertNotIn('用户说"2" → `set slot postsale_type 2`', prompt)
 
-    async def assert_rejected_without_followup(self, expected_text):
+    async def assert_rejected_returns_to_order_selection(self, expected_text):
         await self.run_turn("我要申请售后")
         responses = await self.run_turn("/SetSlots(order_id=ord_demo_1001_04)")
-        self.assertEqual([response["text"] for response in responses], [expected_text])
-        self.assertIsNone(self.tracker.active_flow)
+        self.assertEqual([response["text"] for response in responses], [
+            expected_text, "请选择要申请售后的订单：",
+        ])
+        self.assertEqual(self.tracker.active_flow, "apply_postsale")
+        self.assertIsNone(self.tracker.get_slot("order_id"))
         self.assertIs(self.tracker.get_slot("postsale_eligible"), False)
+        frame = self.tracker.dialogue_stack.top_flow_frame()
+        self.assertEqual(frame.step_id, "collect_order")
+        self.assertEqual(frame.slot_to_collect, "order_id")
         # 模拟用户继续点击旧按钮、发送原因，不能恢复被拒绝的申请。
         await self.run_turn("/SetSlots(postsale_type=退货)")
         await self.run_turn("/SetSlots(postsale_reason=商品破损)")
+        self.assertIsNone(self.tracker.get_slot("postsale_type"))
+        self.assertIsNone(self.tracker.get_slot("postsale_reason"))
         self.apply.run.assert_not_awaited()
 
     async def test_expired_order_stops_before_asking_type(self):
         self.order.order_status = "已完成"
         self.order.order_status_.status_code = 500
         self.order.delivered_time = datetime.now() - timedelta(days=30)
-        await self.assert_rejected_without_followup("抱歉，该订单已超过7天售后期限。")
+        await self.assert_rejected_returns_to_order_selection("抱歉，该订单已超过7天售后期限。")
 
     async def test_undelivered_order_stops_before_asking_type(self):
         self.order.order_status_.status_code = 320
         self.order.delivered_time = None
-        await self.assert_rejected_without_followup(
+        await self.assert_rejected_returns_to_order_selection(
             "抱歉，该订单当前状态不支持售后申请。需要订单已签收后才能申请售后。",
         )
 
     async def test_missing_order_stops_before_asking_type(self):
         self.query.first.return_value = None
-        await self.assert_rejected_without_followup("未找到该订单。")
+        await self.assert_rejected_returns_to_order_selection("未找到该订单。")
 
     async def test_database_error_stops_before_asking_type(self):
         self.query.first.side_effect = RuntimeError("模拟查询失败")
         with self.assertLogs("ecs_demo.actions.action_postsale", level="ERROR"):
-            await self.assert_rejected_without_followup("检查售后资格时出错，请稍后重试。")
+            await self.assert_rejected_returns_to_order_selection("检查售后资格时出错，请稍后重试。")
 
     async def test_successful_flow_resets_eligibility_for_next_application(self):
         await self.run_turn("我要申请售后")

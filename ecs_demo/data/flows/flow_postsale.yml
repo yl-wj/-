@@ -13,6 +13,7 @@ flows:
         set_slots:
           - order_id: null
           - postsale_type: null
+          - postsale_type_confirmed: null
           - postsale_reason: null
           - postsale_eligible: false
           - order_query_scope: after_delivered  # 查询已签收后的订单
@@ -31,6 +32,15 @@ flows:
         else: reset_order
       - id: collect_type
         collect: postsale_type
+      - id: check_type_confirmation
+        action: action_check_postsale_type_confirmation
+      - id: confirm_type
+        collect: postsale_type_confirmed
+        action: action_ask_postsale_type_confirmed
+        next:
+          - if: slots.postsale_type_confirmed
+            then: collect_reason
+          - else: reset_type
       - id: collect_reason
         collect: postsale_reason
       - id: apply
@@ -40,6 +50,13 @@ flows:
         set_slots:
           - order_id: null
           - postsale_type: null
+          - postsale_type_confirmed: null
           - postsale_reason: null
           - postsale_eligible: false
         next: collect_order
+      - id: reset_type
+        set_slots:
+          - postsale_type: null
+          - postsale_type_confirmed: null
+          - postsale_reason: null
+        next: collect_type

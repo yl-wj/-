@@ -16,6 +16,78 @@ from wj_ai.agent.actions import Action, ActionResult
 logger = logging.getLogger(__name__)
 
 
+def _is_explicit_postsale_type_choice(text: str, postsale_type: str) -> bool:
+    """按钮、编号和明确类型名称可直接选择；口语推断需再次确认。"""
+    choices = {
+        "退款": ("1", "退款", "仅退款"),
+        "退货": ("2", "退货", "退货退款", "退货并退款"),
+        "换货": ("3", "换货"),
+    }
+    text = text.strip().rstrip("。.!！")
+    if text == f"/SetSlots(postsale_type={postsale_type})":
+        return True
+    for prefix in ("我想申请", "我要申请", "我选择", "我要", "我想", "申请", "选择", "选"):
+        if text.startswith(prefix):
+            text = text[len(prefix):].strip()
+            break
+    return text in choices.get(postsale_type, ())
+
+
+class ActionCheckPostsaleTypeConfirmation(Action):
+    """仅对用户直接选择的类型跳过确认，语义推断的类型先等待确认。"""
+
+    @property
+    def name(self) -> str:
+        return "action_check_postsale_type_confirmation"
+
+    async def run(
+        self,
+        tracker: Any,
+        domain: Optional[Any] = None,
+        **kwargs: Any,
+    ) -> ActionResult:
+        message = tracker.latest_message
+        explicit = _is_explicit_postsale_type_choice(
+            message.text if message else "", tracker.get_slot("postsale_type"),
+        )
+        tracker.set_slot("postsale_type_confirmed", True if explicit else None)
+        return ActionResult()
+
+
+class ActionAskPostsaleTypeConfirmed(Action):
+    """说明推断出的售后类型及其含义，再由用户确认。"""
+
+    @property
+    def name(self) -> str:
+        return "action_ask_postsale_type_confirmed"
+
+    async def run(
+        self,
+        tracker: Any,
+        domain: Optional[Any] = None,
+        **kwargs: Any,
+    ) -> ActionResult:
+        postsale_type = tracker.get_slot("postsale_type")
+        descriptions = {
+            "退款": "仅退款，不退回商品",
+            "退货": "退货退款，退回商品后退款",
+            "换货": "退回原商品并更换商品",
+        }
+        result = ActionResult()
+        result.add_response(
+            f"根据您的描述，我理解您想申请“{postsale_type}”，即{descriptions[postsale_type]}。"
+            f"请确认是否选择“{postsale_type}”？",
+            buttons=[
+                {"title": f"确认，选择{postsale_type}",
+                 "payload": "/SetSlots(postsale_type_confirmed=true)"},
+                {"title": "不是，重新选择",
+                 "payload": "/SetSlots(postsale_type_confirmed=false)"},
+            ],
+            metadata={"rephrase": False},
+        )
+        return result
+
+
 def _postsale_rejection_reason(order_info: Any) -> Optional[str]:
     """资格检查和最终提交使用相同的状态、期限规则。"""
     if order_info.order_status == "售后中":

@@ -21,7 +21,11 @@ slots:
       - 退款
       - 退货
       - 换货
-    description: 售后类型（退款/退货/换货）
+    description: 售后类型；退款=仅退钱不退货，退货=退回商品并退款，换货=退回商品更换新品。按用户语义选择规范值，口语推断后需用户确认。
+
+  postsale_type_confirmed:
+    type: bool
+    description: 用户是否确认当前 postsale_type；肯定或明确选择当前类型为 true，否定或要求其他类型为 false，不明确时继续询问。
   
   postsale_reason:
     type: text
@@ -45,4 +49,6 @@ responses:
 # 售后相关Action声明
 actions:
   - action_check_postsale_eligible
+  - action_check_postsale_type_confirmation
+  - action_ask_postsale_type_confirmed
   - action_apply_postsale

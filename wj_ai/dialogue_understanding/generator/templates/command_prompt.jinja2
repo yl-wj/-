@@ -133,6 +133,28 @@
 {% for value in current_slot_values %}
 - {{ loop.index }}. {{ value }}；用户说"{{ loop.index }}" → `set slot {{ current_slot }} "{{ jstr(value) }}"`
 {% endfor %}
+{% if current_flow == "apply_postsale" and current_slot == "postsale_type" %}
+
+售后类型必须按完整语义判断，不能只匹配“退款”或“退回”等单个词：
+- 退款：仅退钱，不退回商品。例如“东西我留着，只把钱退给我” → `set slot postsale_type "退款"`
+- 退货：退回商品并退款。例如“我想把东西退回去，然后把钱退给我。” → `set slot postsale_type "退货"`
+- 换货：退回商品以更换商品。例如“这个寄回去，给我换个新的” → `set slot postsale_type "换货"`
+对于能判断类型的口语表达，输出对应的规范值；系统会先说明推断的类型并请求用户确认，确认前不会收集原因或提交。
+如果只说“坏了”“不满意”“维修”或无法确定要退款、退货还是换货，输出 `clarify`，不要猜测或默认退款。
+{% endif %}
+{% elif current_flow == "apply_postsale" and current_slot == "postsale_type_confirmed" %}
+5. 当前是布尔槽位，只能填写 `true` 或 `false`，不能将用户整句话作为槽位值
+6. 明确肯定输出 `set slot {{ current_slot }} true`；明确否定输出 `set slot {{ current_slot }} false`
+7. 没有明确回答时输出 `clarify`，保持当前确认步骤，不得将疑问、原因或其他信息当成肯定回答
+
+正在确认此前根据用户描述推断的售后类型：
+{% for slot in flow_slots if slot.name == "postsale_type" %}
+当前待确认的类型是“{{ slot.value }}”。
+{% endfor %}
+- “对”“是的”“确认”或“对，选择退货”（当前待确认类型为退货）表示同意 → `set slot postsale_type_confirmed true`
+- “不是”“不对”“重新选”或明确选择了其他售后类型 → `set slot postsale_type_confirmed false`，系统会重新展示类型选项
+- 用户只是补充原因或询问政策，不代表确认；保持等待，不得填写 postsale_reason 或启动新申请
+此处肯定回答仅确认上面明确展示的候选类型，不得从更早的申请中沿用类型、订单或原因。
 {% else %}
 5. 如果用户回复的是数字（如"1"、"2"），这是在选择列表中的选项
 6. 如果用户回复的是文字内容，直接作为槽位值

@@ -22,6 +22,8 @@ from .action_logistics import (
 from .action_postsale import (
     ActionAskOrderIdAfterDelivered,
     ActionCheckPostsaleEligible,
+    ActionCheckPostsaleTypeConfirmation,
+    ActionAskPostsaleTypeConfirmed,
     ActionAskPostsaleReason,
     ActionApplyPostsale,
 )
@@ -43,6 +45,8 @@ __all__ = [
     # 售后相关
     "ActionAskOrderIdAfterDelivered",
     "ActionCheckPostsaleEligible",
+    "ActionCheckPostsaleTypeConfirmation",
+    "ActionAskPostsaleTypeConfirmed",
     "ActionAskPostsaleReason",
     "ActionApplyPostsale",
 ]

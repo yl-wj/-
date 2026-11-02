@@ -11,7 +11,12 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import ecs_demo.actions as demo_actions
 from ecs_demo.actions import db_table_class
 from ecs_demo.actions.action_order import ActionAskOrderId
-from ecs_demo.actions.action_postsale import ActionApplyPostsale, ActionCheckPostsaleEligible
+from ecs_demo.actions.action_postsale import (
+    ActionApplyPostsale,
+    ActionAskPostsaleTypeConfirmed,
+    ActionCheckPostsaleEligible,
+    ActionCheckPostsaleTypeConfirmation,
+)
 from wj_ai.agent.actions import ActionResult, get_action
 from wj_ai.agent.graph.builder import build_message_processing_graph
 from wj_ai.agent.graph.state import create_initial_state
@@ -78,6 +83,8 @@ class PostsalePromptTests(unittest.IsolatedAsyncioTestCase):
         custom_actions = {
             "action_ask_order_id": self.ask_order,
             "action_check_postsale_eligible": ActionCheckPostsaleEligible(),
+            "action_check_postsale_type_confirmation": ActionCheckPostsaleTypeConfirmation(),
+            "action_ask_postsale_type_confirmed": ActionAskPostsaleTypeConfirmed(),
             "action_apply_postsale": self.apply,
         }
         self.enterContext(patch(
@@ -113,6 +120,7 @@ class PostsalePromptTests(unittest.IsolatedAsyncioTestCase):
         # 兼容旧版本已保存的残留槽值，重新申请时必须重新选择。
         for name, value in {
             "order_id": "ord_demo_1001_10", "postsale_type": "退货",
+            "postsale_type_confirmed": True,
             "postsale_reason": "上一次申请的原因", "postsale_eligible": True,
             "order_query_scope": "before_shipped",
             "goto": "action_ask_order_id_before_shipped",
@@ -124,7 +132,7 @@ class PostsalePromptTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual([r["text"] for r in responses], ["请选择要申请售后的订单："])
         self.query.first.assert_not_called()
-        for name in ("order_id", "postsale_type", "postsale_reason"):
+        for name in ("order_id", "postsale_type", "postsale_type_confirmed", "postsale_reason"):
             self.assertIsNone(self.tracker.get_slot(name), name)
         self.assertIs(self.tracker.get_slot("postsale_eligible"), False)
         self.assertEqual(self.tracker.get_slot("order_query_scope"), "after_delivered")
@@ -372,6 +380,153 @@ class PostsalePromptTests(unittest.IsolatedAsyncioTestCase):
         for number, value in enumerate(("退款", "退货", "换货"), 1):
             self.assertIn(f'用户说"{number}" → `set slot postsale_type "{value}"`', prompt)
         self.assertNotIn('用户说"2" → `set slot postsale_type 2`', prompt)
+
+    async def test_spoken_return_is_confirmed_before_creating_return_application(self):
+        self.order.receive_id = "receive-test"
+        self.order.order_detail = [SimpleNamespace(
+            order_detail_id="detail-test", final_amount=Decimal("10.00"),
+        )]
+        self.apply.run.side_effect = ActionApplyPostsale().run
+        await self.run_turn("我要申请售后。")
+        await self.run_turn("ord_demo_1001_04", 'set slot order_id "ord_demo_1001_04"')
+
+        # 模拟模型按语义识别出规范值，确认与提交由真实 Flow 和 Action 决定。
+        responses = await self.run_turn(
+            "我想把东西退回去，然后把钱退给我。", 'set slot postsale_type "退货"',
+        )
+        self.assertEqual(len(responses), 1, responses)
+        self.assertIn("退货退款", responses[0]["text"])
+        self.assertIn("请确认是否选择“退货”", responses[0]["text"])
+        self.assertFalse(responses[0]["metadata"]["rephrase"])
+        self.assertEqual(self.tracker.get_slot("postsale_type"), "退货")
+        self.assertIsNone(self.tracker.get_slot("postsale_type_confirmed"))
+        self.assertIsNone(self.tracker.get_slot("postsale_reason"))
+        self.assertEqual(
+            self.tracker.dialogue_stack.top_flow_frame().slot_to_collect,
+            "postsale_type_confirmed",
+        )
+        self.session.add.assert_not_called()
+        self.session.commit.assert_not_called()
+
+        responses = await self.run_turn(
+            "对，选择退货。", "set slot postsale_type_confirmed true",
+        )
+        self.assertEqual([r["text"] for r in responses], ["请说明您申请售后的原因："])
+        self.assertIs(self.tracker.get_slot("postsale_type_confirmed"), True)
+        self.session.add.assert_not_called()
+
+        responses = await self.run_turn(
+            "商品与描述不符。", 'set slot postsale_reason "商品与描述不符。"',
+        )
+        self.session.add.assert_called_once()
+        postsale = self.session.add.call_args.args[0]
+        self.assertEqual(postsale.postsale_type, "退货")
+        self.assertEqual(postsale.postsale_status, "退货待审核")
+        self.assertEqual(postsale.refund_amount, Decimal("10.00"))
+        self.assertEqual(postsale.postsale_reason, "商品与描述不符。")
+        self.session.commit.assert_called_once()
+        self.assertIn("退货退款申请已提交", responses[0]["text"])
+        self.assertIsNone(self.tracker.get_slot("postsale_type_confirmed"))
+
+    async def test_other_spoken_types_wait_for_confirmation_and_accept_short_yes(self):
+        cases = (
+            ("东西我留着，只把钱退给我", "退款", "不退回商品", "对"),
+            ("这个寄回去，给我换个新的", "换货", "更换商品", "是的"),
+        )
+        for index, (message, expected_type, description, confirmation) in enumerate(cases):
+            with self.subTest(expected_type=expected_type):
+                await self.run_turn("我要申请售后")
+                await self.run_turn("/SetSlots(order_id=ord_demo_1001_04)")
+                responses = await self.run_turn(message, f'set slot postsale_type "{expected_type}"')
+                self.assertIn(description, responses[0]["text"])
+                self.assertIn("请确认", responses[0]["text"])
+                self.assertEqual(self.apply.run.await_count, index)
+                self.assertIsNone(self.tracker.get_slot("postsale_type_confirmed"))
+
+                responses = await self.run_turn(confirmation, "set slot postsale_type_confirmed true")
+                self.assertEqual([r["text"] for r in responses], ["请说明您申请售后的原因："])
+                self.assertEqual(self.tracker.get_slot("postsale_type"), expected_type)
+                await self.run_turn("商品有破损", "set slot postsale_reason 商品有破损")
+                self.assertEqual(self.apply.run.await_count, index + 1)
+
+    async def test_rejecting_inferred_type_clears_it_and_allows_another_type(self):
+        await self.run_turn("我要申请售后")
+        await self.run_turn("/SetSlots(order_id=ord_demo_1001_04)")
+        await self.run_turn("把东西退回去退钱", 'set slot postsale_type "退货"')
+
+        responses = await self.run_turn("不是，我要换货", "set slot postsale_type_confirmed false")
+
+        self.assertIn("请选择售后类型", responses[0]["text"])
+        self.assertIsNone(self.tracker.get_slot("postsale_type"))
+        self.assertIsNone(self.tracker.get_slot("postsale_type_confirmed"))
+        self.assertIsNone(self.tracker.get_slot("postsale_reason"))
+        self.assertEqual(self.tracker.get_slot("order_id"), "ord_demo_1001_04")
+        self.assertEqual(self.tracker.dialogue_stack.top_flow_frame().slot_to_collect, "postsale_type")
+        self.apply.run.assert_not_awaited()
+
+        responses = await self.run_turn("换货", 'set slot postsale_type "换货"')
+        self.assertEqual([r["text"] for r in responses], ["请说明您申请售后的原因："])
+        self.assertEqual(self.tracker.get_slot("postsale_type"), "换货")
+        self.assertIs(self.tracker.get_slot("postsale_type_confirmed"), True)
+        await self.run_turn("商品有破损", "set slot postsale_reason 商品有破损")
+        self.apply.run.assert_awaited_once()
+
+    async def test_confirmation_buttons_accept_and_reject_the_inferred_type(self):
+        for accepted in (True, False):
+            with self.subTest(accepted=accepted):
+                await self.run_turn("我要申请售后")
+                await self.run_turn("/SetSlots(order_id=ord_demo_1001_04)")
+                responses = await self.run_turn("把东西退回去退钱", 'set slot postsale_type "退货"')
+                llm_calls = self.client.complete.await_count
+                button = responses[0]["buttons"][0 if accepted else 1]
+
+                responses = await self.run_turn(button["payload"])
+
+                self.assertEqual(self.client.complete.await_count, llm_calls)
+                if accepted:
+                    self.assertEqual([r["text"] for r in responses], ["请说明您申请售后的原因："])
+                    self.assertIs(self.tracker.get_slot("postsale_type_confirmed"), True)
+                else:
+                    self.assertIn("请选择售后类型", responses[0]["text"])
+                    self.assertIsNone(self.tracker.get_slot("postsale_type"))
+                    await self.run_turn("/SetSlots(postsale_type=换货)")
+                await self.run_turn("商品有破损", "set slot postsale_reason 商品有破损")
+
+    async def test_reason_and_old_type_buttons_do_not_bypass_confirmation(self):
+        await self.run_turn("我要申请售后")
+        await self.run_turn("/SetSlots(order_id=ord_demo_1001_04)")
+        await self.run_turn("把东西退回去退钱", 'set slot postsale_type "退货"')
+
+        for message, command in (
+            ("商品有破损", "set slot postsale_reason 商品有破损"),
+            ("/SetSlots(postsale_type=退款)", ""),
+        ):
+            with self.subTest(message=message):
+                responses = await self.run_turn(message, command)
+                self.assertIn("请确认是否选择“退货”", responses[0]["text"])
+                self.assertEqual(self.tracker.get_slot("postsale_type"), "退货")
+                self.assertIsNone(self.tracker.get_slot("postsale_type_confirmed"))
+                self.assertIsNone(self.tracker.get_slot("postsale_reason"))
+                self.apply.run.assert_not_awaited()
+
+    async def test_command_prompt_explains_semantics_and_the_pending_confirmation(self):
+        await self.run_turn("我要申请售后")
+        await self.run_turn("/SetSlots(order_id=ord_demo_1001_04)")
+        prompt = self.generator.prompt_builder.build_prompt(self.tracker, self.domain, self.flows.flows)
+        for message, value in (
+            ("东西我留着，只把钱退给我", "退款"),
+            ("我想把东西退回去，然后把钱退给我。", "退货"),
+            ("这个寄回去，给我换个新的", "换货"),
+        ):
+            self.assertIn(f'“{message}” → `set slot postsale_type "{value}"`', prompt)
+        self.assertIn("不要猜测或默认退款", prompt)
+
+        await self.run_turn("把东西退回去退钱", 'set slot postsale_type "退货"')
+        prompt = self.generator.prompt_builder.build_prompt(self.tracker, self.domain, self.flows.flows)
+        self.assertIn("当前待确认的类型是“退货”", prompt)
+        self.assertIn("set slot postsale_type_confirmed true", prompt)
+        self.assertIn("set slot postsale_type_confirmed false", prompt)
+        self.assertNotIn("如果用户回复的是文字内容，直接作为槽位值", prompt)
 
     async def assert_rejected_returns_to_order_selection(self, expected_text):
         await self.run_turn("我要申请售后")

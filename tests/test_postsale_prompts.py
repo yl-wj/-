@@ -25,6 +25,7 @@ from wj_ai.core.tracker import DialogueStateTracker
 from wj_ai.dialogue_understanding.flow import FlowLoader
 from wj_ai.dialogue_understanding.generator.llm_generator import LLMCommandGenerator
 from wj_ai.dialogue_understanding.processor.command_processor import CommandProcessor
+from wj_ai.policies.enterprise_search_policy import EnterpriseSearchPolicy
 from wj_ai.policies.flow_policy import FlowPolicy
 from wj_ai.policies.policy_ensemble import PolicyEnsemble
 
@@ -578,6 +579,67 @@ class PostsalePromptTests(unittest.IsolatedAsyncioTestCase):
         self.apply.run.assert_awaited_once()
         self.assertIsNone(self.tracker.active_flow)
         self.assertIs(self.tracker.get_slot("postsale_eligible"), False)
+
+    async def test_reapply_after_submission_rechecks_orders_and_submits_another_order(self):
+        self.ensemble = PolicyEnsemble([
+            FlowPolicy(flows=self.flows),
+            EnterpriseSearchPolicy(llm_client=self.client),
+        ])
+        self.order.order_id = "ord_demo_1001_04"
+        self.order.receive_id = "receive_1001"
+        self.order.order_detail = [SimpleNamespace(
+            order_detail_id="detail_04", sku_name="机械键盘", sku_count=1,
+            final_amount=Decimal("10.00"),
+        )]
+        other_order = deepcopy(self.order)
+        other_order.order_id = "ord_demo_1001_06"
+        other_order.order_detail[0].order_detail_id = "detail_06"
+        self.query.order_by.return_value = self.query
+        self.query.all.return_value = [self.order, other_order]
+        self.ask_order.run.side_effect = ActionAskOrderId().run
+        self.apply.run.side_effect = ActionApplyPostsale().run
+
+        await self.run_turn("我要申请售后")
+        await self.run_turn("/SetSlots(order_id=ord_demo_1001_04)")
+        await self.run_turn("/SetSlots(postsale_type=退款)")
+        await self.run_turn("/SetSlots(postsale_reason=第一笔订单商品有破损)")
+
+        self.assertIsNone(self.tracker.active_flow)
+        self.assertIsNone(self.tracker.dialogue_stack.top())
+        self.assertEqual(self.order.order_status, "售后中")
+        self.session.commit.assert_called_once()
+
+        responses = await self.run_turn("我要申请售后")
+
+        self.assertEqual(self.tracker.active_flow, "apply_postsale")
+        self.assertEqual(self.tracker.dialogue_stack.top_flow_frame().slot_to_collect, "order_id")
+        for name in ("order_id", "postsale_type", "postsale_type_confirmed", "postsale_reason"):
+            self.assertIsNone(self.tracker.get_slot(name))
+        buttons = {button["payload"]: button for button in responses[0]["buttons"]}
+        self.assertTrue(buttons["/SetSlots(order_id=ord_demo_1001_04)"]["disabled"])
+        self.assertFalse(buttons["/SetSlots(order_id=ord_demo_1001_06)"].get("disabled", False))
+        self.session.commit.assert_called_once()
+
+        responses = await self.run_turn("ord_demo_1001_04", "set slot order_id ord_demo_1001_04")
+        self.assertIn("进行中的售后", responses[0]["text"])
+        self.assertIsNone(self.tracker.get_slot("order_id"))
+        self.apply.run.assert_awaited_once()
+        self.session.commit.assert_called_once()
+
+        self.query.first.return_value = other_order
+        await self.run_turn("/SetSlots(order_id=ord_demo_1001_06)")
+        await self.run_turn("/SetSlots(postsale_type=换货)")
+        await self.run_turn("/SetSlots(postsale_reason=第二笔订单颜色不对)")
+
+        first, second = [call.args[0] for call in self.session.add.call_args_list]
+        self.assertEqual((first.order_detail_id, first.postsale_type, first.postsale_reason),
+                         ("detail_04", "退款", "第一笔订单商品有破损"))
+        self.assertEqual((second.order_detail_id, second.postsale_type, second.postsale_reason),
+                         ("detail_06", "换货", "第二笔订单颜色不对"))
+        self.assertIsNone(second.refund_amount)
+        self.assertEqual(self.session.commit.call_count, 2)
+        self.assertEqual(other_order.order_status, "售后中")
+        self.assertIsNone(self.tracker.active_flow)
 
 
 if __name__ == "__main__":

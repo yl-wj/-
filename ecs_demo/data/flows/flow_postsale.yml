@@ -7,7 +7,7 @@ version: "3.1"
 flows:
   apply_postsale:
     name: 申请售后
-    description: 当用户想要申请退货或换货时使用
+    description: 当用户想要发起或再次发起售后申请时使用，支持仅退款、退货退款和换货。“我要申请售后”“我想再申请一次售后”“我还要给另一笔订单申请售后”都应启动本流程，即使尚未提供订单号、售后类型或原因，也由流程继续询问。查询售后进度或咨询售后政策不属于申请售后。
     steps:
       - id: reset_eligibility
         set_slots:

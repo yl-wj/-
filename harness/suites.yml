@@ -1,0 +1,147 @@
+# 本清单是当前可执行的全项目离线基线。真实模型、真库和浏览器阶段见实施方案。
+version: 1
+suites:
+  - id: understanding_contract
+    title: 命令路由与分类槽位契约
+    layer: component
+    runner: unittest
+    profiles: [smoke, offline]
+    tags: [nlu, slots, help]
+    targets: [tests.test_help_routing, tests.test_categorical_slot_choices]
+    covers: [wj_ai/dialogue_understanding, wj_ai/agent/actions.py]
+    min_tests: 11
+  - id: flow_orchestration
+    title: 嵌套分支、流程打断与跨轮恢复
+    layer: workflow
+    runner: unittest
+    profiles: [smoke, offline]
+    tags: [flow, state]
+    targets: [tests.test_flow_nested_steps]
+    covers: [wj_ai/dialogue_understanding/flow, wj_ai/policies/flow_policy.py]
+    min_tests: 3
+  - id: order_workflow
+    title: 查订单与修改收货信息完整流程
+    layer: workflow
+    runner: unittest
+    profiles: [offline]
+    tags: [order, business, transaction]
+    targets: [tests.test_order_receive_modification]
+    covers: [ecs_demo/actions/action_order.py, ecs_demo/data/flows/flow_order.yml]
+    min_tests: 10
+  - id: cancellation_boundary
+    title: 取消订单、归属与提交前状态复核
+    layer: workflow
+    runner: unittest
+    profiles: [offline]
+    tags: [order, business, transaction]
+    targets: [harness.checks.test_business_boundaries.CancellationChecks]
+    covers: [ecs_demo/actions/action_order.py]
+    min_tests: 4
+  - id: postsale_workflow
+    title: 退款退货换货、资格复核与按钮选择
+    layer: workflow
+    runner: unittest
+    profiles: [offline]
+    tags: [postsale, business, transaction]
+    targets: [tests.test_postsale_prompts, tests.test_postsale_eligibility, tests.test_postsale_order_selection]
+    covers: [ecs_demo/actions/action_postsale.py, ecs_demo/data/flows/flow_postsale.yml]
+    min_tests: 20
+  - id: logistics_actions
+    title: 物流公司、订单物流与用户隔离
+    layer: workflow
+    runner: unittest
+    profiles: [offline]
+    tags: [logistics, business]
+    targets: [harness.checks.test_business_boundaries.LogisticsChecks]
+    covers: [ecs_demo/actions/action_logistics.py, ecs_demo/data/flows/flow_logistics.yml]
+    min_tests: 5
+  - id: session_storage
+    title: 会话隔离、JSON重载与已发送历史
+    layer: component
+    runner: unittest
+    profiles: [smoke, offline]
+    tags: [session, state, storage]
+    targets: [harness.checks.test_session_storage]
+    covers: [wj_ai/core/tracker.py, wj_ai/core/stores]
+    min_tests: 3
+  - id: retrieval_graph
+    title: 图查询约束、修复边界与用户数据隔离
+    layer: component
+    runner: unittest
+    profiles: [offline]
+    tags: [retrieval, graph, safety]
+    targets: [tests.test_graphrag_cypher]
+    covers: [ecs_demo/addons/information_retrieval.py]
+    min_tests: 21
+  - id: retrieval_catalog
+    title: 商品目录、全部款式与实时价格库存
+    layer: workflow
+    runner: unittest
+    profiles: [offline]
+    tags: [retrieval, catalog]
+    targets: [tests.test_product_catalog]
+    covers: [ecs_demo/addons/product_catalog.py]
+    min_tests: 19
+  - id: response_generation
+    title: 回答上下文、事实保护与NLG故障回退
+    layer: component
+    runner: unittest
+    profiles: [offline]
+    tags: [nlg, response, session]
+    targets: [tests.test_enterprise_search_policy, tests.test_nlg_rephrasing]
+    covers: [wj_ai/policies/enterprise_search_policy.py, wj_ai/nlg]
+    min_tests: 19
+  - id: authentication_api
+    title: 登录、管理员切换、HTTP与WebSocket身份
+    layer: interface
+    runner: unittest
+    profiles: [smoke, offline]
+    tags: [auth, api, websocket, safety]
+    targets: [tests.test_auth]
+    covers: [wj_ai/api/auth.py, wj_ai/api/server.py]
+    min_tests: 18
+  - id: api_payloads
+    title: 历史、订单卡片、按钮与流程可视化契约
+    layer: interface
+    runner: unittest
+    profiles: [offline]
+    tags: [api, websocket, ui]
+    targets: [tests.test_inspect_history]
+    covers: [wj_ai/api/server.py, wj_ai/api/templates/inspect.html]
+    min_tests: 4
+  - id: frontend_contract
+    title: 前端会话与交互脚本契约
+    layer: interface
+    runner: node
+    profiles: [offline]
+    tags: [ui, session]
+    targets: [tests/inspect_session.test.cjs]
+    covers: [wj_ai/api/templates/inspect.html]
+    min_tests: 8
+  - id: packaging_delivery
+    title: 配置训练打包、归档还原与模型选择
+    layer: delivery
+    runner: unittest
+    profiles: [smoke, offline]
+    tags: [training, package, delivery]
+    targets: [harness.checks.test_delivery]
+    covers: [wj_ai/training, wj_ai/cli]
+    min_tests: 3
+  - id: execution_resilience
+    title: 失控循环、错误模型输出与内部错误处理
+    layer: component
+    runner: unittest
+    profiles: [smoke, offline]
+    tags: [resilience, graph, nlu]
+    targets: [harness.checks.test_resilience]
+    covers: [wj_ai/agent/graph, wj_ai/dialogue_understanding/generator]
+    min_tests: 3
+  - id: harness_integrity
+    title: 测评自身的失败、空跑与回归识别
+    layer: delivery
+    runner: unittest
+    profiles: [smoke, offline]
+    tags: [harness, gate]
+    targets: [harness.checks.test_harness_integrity]
+    covers: [harness/runner.py, harness/workers/unittest_worker.py]
+    min_tests: 5

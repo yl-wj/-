@@ -753,18 +753,33 @@ class ActionCancelOrder(Action):
         
         try:
             with SessionLocal() as session:
-                order_info = session.query(OrderInfo).filter_by(order_id=order_id, user_id=tracker.get_slot("user_id") or "1001").first()
+                order_query = session.query(OrderInfo).filter_by(
+                    order_id=order_id,
+                    user_id=tracker.get_slot("user_id") or "1001",
+                )
+                order_info = order_query.first()
                 
                 if not order_info:
                     result.add_response("未找到该订单，请检查订单号是否正确。")
                     return result
                 
-                # 获取当前订单状态
+                # 确认时重新核验状态，选单后订单可能已经发货。
                 old_order_status = order_info.order_status
+                if old_order_status not in ("待支付", "待发货"):
+                    result.add_response(f"订单当前状态为{old_order_status}，无法取消。")
+                    return result
                 
-                # 更新订单状态为已取消
-                order_info.order_status = "已取消"
-                order_info.complete_time = datetime.now()
+                # 将状态校验放入更新条件，防止读取后、写入前状态再次变化。
+                updated_count = order_query.filter(
+                    OrderInfo.order_status == old_order_status,
+                ).update({
+                    OrderInfo.order_status: "已取消",
+                    OrderInfo.complete_time: datetime.now(),
+                }, synchronize_session=False)
+                if updated_count != 1:
+                    session.rollback()
+                    result.add_response("订单状态已变化，无法取消，请重新查询订单。")
+                    return result
                 session.commit()
             
             # 生成回复消息

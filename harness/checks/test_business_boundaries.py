@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from sqlalchemy import MetaData, create_engine
+from sqlalchemy import MetaData, create_engine, event
 from sqlalchemy.orm import sessionmaker
 
 import ecs_demo.actions as demo_actions
@@ -39,6 +39,7 @@ class IsolatedBusinessCase(unittest.IsolatedAsyncioTestCase):
                     receiver_phone="13000000000", receive_province="测试省", receive_city="测试市",
                     receive_district="测试区", receive_street_address="测试地址",
                 ) for user in ("1001", "1002")],
+                tables.OrderStatus(order_status="待支付", status_code=300),
                 tables.OrderStatus(order_status="待发货", status_code=310),
                 tables.OrderStatus(order_status="已发货", status_code=320),
                 tables.OrderStatus(order_status="已取消", status_code=999),
@@ -73,6 +74,16 @@ class CancellationChecks(IsolatedBusinessCase):
         self.assertEqual(status, "已取消")
         self.assertIsNotNone(completed_at)
 
+    async def test_owned_unpaid_order_is_cancelled_without_refund_promise(self):
+        with self.sessions.begin() as session:
+            session.get(tables.OrderInfo, "order-a").order_status = "待支付"
+        result = await ActionCancelOrder().run(self.tracker)
+        self.assertIn("订单已取消", result.responses[0]["text"])
+        self.assertNotIn("退款", result.responses[0]["text"])
+        status, completed_at = self.order_state()
+        self.assertEqual(status, "已取消")
+        self.assertIsNotNone(completed_at)
+
     async def test_another_users_order_is_never_cancelled(self):
         before = self.order_state("order-b")
         self.tracker.set_slot("order_id", "order-b")
@@ -94,6 +105,49 @@ class CancellationChecks(IsolatedBusinessCase):
         before = self.order_state()
         result = await ActionCancelOrder().run(self.tracker)
         self.assertEqual(self.order_state(), before, "已发货订单被取消，提交前缺少状态复核")
+        self.assertNotIn("订单已取消", "\n".join(item["text"] for item in result.responses))
+
+    async def test_post_shipment_statuses_cannot_be_cancelled(self):
+        for status, code in (("已签收", 330), ("售后中", 400), ("已完成", 500)):
+            with self.subTest(status=status):
+                with self.sessions.begin() as session:
+                    session.add(tables.OrderStatus(order_status=status, status_code=code))
+                    order = session.get(tables.OrderInfo, "order-a")
+                    order.order_status = status
+                    if status == "已完成":
+                        order.complete_time = datetime(2026, 1, 1)
+                before = self.order_state()
+                result = await ActionCancelOrder().run(self.tracker)
+                self.assertEqual(self.order_state(), before)
+                self.assertIn("无法取消", result.responses[0]["text"])
+
+    async def test_repeated_cancellation_does_not_change_completion_time(self):
+        await ActionCancelOrder().run(self.tracker)
+        before = self.order_state()
+        self.assertEqual(before[0], "已取消")
+        self.assertIsNotNone(before[1])
+        result = await ActionCancelOrder().run(self.tracker)
+        self.assertEqual(self.order_state(), before)
+        self.assertIn("无法取消", result.responses[0]["text"])
+
+    async def test_order_shipped_between_read_and_write_cannot_be_cancelled(self):
+        shipped = False
+
+        def ship_before_cancellation(connection, cursor, statement, parameters, context, executemany):
+            nonlocal shipped
+            if shipped or not context.isupdate:
+                return
+            shipped = True
+            # 在取消 UPDATE 执行前提交发货，模拟读取与写入之间的状态变化。
+            with self.sessions.begin() as session:
+                session.get(tables.OrderInfo, "order-a").order_status = "已发货"
+
+        event.listen(self.engine, "before_cursor_execute", ship_before_cancellation)
+        self.addCleanup(event.remove, self.engine, "before_cursor_execute", ship_before_cancellation)
+        result = await ActionCancelOrder().run(self.tracker)
+        self.assertTrue(shipped, "没有触发读取与写入之间的状态变化")
+        self.assertEqual(self.order_state(), ("已发货", None))
+        self.assertIn("无法取消", result.responses[0]["text"])
         self.assertNotIn("订单已取消", "\n".join(item["text"] for item in result.responses))
 
 

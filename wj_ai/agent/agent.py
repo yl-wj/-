@@ -128,6 +128,7 @@ class AgentConfig:
     tracker_store_type: str = "memory"
     tracker_store_config: Dict[str, Any] = field(default_factory=dict)
     llm_config: Optional[LLMConfig] = None
+    prefer_project_source: bool = False
 
 
 class Agent:
@@ -467,7 +468,7 @@ class Agent:
             # 检查是否有 models/ 子目录包含 .tar.gz 文件
             models_dir = project_path / "models"
             latest_model = None
-            if models_dir.exists():
+            if models_dir.exists() and not config.prefer_project_source:
                 latest_model = get_latest_model(models_dir)
             
             if latest_model:
@@ -607,6 +608,8 @@ class Agent:
                 api_key=llm_config.api_key,
                 api_base=llm_config.api_base,
                 temperature=llm_config.temperature,
+                max_tokens=llm_config.max_tokens,
+                timeout=llm_config.timeout,
                 enable_thinking=llm_config.enable_thinking,
             )
             command_generator = LLMCommandGenerator(config=generator_config)

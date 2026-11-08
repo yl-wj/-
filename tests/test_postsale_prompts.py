@@ -379,7 +379,7 @@ class PostsalePromptTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertIn('"type":"categorical"', prompt)
         for number, value in enumerate(("退款", "退货", "换货"), 1):
-            self.assertIn(f'用户说"{number}" → `set slot postsale_type "{value}"`', prompt)
+            self.assertIn(f'编号 {number}、第 {number} 项 = {value} → set slot postsale_type "{value}"', prompt)
         self.assertNotIn('用户说"2" → `set slot postsale_type 2`', prompt)
 
     async def test_spoken_return_is_confirmed_before_creating_return_application(self):
@@ -514,17 +514,19 @@ class PostsalePromptTests(unittest.IsolatedAsyncioTestCase):
         await self.run_turn("我要申请售后")
         await self.run_turn("/SetSlots(order_id=ord_demo_1001_04)")
         prompt = self.generator.prompt_builder.build_prompt(self.tracker, self.domain, self.flows.flows)
-        for message, value in (
-            ("东西我留着，只把钱退给我", "退款"),
-            ("我想把东西退回去，然后把钱退给我。", "退货"),
-            ("这个寄回去，给我换个新的", "换货"),
-        ):
-            self.assertIn(f'“{message}” → `set slot postsale_type "{value}"`', prompt)
-        self.assertIn("不要猜测或默认退款", prompt)
+        for rule in ("退款=只退钱并保留商品", "退货=退回商品且退款", "换货=更换商品"):
+            self.assertIn(rule, prompt)
+        self.assertIn("选项越界或语义不明必须 clarify", prompt)
 
         await self.run_turn("把东西退回去退钱", 'set slot postsale_type "退货"')
         prompt = self.generator.prompt_builder.build_prompt(self.tracker, self.domain, self.flows.flows)
-        self.assertIn("当前待确认的类型是“退货”", prompt)
+        import json
+        import re
+        state = json.loads(re.findall(r"```json\n(.*?)\n```", prompt, re.S)[-1])
+        self.assertEqual(state["current_step"]["requested_slot"], "postsale_type_confirmed")
+        slots = {slot["name"]: slot for slot in state["slots"]}
+        self.assertEqual(slots["postsale_type"]["value"], "退货")
+        self.assertEqual(slots["postsale_type_confirmed"]["type"], "bool")
         self.assertIn("set slot postsale_type_confirmed true", prompt)
         self.assertIn("set slot postsale_type_confirmed false", prompt)
         self.assertNotIn("如果用户回复的是文字内容，直接作为槽位值", prompt)

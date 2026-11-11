@@ -1,5 +1,5 @@
 """分支中的多步操作、嵌套条件和模型序列化不能跳步。"""
-
+# 测试用例：嵌套操作和收集在模型序列化后不能跳步。
 from copy import deepcopy
 import json
 import unittest

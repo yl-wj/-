@@ -1,0 +1,18 @@
+version: 1
+tasks_file: tasks.jsonl
+fixture_file: fixture.json
+count: 200
+domain_counts:
+  intent: 35
+  slots: 25
+  order: 25
+  cancel: 15
+  postsale: 25
+  logistics: 15
+  session: 15
+  permission: 15
+  response: 10
+  knowledge: 20
+split_counts:
+  dev: 80
+  holdout: 120

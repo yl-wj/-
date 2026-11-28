@@ -60,7 +60,7 @@ class LangChainClient(LLMClient):
     """
     
     # 支持的类型
-    SUPPORTED_TYPES = ["openai", "qwen", "azure", "anthropic"]
+    SUPPORTED_TYPES = ["openai", "qwen", "deepseek", "azure", "anthropic"]
     
     def __init__(
         self,
@@ -138,6 +138,8 @@ class LangChainClient(LLMClient):
             return self._create_openai_llm()
         elif self.type == "qwen":
             return self._create_qwen_llm()
+        elif self.type == "deepseek":
+            return self._create_deepseek_llm()
         elif self.type == "azure":
             return self._create_azure_llm()
         elif self.type == "anthropic":
@@ -210,6 +212,25 @@ class LangChainClient(LLMClient):
             llm_kwargs["model_kwargs"] = {"enable_thinking": True}
         
         return ChatTongyi(**llm_kwargs)
+    
+    def _create_deepseek_llm(self):
+        """创建DeepSeek实例（通过OpenAI兼容接口连接DeepSeek官方API）"""
+        try:
+            from langchain_openai import ChatOpenAI
+        except ImportError:
+            raise ImportError(
+                "使用DeepSeek类型需要安装langchain-openai包。"
+                "请运行: pip install langchain-openai -i https://pypi.tuna.tsinghua.edu.cn/simple"
+            )
+
+        return ChatOpenAI(
+            model=self.model,
+            api_key=self.api_key,
+            base_url=self.api_base or "https://api.deepseek.com/v1",
+            temperature=self.temperature,
+            max_tokens=self.max_tokens,
+            timeout=self.timeout,
+        )
     
     def _create_azure_llm(self):
         """创建AzureChatOpenAI实例"""

@@ -6,7 +6,7 @@ import sys
 from .core import HOME
 from .pipeline import build, compare, predict, preflight, score, validate
 from .seed_catalog import write_seeds
-#阅读完毕，主要是定义了7个命令，分别是seed、build、validate、preflight、predict、score、compare，可以在终端运行这些命令来完成不同的任务
+
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Prepare and evaluate fine-tuning material; no automatic training")

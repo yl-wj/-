@@ -20,7 +20,8 @@ from harness.context import ROOT, capture, fingerprint
 from harness.graders import grade
 from harness.tasks import dataset_fingerprint, load_dataset
 
-#attempt_result 是**"评分结果 + 任务信息 + 命令生成专项统计"的组装器**——它先对 trace 评分，再处理异常兜底、提取真实模型调用回合、抽出命令层的专项断言，最后打包成一条规范的单次尝试结果，交给后续的 summarize 做聚合统计。
+#attempt_result 是**"评分结果 + 任务信息 + 命令生成专项统计"的组装器**——它先对 trace 评分，
+# 再处理异常兜底、提取真实模型调用回合、抽出命令层的专项断言，最后打包成一条规范的单次尝试结果，交给后续的 summarize 做聚合统计。
 def attempt_result(task, attempt, trace, artifact):
     verdict = grade(task, trace)
     if not trace["turns"]:

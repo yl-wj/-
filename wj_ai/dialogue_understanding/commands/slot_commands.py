@@ -21,6 +21,7 @@ def clean_extracted_value(value: str) -> Any:
     """清理从DSL中提取的值。
     
     处理引号、空格，以及特殊值（null, true, false, 数字）。
+    显式用成对单/双引号包裹的值按字符串保留，不做数字或布尔转换。
     
     Args:
         value: 原始字符串值
@@ -34,10 +35,16 @@ def clean_extracted_value(value: str) -> Any:
     # 去除首尾空格
     value = value.strip()
     
-    # 去除引号
-    if (value.startswith('"') and value.endswith('"')) or \
-       (value.startswith("'") and value.endswith("'")):
-        value = value[1:-1]
+    # 去除外层反引号（例如直接调用 from_dsl 传入 `true`）
+    if len(value) >= 2 and value.startswith("`") and value.endswith("`"):
+        value = value[1:-1].strip()
+    
+    # 显式用成对单/双引号包裹的值直接按字符串返回（避免手机号、单号、前导零被误转为数字）
+    if len(value) >= 2 and (
+        (value.startswith('"') and value.endswith('"'))
+        or (value.startswith("'") and value.endswith("'"))
+    ):
+        return value[1:-1]
     
     # 处理特殊值
     value_lower = value.lower()
@@ -172,14 +179,15 @@ class SetSlotCommand(Command):
         # - set slot <name> <value>
         # - set slot <name> "<value>"
         # - SetSlot(<name>, <value>)
-        return r"""(?:set\s+slot\s+['"`]?([a-zA-Z_][a-zA-Z0-9_-]*)['"`]?\s+['"`]?(.+?)['"`]?$|SetSlot\(['"]?([a-zA-Z_][a-zA-Z0-9_-]*)['"]?,\s*['"]?(.*)['"]?\))"""
+        # 保留 value 外层引号交给 clean_extracted_value 区分字符串与字面量
+        return r"""(?:set\s+slot\s+['"`]?([a-zA-Z_][a-zA-Z0-9_-]*)['"`]?\s+(.+?)$|SetSlot\(['"]?([a-zA-Z_][a-zA-Z0-9_-]*)['"]?,\s*(.*)\))"""
     
     @classmethod
     def _from_regex_match(cls, match: re.Match) -> Optional["SetSlotCommand"]:
         """从正则匹配创建命令。"""
         # 第一组是 set slot 格式，第三组是 SetSlot() 格式
         name = match.group(1) or match.group(3)
-        value = match.group(2) or match.group(4)
+        value = match.group(2) if match.group(1) is not None else match.group(4)
         
         if name:
             return SetSlotCommand(

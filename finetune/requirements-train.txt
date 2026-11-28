@@ -1,0 +1,4 @@
+# 仅用于独立 Linux/WSL Python 3.11 训练环境；不要安装到现有应用 .venv。
+-c constraints-train.txt
+llamafactory[torch,metrics] @ git+https://github.com/hiyouga/LLaMA-Factory.git@9997aa078b4da35e04bb492a8a27d45141f4b80b
+bitsandbytes==0.48.1

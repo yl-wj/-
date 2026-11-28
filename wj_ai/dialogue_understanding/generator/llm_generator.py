@@ -26,6 +26,7 @@ from wj_ai.dialogue_understanding.commands.error_commands import (
     ErrorCommand,
     InternalErrorCommand,
 )
+from wj_ai.dialogue_understanding.commands.slot_commands import SetSlotCommand
 from wj_ai.shared.llm import create_llm_client
 from wj_ai.shared.llm.base_client import LLMClient, LLMResponse
 from wj_ai.shared.exceptions import LLMException
@@ -171,7 +172,10 @@ class LLMCommandGenerator(CommandGenerator):
             
             # 3. 解析命令
             parse_result = self.command_parser.parse(llm_response.content)
-            result.commands = parse_result.commands#commands已经是一个对象列表了
+            result.commands = self._normalize_commands_for_domain(
+                parse_result.commands,
+                domain,
+            )  # commands已经是一个对象列表了
             
             if parse_result.errors:
                 result.metadata["parse_errors"] = parse_result.errors
@@ -199,6 +203,30 @@ class LLMCommandGenerator(CommandGenerator):
             result.metadata["error"] = str(e)
         
         return result
+
+    @staticmethod
+    def _normalize_commands_for_domain(
+        commands: List["Command"],
+        domain: Optional["Domain"],
+    ) -> List["Command"]:
+        """根据 Domain 槽位定义对解析出的 SetSlotCommand 做类型规范化兜底。
+
+        如果槽位定义为 text，即使模型未加引号导致解析器按数字/布尔解析，
+        也在命令层统一转回字符串，保证输出命令与入槽类型一致。
+        """
+        if not domain or not getattr(domain, "slots", None):
+            return commands
+
+        for cmd in commands:
+            if isinstance(cmd, SetSlotCommand) and cmd.value is not None:
+                slot_def = domain.slots.get(cmd.name)
+                if (
+                    slot_def is not None
+                    and getattr(slot_def, "type_name", None) == "text"
+                    and not isinstance(cmd.value, str)
+                ):
+                    cmd.value = str(cmd.value)
+        return commands
     
     def _format_messages_for_log(self, messages: List[Dict[str, str]]) -> str:
         """格式化消息用于日志。"""

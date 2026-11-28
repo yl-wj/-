@@ -83,6 +83,8 @@ def check(op, actual, expected):
 #evidence 是一个按来源抽取当轮测评证据的路由器。
 #evidence 负责根据检查点的 checkpoint.source（全部 12 种定义在 Checkpoint.source），
 # 把当前这一轮对应的那一份数据统一提取出来，交给后面的 at_path 和 check：
+#evidence 负责屏蔽底层 trace 的存储差异——根据 Checkpoint.source 指定的 12 种证据类型，
+# 把当前这一轮对应的数据提取并整理成统一结构，交给 at_path 取字段、交给 check 做断言
 def evidence(trace, turn, source):
     number = turn["turn"]
     events = [e for e in trace["events"] if e["turn"] == number]

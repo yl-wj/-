@@ -195,9 +195,9 @@ def main():
     torch.cuda.reset_peak_memory_stats()
     result = trainer.train()
     adapter_dir = output / "adapter"
-    model.save_pretrained(str(adapter_dir))
-    tokenizer.save_pretrained(str(adapter_dir))
-    trainer.save_state()
+    model.save_pretrained(str(adapter_dir))#保存lora适配器
+    tokenizer.save_pretrained(str(adapter_dir))#保存 tokenizer，与 adapter 放一起
+    trainer.save_state()#  # 保存优化器/调度器状态，便于 resume
     metrics = dict(result.metrics)
     metrics.update({
         "optimizer_steps": trainer.state.global_step,

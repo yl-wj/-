@@ -541,8 +541,8 @@ class RoleRoutingChecks(unittest.IsolatedAsyncioTestCase):
     # 校验本地命令模型+云端通用模型的混合配置加载、环境变量覆写、禁止嵌套角色及密钥脱敏。
     def test_hybrid_local_command_config_validation_and_redaction(self):
         config = ModelConfig.load(DATASET / "model.local-command.yml")
-        self.assertEqual(config.provider, "qwen")
-        self.assertEqual(config.for_role("nlg").model, "qwen-plus")
+        self.assertEqual(config.provider, "deepseek")
+        self.assertEqual(config.for_role("nlg").model, "deepseek-chat")
         self.assertEqual(config.for_role("command").provider, "openai")
         self.assertEqual(config.for_role("command").model, "customer-command-20261108")
         self.assertEqual(config.for_role("command").max_tokens, 128)

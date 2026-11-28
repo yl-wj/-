@@ -1,8 +1,8 @@
 # Credentials and custom endpoints must be environment variables.
 # HARNESS_LLM_MODEL / HARNESS_LLM_PROVIDER / HARNESS_API_KEY_ENV override these defaults.
-provider: qwen
-model: qwen-plus
-api_key_env: DASHSCOPE_API_KEY
+provider: deepseek
+model: deepseek-chat
+api_key_env: DEEPSEEK_API_KEY
 temperature: 0
 max_tokens: 512
 timeout_seconds: 30

@@ -37,6 +37,9 @@ def capture(registry_path, profile, suite_ids, repeat):
         for pattern in patterns:
             files.update((ROOT / folder).rglob(pattern))
     files.update((ROOT / "harness").glob("*.py"))
+    for pattern in ("*.py", "*.yml", "*.json", "*.jsonl"):
+        files.update(path for path in (ROOT / "harness").rglob(pattern)
+                     if "reports" not in path.relative_to(ROOT / "harness").parts)
     files.update(ROOT / name for name in ("requirements-wj.txt", "setup.py", "pyproject.toml", "ecs_demo/config.yml"))
     files = {path for path in files if path.is_file()}
     versions = {}

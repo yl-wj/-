@@ -124,9 +124,9 @@ suites:
     runner: unittest
     profiles: [smoke, offline]
     tags: [training, package, delivery]
-    targets: [harness.checks.test_delivery]
+    targets: [harness.checks.test_delivery, tests.test_local_model_deployment]
     covers: [wj_ai/training, wj_ai/cli]
-    min_tests: 3
+    min_tests: 4
   - id: execution_resilience
     title: 失控循环、错误模型输出与内部错误处理
     layer: component
@@ -145,3 +145,13 @@ suites:
     targets: [harness.checks.test_harness_integrity]
     covers: [harness/runner.py, harness/workers/unittest_worker.py]
     min_tests: 5
+  - id: model_harness_integrity
+    title: 任务协议、分层评分、模型边界、预算与防假通过
+    layer: delivery
+    runner: unittest
+    profiles: [smoke, offline]
+    tags: [harness, model, gate, dataset]
+    targets: [harness.checks.test_model_harness]
+    covers: [harness/tasks.py, harness/adapters, harness/graders, harness/model_runner.py, harness/datasets/v1]
+    min_tests: 43
+    timeout_seconds: 120

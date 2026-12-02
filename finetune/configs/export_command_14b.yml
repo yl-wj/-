@@ -1,0 +1,13 @@
+# 将训练好的 Qwen3-14B LoRA 适配器与 BF16 基座合并导出，供 vLLM 直接部署
+# 执行命令：
+#   llamafactory-cli export finetune/configs/export_command_14b.yml
+
+model_name_or_path: finetune/models/Qwen3-14B
+adapter_name_or_path: finetune/outputs/command-qwen3-14b-lora-v2
+template: qwen3_nothink
+trust_remote_code: false
+finetuning_type: lora
+export_dir: finetune/models/customer-command-14b-v2
+export_size: 5
+export_device: cpu
+export_legacy_format: false

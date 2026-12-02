@@ -1,0 +1,14 @@
+{
+  "prepared_on": "2026-11-01",
+  "training_python": "3.11",
+  "base_model": "Qwen/Qwen3-4B-Instruct-2507",
+  "base_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "llamafactory_commit": "9997aa078b4da35e04bb492a8a27d45141f4b80b",
+  "llamafactory_declared_version": "0.9.6.dev0",
+  "template": "qwen3_nothink",
+  "serving_candidate": "vllm==0.11.0",
+  "dependency_plan": "constraints-train.txt; candidate constraints, not a resolved environment lock",
+  "gpu_environment_verified": false,
+  "weights_downloaded": false,
+  "training_executed": false
+}

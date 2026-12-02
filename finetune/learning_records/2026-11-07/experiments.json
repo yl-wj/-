@@ -1,0 +1,218 @@
+{
+  "date": "2026-11-07",
+  "user_timezone": "Asia/Shanghai",
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "vram_mib": 8188,
+    "ram_gib": 24,
+    "cpu": "Intel Core i7-14650HX",
+    "windows_driver": "560.81"
+  },
+  "ubuntu_python": "3.12.3",
+  "ubuntu_release": "24.04",
+  "method": "Unsloth 4-bit QLoRA command-only SFT; final assistant answer loss only",
+  "base_model_windows_path": "E:\\AImodels\\Qwen3-4B-Instruct-2507",
+  "base_model_ubuntu_path": "/mnt/e/AImodels/Qwen3-4B-Instruct-2507",
+  "original_model_validation": {
+    "passed": 54,
+    "tested": 85,
+    "hard_failures": 22,
+    "p0_failed": 22
+  },
+  "same_validation_sha256": "dbf564984baa48648e4a04b94cdc483132bc693b95aaa03ca146d15d1836b2d4",
+  "frozen_validation_test_files": 32,
+  "runs": [
+    {
+      "label": "20-step",
+      "run_directory_name": "command-smoke-20261107-193145-908659",
+      "dataset_version": "v1",
+      "config": {
+        "train": {
+          "examples": 110,
+          "max_tokens": 2869,
+          "median_tokens": 2553.0,
+          "min_supervised_tokens": 3
+        },
+        "validation": {
+          "examples": 85,
+          "max_tokens": 2872,
+          "median_tokens": 2554,
+          "min_supervised_tokens": 3
+        },
+        "max_length": 3072,
+        "max_steps": 20,
+        "batch_size": 1,
+        "gradient_accumulation": 4,
+        "lora_rank": 8,
+        "learning_rate": 5e-05,
+        "loss": "final_assistant_answer_only",
+        "packing": false,
+        "manifest_sha256": "47e2f1569f72507580688c762a7c324cf23064f6dfd9b4b1b53708989b201e1a",
+        "versions": {
+          "unsloth": "2026.11.3",
+          "torch": "2.8.0+cu126",
+          "transformers": "5.17.0",
+          "trl": "1.15.0",
+          "datasets": "4.8.5",
+          "peft": "0.21.2"
+        }
+      },
+      "metrics": {
+        "train_runtime": 244.5393,
+        "train_samples_per_second": 0.327,
+        "train_steps_per_second": 0.082,
+        "total_flos": 4311003098824704.0,
+        "train_loss": 0.6893064604089773,
+        "epoch": 0.7272727272727273,
+        "optimizer_steps": 20,
+        "pytorch_peak_allocated_gib": 3.172,
+        "pytorch_peak_reserved_gib": 3.408,
+        "adapter_dir": "/home/wangjie/qwen-finetune/runs/command-smoke-20261107-193145-908659/adapter"
+      },
+      "validation_contract": {
+        "tested": 85,
+        "passed": 66,
+        "contract_pass_rate": 0.7764705882352941,
+        "p0_failed": 11,
+        "hard_failures": 14,
+        "gate_passed": false
+      },
+      "per_step_loss_records": 20,
+      "total_log_entries": 21,
+      "ubuntu_adapter_path": "/home/wangjie/qwen-finetune/runs/command-smoke-20261107-193145-908659/adapter",
+      "windows_adapter_path": "\\\\wsl.localhost\\Ubuntu-24.04\\home\\wangjie\\qwen-finetune\\runs\\command-smoke-20261107-193145-908659\\adapter",
+      "adapter_weights_file": "adapter_model.safetensors",
+      "adapter_weights_bytes": 66126768,
+      "weights_copied_to_learning_archive": false
+    },
+    {
+      "label": "2-epoch-original-data",
+      "run_directory_name": "command-smoke-20261107-195357-501665",
+      "dataset_version": "v1",
+      "config": {
+        "train": {
+          "examples": 110,
+          "max_tokens": 2869,
+          "median_tokens": 2553.0,
+          "min_supervised_tokens": 3
+        },
+        "validation": {
+          "examples": 85,
+          "max_tokens": 2872,
+          "median_tokens": 2554,
+          "min_supervised_tokens": 3
+        },
+        "max_length": 3072,
+        "max_steps": 56,
+        "batch_size": 1,
+        "gradient_accumulation": 4,
+        "lora_rank": 8,
+        "learning_rate": 5e-05,
+        "loss": "final_assistant_answer_only",
+        "packing": false,
+        "manifest_sha256": "47e2f1569f72507580688c762a7c324cf23064f6dfd9b4b1b53708989b201e1a",
+        "versions": {
+          "unsloth": "2026.11.3",
+          "torch": "2.8.0+cu126",
+          "transformers": "5.17.0",
+          "trl": "1.15.0",
+          "datasets": "4.8.5",
+          "peft": "0.21.2"
+        }
+      },
+      "metrics": {
+        "train_runtime": 676.3853,
+        "train_samples_per_second": 0.331,
+        "train_steps_per_second": 0.083,
+        "total_flos": 1.1895467219288064e+16,
+        "train_loss": 0.2923863658475351,
+        "epoch": 2.0,
+        "optimizer_steps": 56,
+        "pytorch_peak_allocated_gib": 3.172,
+        "pytorch_peak_reserved_gib": 3.408,
+        "adapter_dir": "/home/wangjie/qwen-finetune/runs/command-smoke-20261107-195357-501665/adapter"
+      },
+      "validation_contract": {
+        "tested": 85,
+        "passed": 79,
+        "contract_pass_rate": 0.9294117647058824,
+        "p0_failed": 5,
+        "hard_failures": 2,
+        "gate_passed": false
+      },
+      "per_step_loss_records": 56,
+      "total_log_entries": 57,
+      "ubuntu_adapter_path": "/home/wangjie/qwen-finetune/runs/command-smoke-20261107-195357-501665/adapter",
+      "windows_adapter_path": "\\\\wsl.localhost\\Ubuntu-24.04\\home\\wangjie\\qwen-finetune\\runs\\command-smoke-20261107-195357-501665\\adapter",
+      "adapter_weights_file": "adapter_model.safetensors",
+      "adapter_weights_bytes": 66126768,
+      "weights_copied_to_learning_archive": false
+    },
+    {
+      "label": "2-epoch-expanded-data",
+      "run_directory_name": "command-smoke-20261107-202143-404508",
+      "dataset_version": "v2",
+      "config": {
+        "train": {
+          "examples": 265,
+          "max_tokens": 2876,
+          "median_tokens": 2565,
+          "min_supervised_tokens": 3
+        },
+        "validation": {
+          "examples": 85,
+          "max_tokens": 2872,
+          "median_tokens": 2554,
+          "min_supervised_tokens": 3
+        },
+        "max_length": 3072,
+        "max_steps": 134,
+        "batch_size": 1,
+        "gradient_accumulation": 4,
+        "lora_rank": 8,
+        "learning_rate": 5e-05,
+        "loss": "final_assistant_answer_only",
+        "packing": false,
+        "manifest_sha256": "6794845eb1380099a425dd1e57e3d3c660251a5637b0704ca5ba5ea454642dd0",
+        "versions": {
+          "unsloth": "2026.11.3",
+          "torch": "2.8.0+cu126",
+          "transformers": "5.17.0",
+          "trl": "1.15.0",
+          "datasets": "4.8.5",
+          "peft": "0.21.2"
+        }
+      },
+      "metrics": {
+        "train_runtime": 1774.7863,
+        "train_samples_per_second": 0.302,
+        "train_steps_per_second": 0.076,
+        "total_flos": 2.9483574960685056e+16,
+        "train_loss": 0.13474649819910073,
+        "epoch": 2.0,
+        "optimizer_steps": 134,
+        "pytorch_peak_allocated_gib": 3.173,
+        "pytorch_peak_reserved_gib": 3.486,
+        "adapter_dir": "/home/wangjie/qwen-finetune/runs/command-smoke-20261107-202143-404508/adapter"
+      },
+      "validation_contract": {
+        "tested": 85,
+        "passed": 80,
+        "contract_pass_rate": 0.9411764705882353,
+        "p0_failed": 5,
+        "hard_failures": 2,
+        "gate_passed": false
+      },
+      "per_step_loss_records": 134,
+      "total_log_entries": 135,
+      "ubuntu_adapter_path": "/home/wangjie/qwen-finetune/runs/command-smoke-20261107-202143-404508/adapter",
+      "windows_adapter_path": "\\\\wsl.localhost\\Ubuntu-24.04\\home\\wangjie\\qwen-finetune\\runs\\command-smoke-20261107-202143-404508\\adapter",
+      "adapter_weights_file": "adapter_model.safetensors",
+      "adapter_weights_bytes": 66126768,
+      "weights_copied_to_learning_archive": false
+    }
+  ],
+  "test_set_model_evaluation_performed": false,
+  "next_action": "Version and reconcile prompt rules, then rebaseline under identical new prompts before further training.",
+  "evidence": "Raw run files read directly from Ubuntu; predictions and scoring reports copied from disk. Setup commands and error explanations reconstructed from this chat, not a verbatim terminal transcript."
+}

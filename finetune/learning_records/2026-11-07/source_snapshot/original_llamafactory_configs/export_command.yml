@@ -1,0 +1,10 @@
+# 载入完整精度基座合并 adapter，不设置 quantization_bit/export_quantization_bit。
+model_name_or_path: finetune/models/Qwen3-4B-Instruct-2507
+adapter_name_or_path: finetune/outputs/command-lora-v1
+template: qwen3_nothink
+trust_remote_code: false
+finetuning_type: lora
+export_dir: finetune/models/ecs-command-ft-v1
+export_size: 5
+export_device: cpu
+export_legacy_format: false

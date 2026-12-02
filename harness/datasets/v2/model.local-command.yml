@@ -1,0 +1,22 @@
+# Hybrid model profile: local model for command generation, API model for catalog/answer/nlg.
+# Required environment variables: DEEPSEEK_API_KEY, HARNESS_COMMAND_API_BASE (e.g. http://127.0.0.1:8765/v1).
+# HARNESS_LLM_* overrides default role; HARNESS_COMMAND_* overrides the command role.
+provider: deepseek
+model: deepseek-chat
+api_key_env: DEEPSEEK_API_KEY
+temperature: 0
+max_tokens: 512
+timeout_seconds: 30
+enable_thinking: false
+roles:
+  command:
+    provider: openai
+    model: customer-command-20261108
+    api_base_env: HARNESS_COMMAND_API_BASE
+    api_key_env: null
+    temperature: 0
+    max_tokens: 128
+    timeout_seconds: 90
+    enable_thinking: false
+    input_price_per_million: 0.0
+    output_price_per_million: 0.0

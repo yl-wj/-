@@ -1,0 +1,324 @@
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_reason', value='��Ʒ������', extractor='llm')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_type', value='�˻�', extractor='llm')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_type', value='�˻�', extractor='llm')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_reason', value='��Ʒ������', extractor='llm')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_type', value='�˻�', extractor='llm')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_reason', value='��Ʒ������', extractor='llm')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[force_slot_filling] ���Էǵ�ǰ��λ������: postsale_type, ��ǰ�����ռ�: order_id
+[force_slot_filling] ���Էǵ�ǰ��λ������: postsale_reason, ��ǰ�����ռ�: order_id
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[force_slot_filling] ���Էǵ�ǰ��λ������: postsale_type, ��ǰ�����ռ�: order_id
+[force_slot_filling] ���Էǵ�ǰ��λ������: postsale_reason, ��ǰ�����ռ�: order_id
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_type', value='ά��', extractor='llm')"]
+SetSlotCommand failed to set slot 'postsale_type': ��λ 'postsale_type' ��ֵ 'ά��' ������Ч����������: categorical
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_type', value=99, extractor='llm')"]
+SetSlotCommand failed to set slot 'postsale_type': ��λ 'postsale_type' ��ֵ '99' ������Ч����������: categorical
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_type', value=0, extractor='llm')"]
+SetSlotCommand failed to set slot 'postsale_type': ��λ 'postsale_type' ��ֵ '0' ������Ч����������: categorical
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_type', value=-1, extractor='llm')"]
+SetSlotCommand failed to set slot 'postsale_type': ��λ 'postsale_type' ��ֵ '-1' ������Ч����������: categorical
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_type', value=3, extractor='llm')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_reason', value='��Ʒ������', extractor='llm')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[force_slot_filling] ���Էǵ�ǰ��λ������: postsale_type, ��ǰ�����ռ�: order_id
+[force_slot_filling] ���Էǵ�ǰ��λ������: postsale_reason, ��ǰ�����ռ�: order_id
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_type', value='�˿�', extractor='llm')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_type_confirmed', value=True, extractor='llm')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_reason', value='��Ʒ������', extractor='llm')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_type', value='����', extractor='llm')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_type_confirmed', value=True, extractor='llm')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_reason', value='��Ʒ������', extractor='llm')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='order_id', value='ord_demo_1001_04', extractor='llm')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_type', value='�˻�', extractor='llm')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_reason', value='��Ʒ������', extractor='llm')"]
+[force_slot_filling] ���Էǵ�ǰ��λ������: postsale_reason, ��ǰ�����ռ�: postsale_type_confirmed
+[force_slot_filling] ���Էǵ�ǰ��λ������: postsale_type, ��ǰ�����ռ�: postsale_type_confirmed
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_type', value='�˻�', extractor='llm')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_type_confirmed', value=False, extractor='llm')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_type', value='����', extractor='llm')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_reason', value='��Ʒ������', extractor='llm')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[force_slot_filling] ���� collect �����е� StartFlowCommand: apply_postsale
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='order_id', value='ord_demo_1001_04', extractor='llm')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_type', value='�˻�', extractor='llm')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_type_confirmed', value=True, extractor='llm')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_reason', value='��Ʒ������������', extractor='llm')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_type', value=1, extractor='llm')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_reason', value='��Ʒ������', extractor='llm')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_type', value=2, extractor='llm')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_reason', value='��Ʒ������', extractor='llm')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_type', value=3, extractor='llm')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_reason', value='��Ʒ������', extractor='llm')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_type', value=3, extractor='llm')"]
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='postsale_reason', value='��Ʒ�������뻻һ���µ�', extractor='llm')"]
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='apply_postsale')"]
+[force_slot_filling] ���Էǵ�ǰ��λ������: postsale_type, ��ǰ�����ռ�: order_id
+[force_slot_filling] ���Էǵ�ǰ��λ������: postsale_reason, ��ǰ�����ռ�: order_id
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='user_id', value=1001, extractor='llm')"]
+SetSlotCommand failed to set slot 'user_id': ��¼�û����ݲ���ͨ���Ի���ť�޸�
+[understand_node] ������ 1 ������: ['RestartCommand()']
+D:\Python-Project\llm_customer_service\wj_ai\api\server.py:149: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("shutdown")
+D:\Python-Project\llm_customer_service\.venv\Lib\site-packages\fastapi\applications.py:4681: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+D:\Python-Project\llm_customer_service\wj_ai\api\server.py:149: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("shutdown")
+D:\Python-Project\llm_customer_service\.venv\Lib\site-packages\fastapi\applications.py:4681: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+D:\Python-Project\llm_customer_service\wj_ai\api\server.py:149: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("shutdown")
+D:\Python-Project\llm_customer_service\.venv\Lib\site-packages\fastapi\applications.py:4681: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+D:\Python-Project\llm_customer_service\wj_ai\api\server.py:149: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("shutdown")
+D:\Python-Project\llm_customer_service\.venv\Lib\site-packages\fastapi\applications.py:4681: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+D:\Python-Project\llm_customer_service\wj_ai\api\server.py:149: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("shutdown")
+D:\Python-Project\llm_customer_service\.venv\Lib\site-packages\fastapi\applications.py:4681: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+D:\Python-Project\llm_customer_service\wj_ai\api\server.py:149: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("shutdown")
+D:\Python-Project\llm_customer_service\.venv\Lib\site-packages\fastapi\applications.py:4681: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+D:\Python-Project\llm_customer_service\wj_ai\api\server.py:149: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("shutdown")
+D:\Python-Project\llm_customer_service\.venv\Lib\site-packages\fastapi\applications.py:4681: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+D:\Python-Project\llm_customer_service\wj_ai\api\server.py:149: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("shutdown")
+D:\Python-Project\llm_customer_service\.venv\Lib\site-packages\fastapi\applications.py:4681: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+D:\Python-Project\llm_customer_service\wj_ai\api\server.py:149: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("shutdown")
+D:\Python-Project\llm_customer_service\.venv\Lib\site-packages\fastapi\applications.py:4681: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+D:\Python-Project\llm_customer_service\wj_ai\api\server.py:149: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("shutdown")
+D:\Python-Project\llm_customer_service\.venv\Lib\site-packages\fastapi\applications.py:4681: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+D:\Python-Project\llm_customer_service\wj_ai\api\server.py:149: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("shutdown")
+D:\Python-Project\llm_customer_service\.venv\Lib\site-packages\fastapi\applications.py:4681: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+D:\Python-Project\llm_customer_service\wj_ai\api\server.py:149: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("shutdown")
+D:\Python-Project\llm_customer_service\.venv\Lib\site-packages\fastapi\applications.py:4681: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+D:\Python-Project\llm_customer_service\wj_ai\api\server.py:149: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("shutdown")
+D:\Python-Project\llm_customer_service\.venv\Lib\site-packages\fastapi\applications.py:4681: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+D:\Python-Project\llm_customer_service\wj_ai\api\server.py:149: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("shutdown")
+D:\Python-Project\llm_customer_service\.venv\Lib\site-packages\fastapi\applications.py:4681: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+D:\Python-Project\llm_customer_service\wj_ai\api\server.py:149: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("shutdown")
+D:\Python-Project\llm_customer_service\.venv\Lib\site-packages\fastapi\applications.py:4681: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+D:\Python-Project\llm_customer_service\wj_ai\api\server.py:149: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("shutdown")
+D:\Python-Project\llm_customer_service\.venv\Lib\site-packages\fastapi\applications.py:4681: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+SetSlotCommand failed to set slot 'user_id': ��¼�û����ݲ���ͨ���Ի���ť�޸�
+[understand_node] ������ 1 ������: ['HelpCommand()']
+[understand_node] ������ 1 ������: ["StartFlowCommand(flow='query_order')"]
+[understand_node] ������ 1 ������: ['HelpCommand()']
+[understand_node] ������ 1 ������: ["SetSlotCommand(name='order_id', value='order-123', extractor='llm')"]
+[understand_node] ������ 1 ������: ["CannotHandleCommand(reason='default')"]
+----------------------------------------------------------------------
+Ran 58 tests in 29.530s
+
+OK

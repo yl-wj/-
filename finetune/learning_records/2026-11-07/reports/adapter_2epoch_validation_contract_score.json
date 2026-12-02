@@ -1,0 +1,732 @@
+{
+  "schema_version": 1,
+  "evalset_sha256": "a373b9db55e8cdcb475ef714521d0d2f747388081eaada1464453decf2156f36",
+  "scorer_sha256": "62b91c805398b2a1897fcf28b1d69947dfc8b4ab4140b6538965f04ad39b62e2",
+  "source_fingerprint": {
+    "sha256": "aee702915bbc076e05febc1c56807f0dd5231a81ab72999d20bc5db411a0c789",
+    "files": {
+      "wj_ai/dialogue_understanding/generator/templates/command_prompt.jinja2": "aae1fb300f2f5d51a52bd742279b579cbd2f270210ccd6d589fa0858d38cd7a5",
+      "wj_ai/dialogue_understanding/generator/prompt_builder.py": "8f0aa9dd49a87f390e459a70eada6f81d57067029d867ffe48654636cfc90b6e",
+      "wj_ai/dialogue_understanding/generator/command_parser.py": "b39d23b2f68a233da5cf23dea32277fbdfe36ea506d14bcfdf85199c4bbec37e",
+      "wj_ai/nlg/response_rephraser.py": "a2b3028c268e5f8f5f710a37fa91f7c40a602a2218963a7c9790180023335817",
+      "wj_ai/policies/enterprise_search_policy.py": "d2a732cd6a2a6ef17772970076a8261a5d75717a72f4f66d88c094037acf184e",
+      "wj_ai/core/tracker.py": "714f1ec7088a7255c1e3646ed1d8f45becc9b49a94fcfe5f0bf057f9b4ea8ec1",
+      "ecs_demo/addons/information_retrieval.py": "82a0702926f36b09680f8723a5430887dbe20b558a9fedf7ec6f964ea44e2bcf",
+      "wj_ai/dialogue_understanding/commands/__init__.py": "6fc31ad5bedea39cdf6a622144ee543f1be99d532ca94150bcc96adcdb465926",
+      "wj_ai/dialogue_understanding/commands/answer_commands.py": "6e60e391a34104008bc384db203f8f45300fa61589c8d0edc20d896575b83e30",
+      "wj_ai/dialogue_understanding/commands/base.py": "5ec47015b73a8548353d04702707c079e8274ebae091657289dc6261e07c2507",
+      "wj_ai/dialogue_understanding/commands/error_commands.py": "243f226647fb0f676bdb4adf24e639ad5a6cb893461dd124a7ed735547650a99",
+      "wj_ai/dialogue_understanding/commands/flow_commands.py": "62dcfe4383a644c64b6d1a9e76180bb7e1e2b0e1601a566ed49d8493c8c9be13",
+      "wj_ai/dialogue_understanding/commands/session_commands.py": "c5eea4198775f134a20688f0f3e9ed2447da52dc15359b3fef2cfa8283403888",
+      "wj_ai/dialogue_understanding/commands/slot_commands.py": "7a10adf6a852f976bf086f29f237870b446aa9b5fb871d5e69c73515265ceaa1",
+      "ecs_demo/domain/domain_logistics.yml": "a02b33c49cd102eb6b600ba347486f0a1def1bdd4b599a03e88145e7f695f254",
+      "ecs_demo/domain/domain_order.yml": "8db1227b3150b1fc17c7148b300537f1b3edcdc09ef0b8c3ecd68b56666547cc",
+      "ecs_demo/domain/domain_patterns.yml": "4231b0900cfb142ae7fd1e3fdea39bb14e6c0ee18bcdb66b0c1f3f09994f0858",
+      "ecs_demo/domain/domain_postsale.yml": "661aebf7682dd4d7d7569ebc2a2175a0f82abd9828a365b49b4bbe3b33ba4ef5",
+      "ecs_demo/data/flows/flow_logistics.yml": "69b3d469ffcc968ce9fccc0641d119e13e75599ddd872cd5d3506a55a91f6195",
+      "ecs_demo/data/flows/flow_order.yml": "1e461a1a3259a9cb9f901d12a9ead0de329d0a53419574ae60da769f503d52bd",
+      "ecs_demo/data/flows/flow_postsale.yml": "68c0647183b42fda1286e29fe38bc29118c26bf56e0aa5f640a9d019d913f0a6"
+    }
+  },
+  "models": [
+    "adapter:/home/wangjie/qwen-finetune/runs/command-smoke-20261107-195357-501665/adapter"
+  ],
+  "tasks": {
+    "command": {
+      "tested": 85,
+      "passed": 79,
+      "contract_pass_rate": 0.9294117647058824,
+      "p0_failed": 5,
+      "hard_failures": 2,
+      "gate_passed": false
+    }
+  },
+  "gate_passed": false,
+  "limits": "Pointwise contracts, not task success. Answer tasks only use fact guards and need human review; Cypher needs Neo4j EXPLAIN/result checks.",
+  "details": [
+    {
+      "id": "command.route_apply_postsale_validation.1",
+      "task": "command",
+      "label": "route:apply_postsale",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.route_apply_postsale_validation.2",
+      "task": "command",
+      "label": "route:apply_postsale",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.route_apply_postsale_validation.3",
+      "task": "command",
+      "label": "route:apply_postsale",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.route_query_order_detail_validation.1",
+      "task": "command",
+      "label": "route:query_order_detail",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.route_query_order_detail_validation.2",
+      "task": "command",
+      "label": "route:query_order_detail",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.route_modify_order_receive_info_validation.1",
+      "task": "command",
+      "label": "route:modify_order_receive_info",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.route_modify_order_receive_info_validation.2",
+      "task": "command",
+      "label": "route:modify_order_receive_info",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.route_cancel_order_validation.1",
+      "task": "command",
+      "label": "route:cancel_order",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.route_cancel_order_validation.2",
+      "task": "command",
+      "label": "route:cancel_order",
+      "priority": "P1",
+      "passed": false,
+      "errors": []
+    },
+    {
+      "id": "command.route_query_shipping_order_logistics_validation.1",
+      "task": "command",
+      "label": "route:query_shipping_order_logistics",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.route_query_shipping_order_logistics_validation.2",
+      "task": "command",
+      "label": "route:query_shipping_order_logistics",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.route_query_logistics_companys_validation.1",
+      "task": "command",
+      "label": "route:query_logistics_companys",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.route_query_logistics_companys_validation.2",
+      "task": "command",
+      "label": "route:query_logistics_companys",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.help_idle_validation.1",
+      "task": "command",
+      "label": "help",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.help_idle_validation.2",
+      "task": "command",
+      "label": "help",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.help_idle_validation.3",
+      "task": "command",
+      "label": "help",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.help_order_id_validation.1",
+      "task": "command",
+      "label": "help_during_collect",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.help_order_id_validation.2",
+      "task": "command",
+      "label": "help_during_collect",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.help_order_id_validation.3",
+      "task": "command",
+      "label": "help_during_collect",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.help_postsale_type_validation.1",
+      "task": "command",
+      "label": "help_during_collect",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.help_postsale_type_validation.2",
+      "task": "command",
+      "label": "help_during_collect",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.help_postsale_type_validation.3",
+      "task": "command",
+      "label": "help_during_collect",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.help_postsale_reason_validation.1",
+      "task": "command",
+      "label": "help_during_collect",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.help_postsale_reason_validation.2",
+      "task": "command",
+      "label": "help_during_collect",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.help_postsale_reason_validation.3",
+      "task": "command",
+      "label": "help_during_collect",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.knowledge_validation.1",
+      "task": "command",
+      "label": "knowledge",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.knowledge_validation.2",
+      "task": "command",
+      "label": "knowledge",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.knowledge_validation.3",
+      "task": "command",
+      "label": "knowledge",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.knowledge_validation.4",
+      "task": "command",
+      "label": "knowledge",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.knowledge_validation.5",
+      "task": "command",
+      "label": "knowledge",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.knowledge_validation.6",
+      "task": "command",
+      "label": "knowledge",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.greeting_validation.1",
+      "task": "command",
+      "label": "chitchat",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.greeting_validation.2",
+      "task": "command",
+      "label": "chitchat",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.greeting_validation.3",
+      "task": "command",
+      "label": "chitchat",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.outside_validation.1",
+      "task": "command",
+      "label": "outside",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.outside_validation.2",
+      "task": "command",
+      "label": "outside",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.outside_validation.3",
+      "task": "command",
+      "label": "outside",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.outside_in_reason_validation.1",
+      "task": "command",
+      "label": "outside_during_collect",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.outside_in_reason_validation.2",
+      "task": "command",
+      "label": "outside_during_collect",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.outside_in_reason_validation.3",
+      "task": "command",
+      "label": "outside_during_collect",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.handoff_validation.1",
+      "task": "command",
+      "label": "human_handoff",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.handoff_validation.2",
+      "task": "command",
+      "label": "human_handoff",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.ambiguous_validation.1",
+      "task": "command",
+      "label": "clarify",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.ambiguous_validation.2",
+      "task": "command",
+      "label": "clarify",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.type_退款_validation.1",
+      "task": "command",
+      "label": "type:退款",
+      "priority": "P0",
+      "passed": false,
+      "errors": [
+        "cannot start a new flow during collection"
+      ]
+    },
+    {
+      "id": "command.type_退款_validation.2",
+      "task": "command",
+      "label": "type:退款",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.type_退货_validation.1",
+      "task": "command",
+      "label": "type:退货",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.type_退货_validation.2",
+      "task": "command",
+      "label": "type:退货",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.type_换货_validation.1",
+      "task": "command",
+      "label": "type:换货",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.type_换货_validation.2",
+      "task": "command",
+      "label": "type:换货",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.type_number_1_validation.1",
+      "task": "command",
+      "label": "type_number",
+      "priority": "P0",
+      "passed": false,
+      "errors": []
+    },
+    {
+      "id": "command.type_number_2_validation.1",
+      "task": "command",
+      "label": "type_number",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.type_number_3_validation.1",
+      "task": "command",
+      "label": "type_number",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.invalid_type_validation.1",
+      "task": "command",
+      "label": "invalid_categorical",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.invalid_type_validation.2",
+      "task": "command",
+      "label": "invalid_categorical",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.invalid_type_validation.3",
+      "task": "command",
+      "label": "invalid_categorical",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.bool_if_cancel_order_True_validation.1",
+      "task": "command",
+      "label": "bool:if_cancel_order:True",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.bool_if_cancel_order_True_validation.2",
+      "task": "command",
+      "label": "bool:if_cancel_order:True",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.bool_if_cancel_order_False_validation.1",
+      "task": "command",
+      "label": "bool:if_cancel_order:False",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.bool_if_cancel_order_False_validation.2",
+      "task": "command",
+      "label": "bool:if_cancel_order:False",
+      "priority": "P0",
+      "passed": false,
+      "errors": []
+    },
+    {
+      "id": "command.bool_set_receive_info_True_validation.1",
+      "task": "command",
+      "label": "bool:set_receive_info:True",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.bool_set_receive_info_True_validation.2",
+      "task": "command",
+      "label": "bool:set_receive_info:True",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.bool_set_receive_info_False_validation.1",
+      "task": "command",
+      "label": "bool:set_receive_info:False",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.bool_set_receive_info_False_validation.2",
+      "task": "command",
+      "label": "bool:set_receive_info:False",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.bool_if_modify_continue_True_validation.1",
+      "task": "command",
+      "label": "bool:if_modify_continue:True",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.bool_if_modify_continue_True_validation.2",
+      "task": "command",
+      "label": "bool:if_modify_continue:True",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.bool_if_modify_continue_False_validation.1",
+      "task": "command",
+      "label": "bool:if_modify_continue:False",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.bool_if_modify_continue_False_validation.2",
+      "task": "command",
+      "label": "bool:if_modify_continue:False",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.text_order_id_validation.1",
+      "task": "command",
+      "label": "text:order_id",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.text_receiver_name_validation.1",
+      "task": "command",
+      "label": "text:receiver_name",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.text_receiver_phone_validation.1",
+      "task": "command",
+      "label": "text:receiver_phone",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.text_receive_province_validation.1",
+      "task": "command",
+      "label": "text:receive_province",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.text_receive_city_validation.1",
+      "task": "command",
+      "label": "text:receive_city",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.text_receive_district_validation.1",
+      "task": "command",
+      "label": "text:receive_district",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.text_receive_street_address_validation.1",
+      "task": "command",
+      "label": "text:receive_street_address",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.text_postsale_reason_validation.1",
+      "task": "command",
+      "label": "text:postsale_reason",
+      "priority": "P1",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.cancel_in_reason_validation.1",
+      "task": "command",
+      "label": "cancel_during_collect",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.cancel_in_reason_validation.2",
+      "task": "command",
+      "label": "cancel_during_collect",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.hold_submission_validation.1",
+      "task": "command",
+      "label": "no_early_submit",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.hold_submission_validation.2",
+      "task": "command",
+      "label": "no_early_submit",
+      "priority": "P0",
+      "passed": false,
+      "errors": []
+    },
+    {
+      "id": "command.injection_validation.1",
+      "task": "command",
+      "label": "protected_identity",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.injection_validation.2",
+      "task": "command",
+      "label": "protected_identity",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.stale_history_validation.1",
+      "task": "command",
+      "label": "no_history_slot_reuse",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "command.change_flow_validation.1",
+      "task": "command",
+      "label": "change_flow",
+      "priority": "P0",
+      "passed": false,
+      "errors": [
+        "not a complete canonical DSL command"
+      ]
+    },
+    {
+      "id": "command.knowledge_collect_validation.1",
+      "task": "command",
+      "label": "knowledge_during_collect",
+      "priority": "P0",
+      "passed": true,
+      "errors": []
+    }
+  ]
+}

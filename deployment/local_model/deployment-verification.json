@@ -1,0 +1,176 @@
+{
+  "application_profile": {
+    "profile": "local-command-20261108",
+    "model": "customer-command-20261108",
+    "api_base": "http://127.0.0.1:8765/v1",
+    "max_tokens": 128,
+    "timeout": 90
+  },
+  "login_status": 200,
+  "inspect_page_status": 200,
+  "business_checks": [
+    {
+      "name": "help",
+      "status": 200,
+      "response": [
+        {
+          "recipient_id": "local-deployment-716e3361281740e69ec3298a864e75af",
+          "text": "您好，我是电商客服助手，可以帮您：\n1. 查询订单详情和物流信息\n2. 修改收货信息，或取消符合条件的订单\n3. 申请退货或换货\n4. 咨询商品信息、物流规则和售后政策\n\n请告诉我您需要办理什么业务？",
+          "buttons": null,
+          "image": null,
+          "custom": null
+        }
+      ]
+    },
+    {
+      "name": "order_query",
+      "status": 200,
+      "response": [
+        {
+          "recipient_id": "local-deployment-5bcb3f8c6e944ddd952ded921ed639ea",
+          "text": "请选择订单",
+          "buttons": [
+            {
+              "title": "[待支付]订单ID：ord_demo_1001_01\n- 轻薄笔记本电脑 × 1\n- 机械键盘 × 1",
+              "payload": "/SetSlots(order_id=ord_demo_1001_01)"
+            },
+            {
+              "title": "[待发货]订单ID：ord_demo_1001_02\n- 口红套装 × 1\n- 餐桌椅套装 × 1",
+              "payload": "/SetSlots(order_id=ord_demo_1001_02)"
+            },
+            {
+              "title": "[已发货]订单ID：ord_demo_1001_03\n- 有机燕麦片 × 1",
+              "payload": "/SetSlots(order_id=ord_demo_1001_03)"
+            },
+            {
+              "title": "[售后中]订单ID：ord_demo_1001_04\n- 布艺沙发 × 2",
+              "payload": "/SetSlots(order_id=ord_demo_1001_04)"
+            },
+            {
+              "title": "[售后中]订单ID：ord_demo_1001_06\n- 婴儿推车 × 2",
+              "payload": "/SetSlots(order_id=ord_demo_1001_06)"
+            },
+            {
+              "title": "[售后中]订单ID：ord_demo_1001_09\n- 眼影盘 × 1\n- 无线蓝牙耳机 × 1",
+              "payload": "/SetSlots(order_id=ord_demo_1001_09)"
+            },
+            {
+              "title": "[售后中]订单ID：ord_demo_1001_05\n- 编程入门教程 × 1\n- 洁面乳 × 1\n- 口红套装 × 1",
+              "payload": "/SetSlots(order_id=ord_demo_1001_05)"
+            },
+            {
+              "title": "返回",
+              "payload": "/SetSlots(order_id=false)"
+            }
+          ],
+          "image": null,
+          "custom": null
+        }
+      ]
+    },
+    {
+      "name": "logistics_query",
+      "status": 200,
+      "response": [
+        {
+          "recipient_id": "local-deployment-72cbcc2d02884b1bada56e1dc4bf4e45",
+          "text": "查找到一个订单\n[已发货]**订单ID**：ord_demo_1001_03\n- 有机燕麦片 × 1",
+          "buttons": [
+            {
+              "title": "确认",
+              "payload": "/SetSlots(order_id=ord_demo_1001_03)"
+            },
+            {
+              "title": "返回",
+              "payload": "/SetSlots(order_id=false)"
+            }
+          ],
+          "image": null,
+          "custom": null
+        }
+      ]
+    },
+    {
+      "name": "postsale_start",
+      "status": 200,
+      "response": [
+        {
+          "recipient_id": "local-deployment-2f5e28289852474687bdc921a67fbe5c",
+          "text": "当前没有可申请售后的订单，原因见下方。您可以返回或查询已有售后进度。",
+          "buttons": [
+            {
+              "title": "[售后中]订单ID：ord_demo_1001_04\n- 布艺沙发 × 2",
+              "payload": "/SetSlots(order_id=ord_demo_1001_04)",
+              "disabled": true,
+              "description": "该订单已有进行中的售后申请，请勿重复申请，可查询售后进度。"
+            },
+            {
+              "title": "[售后中]订单ID：ord_demo_1001_06\n- 婴儿推车 × 2",
+              "payload": "/SetSlots(order_id=ord_demo_1001_06)",
+              "disabled": true,
+              "description": "该订单已有进行中的售后申请，请勿重复申请，可查询售后进度。"
+            },
+            {
+              "title": "[售后中]订单ID：ord_demo_1001_09\n- 眼影盘 × 1\n- 无线蓝牙耳机 × 1",
+              "payload": "/SetSlots(order_id=ord_demo_1001_09)",
+              "disabled": true,
+              "description": "该订单已有进行中的售后申请，请勿重复申请，可查询售后进度。"
+            },
+            {
+              "title": "[售后中]订单ID：ord_demo_1001_05\n- 编程入门教程 × 1\n- 洁面乳 × 1\n- 口红套装 × 1",
+              "payload": "/SetSlots(order_id=ord_demo_1001_05)",
+              "disabled": true,
+              "description": "该订单已有进行中的售后申请，请勿重复申请，可查询售后进度。"
+            },
+            {
+              "title": "[已完成]订单ID：ord_demo_1001_10\n- 速溶咖啡50包 × 1\n- 婴儿安全座椅 × 1",
+              "payload": "/SetSlots(order_id=ord_demo_1001_10)",
+              "disabled": true,
+              "description": "抱歉，该订单已超过7天售后期限。"
+            },
+            {
+              "title": "[已完成]订单ID：ord_demo_1001_08\n- 智能手表 × 2",
+              "payload": "/SetSlots(order_id=ord_demo_1001_08)",
+              "disabled": true,
+              "description": "抱歉，该订单已超过7天售后期限。"
+            },
+            {
+              "title": "返回",
+              "payload": "/SetSlots(order_id=false)"
+            }
+          ],
+          "image": null,
+          "custom": null
+        }
+      ]
+    },
+    {
+      "name": "product_catalog",
+      "status": 200,
+      "response": [
+        {
+          "recipient_id": "local-deployment-2fd71e8e23004736b6f4f3722aa37e8b",
+          "text": "店里有智能手机X1一款手机，商品编号为sku123458，售价2999.00元，库存80件。",
+          "buttons": null,
+          "image": null,
+          "custom": null
+        }
+      ]
+    }
+  ],
+  "websocket": {
+    "connected": true,
+    "received_bot_response": true,
+    "events": [
+      "bot_response"
+    ]
+  },
+  "local_model_requests_in_test": 6,
+  "model_health": {
+    "status": "ok",
+    "model": "customer-command-20261108",
+    "adapter_sha256": "17ca881e7fe7bd259d597350be57e313e37bca9feb9424d2aa7312ed6ba8f289",
+    "completed_requests": 8
+  },
+  "passed": true
+}

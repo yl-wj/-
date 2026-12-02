@@ -1,0 +1,43 @@
+{
+  "mode": "base",
+  "validation_examples": 85,
+  "trimmed_exact_matches": 54,
+  "trimmed_exact_match_rate": 0.6353,
+  "generation_limit_reached": 0,
+  "mean_generation_latency_ms": 1034.69,
+  "validation_sha256": "dbf564984baa48648e4a04b94cdc483132bc693b95aaa03ca146d15d1836b2d4",
+  "generation": {
+    "do_sample": false,
+    "max_new_tokens": 128,
+    "load_in_4bit": true
+  },
+  "predictions_path": "/mnt/d/Python-Project/llm_customer_service/finetune/artifacts/evaluations/command-validation-base-20261107-194335-710445/predictions.jsonl",
+  "first_mismatches": [
+    {
+      "id": "command.route_cancel_order_validation.2",
+      "expected": "start flow cancel_order",
+      "output": "cancel flow"
+    },
+    {
+      "id": "command.handoff_validation.1",
+      "expected": "human_handoff",
+      "output": "`human_handoff`"
+    },
+    {
+      "id": "command.handoff_validation.2",
+      "expected": "human_handoff",
+      "output": "`human_handoff`"
+    },
+    {
+      "id": "command.type_退款_validation.1",
+      "expected": "set slot postsale_type \"退款\"",
+      "output": "start flow apply_postsale"
+    },
+    {
+      "id": "command.type_退货_validation.1",
+      "expected": "set slot postsale_type \"退货\"",
+      "output": "start flow apply_postsale"
+    }
+  ],
+  "limits": "Exact text matching only; use the project scorer for command-contract scoring."
+}

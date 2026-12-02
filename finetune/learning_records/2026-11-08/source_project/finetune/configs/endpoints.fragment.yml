@@ -1,0 +1,22 @@
+# 只合并 models 和 nlg 对应字段到测试项目的 endpoints.yml；不是完整替代文件。
+models:
+  command_ft:
+    type: openai  # 协议类型；模型是你自己部署的 Qwen
+    api_base: http://127.0.0.1:8000/v1
+    api_key: ${FINETUNE_API_KEY}
+    model: ecs-command-ft
+    temperature: 0.0
+    max_tokens: 256
+  # 后续各专项验收通过时才单独启用；默认配置仍引用 default。
+  nlg_ft:
+    type: openai
+    api_base: http://127.0.0.1:8001/v1
+    api_key: ${FINETUNE_API_KEY}
+    model: ecs-nlg-ft
+    temperature: 0.0
+  answer_ft:
+    type: openai
+    api_base: http://127.0.0.1:8002/v1
+    api_key: ${FINETUNE_API_KEY}
+    model: ecs-answer-ft
+    temperature: 0.0

@@ -1,0 +1,8 @@
+artifacts/
+outputs/
+models/
+data/raw/*
+!data/raw/README.md
+__pycache__/
+*.pyc
+.env

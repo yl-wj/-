@@ -1,0 +1,20 @@
+[
+  {
+    "Run": "command-smoke-20261107-193145-908659",
+    "WindowsPath": "\\\\wsl.localhost\\Ubuntu-24.04\\home\\wangjie\\qwen-finetune\\runs\\command-smoke-20261107-193145-908659\\adapter\\adapter_model.safetensors",
+    "Bytes": 66126768,
+    "SHA256": "faab9cbc7b853365d702aeb17cc6d69167d8d647a3dfd85f55fa5b738dda1311"
+  },
+  {
+    "Run": "command-smoke-20261107-195357-501665",
+    "WindowsPath": "\\\\wsl.localhost\\Ubuntu-24.04\\home\\wangjie\\qwen-finetune\\runs\\command-smoke-20261107-195357-501665\\adapter\\adapter_model.safetensors",
+    "Bytes": 66126768,
+    "SHA256": "3b0acee8b5847fa7ba38399fefd9c717556b7a664322b38deced4f4227baa718"
+  },
+  {
+    "Run": "command-smoke-20261107-202143-404508",
+    "WindowsPath": "\\\\wsl.localhost\\Ubuntu-24.04\\home\\wangjie\\qwen-finetune\\runs\\command-smoke-20261107-202143-404508\\adapter\\adapter_model.safetensors",
+    "Bytes": 66126768,
+    "SHA256": "6e8ea35e66c9d45a8fb9714975c2751a88f9bcb7a6c5d045d4e0f0da4d6b66af"
+  }
+]

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="930" viewBox="0 0 1800 930" role="img">
+<title>B 阶段实际架构与后续设计</title><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#8190A7"/></marker></defs>
+<rect width="1800" height="930" fill="#F5F7FB"/>
+<text x="70" y="92" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="44" font-weight="700" fill="#182B49">从 B 阶段到完整交付的设计路线</text>
+<text x="70" y="143" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="24" font-weight="400" fill="#566780">沿用 Task → Adapter → Trace → Grader → Report，每次扩展一种真实环境。</text>
+<rect x="70" y="181" width="1660" height="68" rx="18" fill="#FFFFFF" stroke="#DCE3EF" stroke-width="1.5"/>
+<text x="96" y="225" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="24" font-weight="700" fill="#182B49">推进顺序：人工审核与收敛失败 → 真服务集成 → 真实用户路径 → 性能与持续门禁</text>
+<rect x="70" y="298" width="380" height="409" rx="22" fill="#EDF3FC" stroke="#DCE3EF" stroke-width="1.5"/>
+<text x="94" y="357" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="28" font-weight="700" fill="#182B49">B  巩固基线</text>
+<text x="94" y="403" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="400" fill="#566780">已实现，验收待收敛</text>
+<text x="94" y="473" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" fill="#182B49">具名审核 200 条标签</text>
+<text x="94" y="504.92" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" fill="#182B49">定位并修复失败任务</text>
+<text x="94" y="536.84" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" fill="#182B49">开发回归与重新测量</text>
+<text x="94" y="568.76" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" fill="#182B49">确认业务边界与故障语义</text>
+<polyline points="450,500 500,500" fill="none" stroke="#8190A7" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="500" y="298" width="380" height="409" rx="22" fill="#EEF8F3" stroke="#DCE3EF" stroke-width="1.5"/>
+<text x="524" y="357" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="28" font-weight="700" fill="#182B49">C  真服务集成</text>
+<text x="524" y="403" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="400" fill="#566780">规划，尚未实现</text>
+<text x="524" y="473" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" fill="#182B49">专用 MySQL / Redis / Neo4j</text>
+<text x="524" y="504.92" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" fill="#182B49">复用固定 fixture 与 oracle</text>
+<text x="524" y="536.84" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" fill="#182B49">核对事务、TTL、重连</text>
+<text x="524" y="568.76" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" fill="#182B49">验证图实体与关系真值</text>
+<polyline points="880,500 930,500" fill="none" stroke="#8190A7" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="930" y="298" width="380" height="409" rx="22" fill="#FFF7E8" stroke="#DCE3EF" stroke-width="1.5"/>
+<text x="954" y="357" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="28" font-weight="700" fill="#182B49">D  真实用户路径</text>
+<text x="954" y="403" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="400" fill="#566780">规划，尚未实现</text>
+<text x="954" y="473" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" fill="#182B49">独立应用 + 真实浏览器</text>
+<text x="954" y="504.92" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" fill="#182B49">登录、文本、按钮、卡片</text>
+<text x="954" y="536.84" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" fill="#182B49">刷新恢复、断线重连</text>
+<text x="954" y="568.76" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" fill="#182B49">通道结果与数据库一致</text>
+<polyline points="1310,500 1360,500" fill="none" stroke="#8190A7" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="1360" y="298" width="380" height="409" rx="22" fill="#F2EEFB" stroke="#DCE3EF" stroke-width="1.5"/>
+<text x="1384" y="357" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="28" font-weight="700" fill="#182B49">E  性能与 CI</text>
+<text x="1384" y="403" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="400" fill="#566780">规划，尚未实现</text>
+<text x="1384" y="473" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" fill="#182B49">脚本与真实模型分开统计</text>
+<text x="1384" y="504.92" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" fill="#182B49">延迟、吞吐、错误率、成本</text>
+<text x="1384" y="536.84" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" fill="#182B49">并发隔离与故障退化</text>
+<text x="1384" y="568.76" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" fill="#182B49">版本比较与发布门禁</text>
+<text x="70" y="780" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="24" font-weight="700" fill="#182B49">每一阶段保留：业务预期、版本指纹、完整证据、独立评分、失败退出码。</text>
+<text x="70" y="845" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="23" font-weight="400" fill="#566780">当前可执行 profile：offline / smoke / model</text>
+<text x="70" y="887" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="400" fill="#566780">integration / e2e / performance 是后续设计；现有 B 报告不能代替这些环境的验收。</text>
+</svg>

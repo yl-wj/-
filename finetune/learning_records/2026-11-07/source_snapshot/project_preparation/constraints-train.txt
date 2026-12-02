@@ -1,0 +1,11 @@
+# 候选依赖组合，满足所锁定框架的声明范围；本机没有安装/GPU 验证。
+torch==2.8.0
+torchvision==0.23.0
+torchaudio==2.8.0
+torchdata==0.11.0
+transformers==4.57.1
+datasets==4.0.0
+accelerate==1.11.0
+peft==0.18.1
+trl==0.24.0
+bitsandbytes==0.48.1

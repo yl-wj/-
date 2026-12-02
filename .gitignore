@@ -26,3 +26,9 @@ docker/neo4j-plugins/unused/
 .path-cleanup/
 *.log
 ecs_demo/.sample-data/
+unsloth_compiled_cache/
+artifacts/
+ecs_demo/models/model-*.tar.gz
+deployment/local_model/runtime/
+deployment/local_model/logs/
+deployment/local_model/backups/

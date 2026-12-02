@@ -1,0 +1,12 @@
+{
+  "train_runtime": 244.5393,
+  "train_samples_per_second": 0.327,
+  "train_steps_per_second": 0.082,
+  "total_flos": 4311003098824704.0,
+  "train_loss": 0.6893064604089773,
+  "epoch": 0.7272727272727273,
+  "optimizer_steps": 20,
+  "pytorch_peak_allocated_gib": 3.172,
+  "pytorch_peak_reserved_gib": 3.408,
+  "adapter_dir": "/home/wangjie/qwen-finetune/runs/command-smoke-20261107-193145-908659/adapter"
+}

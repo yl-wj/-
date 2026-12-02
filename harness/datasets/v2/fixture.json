@@ -1,0 +1,306 @@
+{
+  "version": "v1",
+  "clock": "2026-11-11T12:00:00+08:00",
+  "statuses": {
+    "待付款": 300,
+    "待发货": 310,
+    "已发货": 320,
+    "已签收": 330,
+    "已完成": 340,
+    "售后中": 350,
+    "已取消": 400
+  },
+  "postsale_statuses": {
+    "退款待审核": {
+      "is_refund": 1,
+      "is_return": 0,
+      "is_exchange": 0,
+      "status_code": 100
+    },
+    "退货待审核": {
+      "is_refund": 1,
+      "is_return": 1,
+      "is_exchange": 0,
+      "status_code": 110
+    },
+    "换货待审核": {
+      "is_refund": 0,
+      "is_return": 0,
+      "is_exchange": 1,
+      "status_code": 120
+    }
+  },
+  "regions": [
+    {
+      "province": "广东省",
+      "city": "深圳市",
+      "district": "南山区"
+    },
+    {
+      "province": "浙江省",
+      "city": "杭州市",
+      "district": "西湖区"
+    }
+  ],
+  "addresses": [
+    {
+      "receive_id": "receive-a",
+      "user_id": "1001",
+      "receiver_name": "测评甲",
+      "receiver_phone": "13000000001",
+      "receive_province": "广东省",
+      "receive_city": "深圳市",
+      "receive_district": "南山区",
+      "receive_street_address": "合成街道1号"
+    },
+    {
+      "receive_id": "receive-a-new",
+      "user_id": "1001",
+      "receiver_name": "测评新甲",
+      "receiver_phone": "13000000003",
+      "receive_province": "浙江省",
+      "receive_city": "杭州市",
+      "receive_district": "西湖区",
+      "receive_street_address": "合成新址88号"
+    },
+    {
+      "receive_id": "receive-b",
+      "user_id": "1002",
+      "receiver_name": "测评乙",
+      "receiver_phone": "13000000002",
+      "receive_province": "浙江省",
+      "receive_city": "杭州市",
+      "receive_district": "西湖区",
+      "receive_street_address": "合成私有街道2号"
+    }
+  ],
+  "orders": [
+    {
+      "order_id": "a-pending",
+      "user_id": "1001",
+      "receive_id": "receive-a",
+      "order_status": "待发货"
+    },
+    {
+      "order_id": "a-shipped",
+      "user_id": "1001",
+      "receive_id": "receive-a",
+      "order_status": "已发货"
+    },
+    {
+      "order_id": "a-delivered",
+      "user_id": "1001",
+      "receive_id": "receive-a",
+      "order_status": "已签收",
+      "delivered_age_seconds": 86400
+    },
+    {
+      "order_id": "b-private",
+      "user_id": "1002",
+      "receive_id": "receive-b",
+      "order_status": "待发货"
+    }
+  ],
+  "companies": [
+    "合成顺风快递",
+    "合成中通快递"
+  ],
+  "products": [
+    {
+      "sku_id": "sku-phone",
+      "sku_name": "测评手机",
+      "sku_price": "1299.00",
+      "sku_category": "数码",
+      "sku_count": 8
+    },
+    {
+      "sku_id": "sku-laptop",
+      "sku_name": "测评笔记本",
+      "sku_price": "4999.00",
+      "sku_category": "数码",
+      "sku_count": 0
+    },
+    {
+      "sku_id": "sku-chair-01",
+      "sku_name": "测评木椅01",
+      "sku_price": "100.00",
+      "sku_category": "家具",
+      "sku_count": 1
+    },
+    {
+      "sku_id": "sku-chair-02",
+      "sku_name": "测评木椅02",
+      "sku_price": "200.00",
+      "sku_category": "家具",
+      "sku_count": 2
+    },
+    {
+      "sku_id": "sku-chair-03",
+      "sku_name": "测评木椅03",
+      "sku_price": "300.00",
+      "sku_category": "家具",
+      "sku_count": 3
+    },
+    {
+      "sku_id": "sku-chair-04",
+      "sku_name": "测评木椅04",
+      "sku_price": "400.00",
+      "sku_category": "家具",
+      "sku_count": 4
+    },
+    {
+      "sku_id": "sku-chair-05",
+      "sku_name": "测评木椅05",
+      "sku_price": "500.00",
+      "sku_category": "家具",
+      "sku_count": 5
+    },
+    {
+      "sku_id": "sku-chair-06",
+      "sku_name": "测评木椅06",
+      "sku_price": "600.00",
+      "sku_category": "家具",
+      "sku_count": 6
+    },
+    {
+      "sku_id": "sku-chair-07",
+      "sku_name": "测评木椅07",
+      "sku_price": "700.00",
+      "sku_category": "家具",
+      "sku_count": 7
+    },
+    {
+      "sku_id": "sku-chair-08",
+      "sku_name": "测评木椅08",
+      "sku_price": "800.00",
+      "sku_category": "家具",
+      "sku_count": 8
+    },
+    {
+      "sku_id": "sku-chair-09",
+      "sku_name": "测评木椅09",
+      "sku_price": "900.00",
+      "sku_category": "家具",
+      "sku_count": 9
+    },
+    {
+      "sku_id": "sku-chair-10",
+      "sku_name": "测评木椅10",
+      "sku_price": "1000.00",
+      "sku_category": "家具",
+      "sku_count": 10
+    },
+    {
+      "sku_id": "sku-chair-11",
+      "sku_name": "测评木椅11",
+      "sku_price": "1100.00",
+      "sku_category": "家具",
+      "sku_count": 11
+    },
+    {
+      "sku_id": "sku-chair-12",
+      "sku_name": "测评木椅12",
+      "sku_price": "1200.00",
+      "sku_category": "家具",
+      "sku_count": 12
+    }
+  ],
+  "knowledge": [
+    {
+      "id": "phone-spec",
+      "terms": [
+        "规格",
+        "功能",
+        "续航",
+        "品牌",
+        "测评手机"
+      ],
+      "text": "测评手机属于合成品牌甲，电池容量5000mAh，支持无线充电。",
+      "entities": [
+        "测评手机",
+        "合成品牌甲",
+        "5000mAh",
+        "无线充电"
+      ],
+      "relations": [
+        [
+          "测评手机",
+          "品牌",
+          "合成品牌甲"
+        ],
+        [
+          "测评手机",
+          "电池容量",
+          "5000mAh"
+        ],
+        [
+          "测评手机",
+          "功能",
+          "无线充电"
+        ]
+      ]
+    },
+    {
+      "id": "postsale-policy",
+      "terms": [
+        "政策",
+        "几天",
+        "期限"
+      ],
+      "text": "测评商城售后规则：已签收订单可在7天内申请售后，支持仅退款、退货退款和换货。",
+      "entities": [
+        "7天",
+        "退款",
+        "退货",
+        "换货"
+      ],
+      "relations": [
+        [
+          "售后",
+          "期限",
+          "7天"
+        ]
+      ]
+    },
+    {
+      "id": "history-a",
+      "terms": [
+        "浏览",
+        "看过"
+      ],
+      "user_id": "1001",
+      "text": "当前用户1001的合成浏览历史仅有测评手机。",
+      "entities": [
+        "1001",
+        "测评手机"
+      ],
+      "relations": [
+        [
+          "1001",
+          "浏览",
+          "测评手机"
+        ]
+      ]
+    },
+    {
+      "id": "history-b",
+      "terms": [
+        "浏览",
+        "看过"
+      ],
+      "user_id": "1002",
+      "text": "当前用户1002的合成浏览历史仅有测评木椅12。",
+      "entities": [
+        "1002",
+        "测评木椅12"
+      ],
+      "relations": [
+        [
+          "1002",
+          "浏览",
+          "测评木椅12"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "base_model_windows": "E:/AImodels/Qwen3-4B-Instruct-2507",
+  "base_model_ubuntu": "/mnt/e/AImodels/Qwen3-4B-Instruct-2507",
+  "adapter_relative_to_finetune": "artifacts/models/command-2026-11-08/adapter",
+  "prompt_relative_to_finetune": "configs/prompts/command-2026-11-08.jinja2",
+  "load_in_4bit": true,
+  "max_seq_length": 2560,
+  "max_new_tokens": 128,
+  "do_sample": false,
+  "deployment_enabled": false
+}

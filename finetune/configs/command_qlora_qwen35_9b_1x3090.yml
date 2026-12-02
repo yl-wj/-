@@ -1,0 +1,72 @@
+# 单卡 RTX 3090 (24GB) — Qwen3.5-9B 4-bit NF4 QLoRA + BF16 离线训练配置（远程服务器实际运行版）
+# 关键说明：
+#   1. 基座纯只读引用服务器已有目录 /data/models/Qwen/Qwen3.5-9B/c202236235762e1c871ad0ccb60c8ee5ba337b9a，不写入 /data。
+#   2. 只占用单张 GPU（CUDA_VISIBLE_DEVICES=3），无需 DeepSpeed / torchrun，多卡零通信开销。
+#   3. 配合 finetune/scripts/2026-11-29/run_qwen35_9b_1x3090.py 的稀疏 lm_head 投影（仅对非 -100 标签位置算交叉熵），
+#      把 Qwen3.5 24.8 万词表 logits 显存从 ~5.5GB 压到 <0.3GB，单卡 3090 稳跑 243 步。
+#   4. 所有输出、日志与最优 LoRA 适配器保存在 finetune/outputs/command-qwen35-9b-qlora-v2/。
+
+### model
+model_name_or_path: /data/models/Qwen/Qwen3.5-9B/c202236235762e1c871ad0ccb60c8ee5ba337b9a
+trust_remote_code: false
+quantization_method: bitsandbytes
+quantization_bit: 4
+quantization_type: nf4
+double_quantization: true
+
+### method (Qwen3.5 为多模态架构，纯文本命令微调冻结视觉塔与投影层)
+stage: sft
+do_train: true
+finetuning_type: lora
+freeze_vision_tower: true
+freeze_multi_modal_projector: true
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.0
+lora_target: all
+
+### dataset
+dataset_dir: finetune/artifacts/datasets_v2_2500
+dataset: command_train
+eval_dataset: command_validation
+template: qwen3_5_nothink
+cutoff_len: 3072
+train_on_prompt: false
+mask_history: true
+packing: false
+overwrite_cache: true
+preprocessing_num_workers: 4
+dataloader_num_workers: 2
+
+### precision & memory (单卡 RTX 3090, Ampere BF16 + Unsloth CPU 激活卸载)
+flash_attn: sdpa
+bf16: true
+gradient_checkpointing: true
+use_unsloth_gc: true
+
+### train (全局 Batch = 1 × 32 = 32; 2574 条 ≈ 81 步/epoch × 3 = 243 步)
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 32
+optim: paged_adamw_8bit
+learning_rate: 1.0e-4
+num_train_epochs: 3.0
+lr_scheduler_type: cosine
+warmup_ratio: 0.05
+weight_decay: 0.01
+max_grad_norm: 1.0
+
+### output & eval
+output_dir: finetune/outputs/command-qwen35-9b-qlora-v2
+overwrite_output_dir: false
+logging_steps: 5
+eval_strategy: epoch
+save_strategy: epoch
+save_total_limit: 2
+load_best_model_at_end: true
+metric_for_best_model: eval_loss
+greater_is_better: false
+plot_loss: true
+report_to: none
+seed: 42
+data_seed: 42

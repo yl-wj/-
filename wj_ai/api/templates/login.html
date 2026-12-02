@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <title>登录 · WJ AI 智能客服</title>
+    <style>
+        :root{color-scheme:dark;--bg:#080d17;--surface:#101a29;--text:#e7edf7;--muted:#899ab0;--mint:#60edcb;--line:#ffffff14}
+        *{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 15% 15%,#16393666,transparent 55%),radial-gradient(ellipse at 95% 85%,#30255755,transparent 50%),var(--bg);color:var(--text);font:14px/1.6 'Segoe UI','Microsoft YaHei',sans-serif;display:grid;place-items:center;padding:32px}
+        button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}[hidden]{display:none!important}
+        .layout{width:min(1030px,100%);display:grid;grid-template-columns:1.1fr 1fr;gap:88px;align-items:center}.brand{font-size:24px;font-weight:800;letter-spacing:-1px}.brand span{color:var(--mint)}.eyebrow{color:var(--mint);font-size:12px;letter-spacing:3px;margin-top:72px}.intro h1{font-size:44px;line-height:1.3;letter-spacing:-1.4px;margin:20px 0}.intro p{color:var(--muted);max-width:350px;font-size:15px}.services{display:flex;flex-wrap:wrap;gap:10px;margin-top:35px}.services span{border:1px solid var(--line);padding:7px 13px;border-radius:20px;color:#b2c2d5;font-size:12px}.intro footer{color:#576b81;font-size:12px;margin-top:90px}
+        .card{border:1px solid #ffffff16;background:linear-gradient(150deg,#142232ee,#0d1524ee);padding:36px;border-radius:24px;box-shadow:0 25px 90px #0003}.card h2{font-size:25px;margin:0 0 6px}.subtitle{color:var(--muted);margin:0 0 25px}.tabs{display:flex;background:#080f1c;border:1px solid var(--line);padding:4px;border-radius:12px;margin-bottom:25px}.tabs button{border:0;flex:1;padding:10px;border-radius:8px;background:none;color:var(--muted)}.tabs button.active{background:#203b3a;color:var(--mint)}label{display:block;color:#bfd0e1;font-size:13px;margin:16px 0 7px}input{width:100%;border:1px solid #ffffff1c;border-radius:10px;background:#0a1220;color:var(--text);padding:12px 14px;outline:none;transition:border-color .2s}input:focus{border-color:var(--mint);box-shadow:0 0 0 3px #60edcb0a}input::placeholder{color:#53667e}.optional{font-size:11px;color:var(--muted);font-weight:400}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.submit{width:100%;border:0;border-radius:11px;background:var(--mint);color:#08231d;font-weight:700;padding:13px;margin-top:24px}.submit:hover{background:#91f6dd}.error{background:#ff737310;border:1px solid #ff73732b;color:#ffb2b2;padding:10px 12px;border-radius:8px;margin:16px 0 0;font-size:13px}.note{margin:18px 0 0;color:#70849b;font-size:12px;text-align:center}
+        @media(max-width:760px){body{padding:24px 18px}.layout{grid-template-columns:1fr;gap:26px;max-width:440px}.eyebrow,.intro h1,.intro p,.services,.intro footer{display:none}.brand{text-align:center}.card{padding:28px 24px;border-radius:20px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+    </style>
+</head>
+<body>
+<main class="layout">
+    <section class="intro" aria-label="智能客服介绍">
+        <div class="brand">WJ<span> AI</span></div>
+        <div class="eyebrow">YOUR SERVICE, CONNECTED</div>
+        <h1>每一次对话，<br>都有回应。</h1>
+        <p>登录你的专属客服空间，让订单、配送与售后服务，始终与你相连。</p>
+        <div class="services"><span>订单查询</span><span>配送追踪</span><span>售后服务</span></div>
+        <footer>WJ AI · 智能客服工作台</footer>
+    </section>
+    <section class="card" aria-labelledby="form-title">
+        <h2 id="form-title">欢迎回来</h2>
+        <p class="subtitle" id="form-subtitle">登录账号，继续你的服务对话。</p>
+        <div class="tabs" role="tablist" aria-label="选择登录或注册">
+            <button type="button" id="login-tab" role="tab" aria-selected="true" class="active" onclick="setMode('login')">账号登录</button>
+            <button type="button" id="register-tab" role="tab" aria-selected="false" onclick="setMode('register')">注册账号</button>
+        </div>
+        <form id="auth-form">
+            <label for="username">账号</label><input id="username" name="username" autocomplete="username" maxlength="50" required autofocus placeholder="请输入账号">
+            <label for="password">密码</label><input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required placeholder="请输入密码">
+            <div id="registration-fields" hidden>
+                <label for="confirm-password">确认密码</label><input id="confirm-password" type="password" autocomplete="new-password" maxlength="128" disabled placeholder="再次输入密码">
+                <label for="user-name">姓名 <span class="optional">选填</span></label><input id="user-name" name="user_name" maxlength="50" autocomplete="name" placeholder="如何称呼你">
+                <div class="row"><div><label for="phone">手机号 <span class="optional">选填</span></label><input id="phone" name="phone" maxlength="20" autocomplete="tel" placeholder="联系电话"></div><div><label for="email">邮箱 <span class="optional">选填</span></label><input id="email" name="email" type="email" maxlength="100" autocomplete="email" placeholder="联系邮箱"></div></div>
+            </div>
+            <p id="form-error" class="error" role="alert" hidden></p>
+            <button id="submit-button" class="submit" type="submit">登录工作台 →</button>
+        </form>
+        <p class="note" id="form-note">已有业务用户请使用已分配的账号登录</p>
+    </section>
+</main>
+<script>
+    const $ = id => document.getElementById(id);
+    let mode = 'login';
+    function setMode(next) {
+        mode = next; const registering = mode === 'register';
+        for (const name of ['login', 'register']) { $(name + '-tab').classList.toggle('active', name === mode); $(name + '-tab').setAttribute('aria-selected', String(name === mode)); }
+        $('registration-fields').hidden = !registering;
+        for (const input of $('registration-fields').querySelectorAll('input')) input.disabled = !registering;
+        $('confirm-password').required = registering;
+        $('password').autocomplete = registering ? 'new-password' : 'current-password';
+        $('form-title').textContent = registering ? '创建你的账号' : '欢迎回来';
+        $('form-subtitle').textContent = registering ? '从这里开始，享受专属客服服务。' : '登录账号，继续你的服务对话。';
+        $('submit-button').textContent = registering ? '注册并进入工作台 →' : '登录工作台 →';
+        $('form-note').textContent = registering ? '注册后将自动创建与你关联的业务用户' : '已有业务用户请使用已分配的账号登录';
+        $('form-error').hidden = true;
+    }
+    $('auth-form').addEventListener('submit', async event => {
+        event.preventDefault(); $('form-error').hidden = true;
+        if (mode === 'register' && $('password').value !== $('confirm-password').value) { $('form-error').textContent = '两次输入的密码不一致'; $('form-error').hidden = false; return; }
+        const payload = {username:$('username').value.trim(), password:$('password').value};
+        if (mode === 'register') Object.assign(payload, {user_name:$('user-name').value.trim(), phone:$('phone').value.trim(), email:$('email').value.trim()});
+        $('submit-button').disabled = true;
+        try {
+            const response = await fetch('/api/auth/' + mode, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+            const data = await response.json();
+            if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : '请检查账号格式和输入信息');
+            location.replace('/inspect');
+        } catch (error) { $('form-error').textContent = error.message || '暂时无法连接服务，请稍后重试'; $('form-error').hidden = false; }
+        finally { $('submit-button').disabled = false; }
+    });
+    fetch('/api/auth/me').then(response => { if (response.ok) location.replace('/inspect'); }).catch(() => {});
+</script>
+</body>
+</html>

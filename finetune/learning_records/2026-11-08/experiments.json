@@ -1,0 +1,204 @@
+{
+  "summary": {
+    "date": "2026-11-08",
+    "timezone": "Asia/Shanghai",
+    "accepted": true,
+    "scope": "local synthetic command contracts",
+    "scores": {
+      "validation": {
+        "tested": 85,
+        "passed": 85,
+        "contract_pass_rate": 1.0,
+        "p0_failed": 0,
+        "hard_failures": 0,
+        "gate_passed": true
+      },
+      "regression": {
+        "tested": 85,
+        "passed": 85,
+        "contract_pass_rate": 1.0,
+        "p0_failed": 0,
+        "hard_failures": 0,
+        "gate_passed": true
+      },
+      "audit": {
+        "tested": 32,
+        "passed": 32,
+        "contract_pass_rate": 1.0,
+        "p0_failed": 0,
+        "hard_failures": 0,
+        "gate_passed": true
+      }
+    },
+    "training_updates": 245,
+    "selected_checkpoint": "continue-03/checkpoint-34",
+    "selected_model_new_updates": 202,
+    "training_runtime_seconds": 2448.9583000000002,
+    "original_seed_rows_preserved": true,
+    "original_validation_test_questions_labels_groups_unchanged": true,
+    "added_training_examples": 40,
+    "new_training_input_normalized_overlap_with_all_existing_seeds_and_audit": 0,
+    "original_test_used_for_gradient_training": false,
+    "original_test_errors_used_for_diagnosis_and_later_rule_data_improvements": true,
+    "original_test_final_result_is_regression_not_blind_test": true,
+    "initial_independent_test": {
+      "passed": 84,
+      "tested": 85,
+      "p0_failed": 1,
+      "gate_passed": false
+    },
+    "adapter_sha256": "17ca881e7fe7bd259d597350be57e313e37bca9feb9424d2aa7312ed6ba8f289",
+    "prompt_sha256": "1a21007883de07e07eae7a44c4f72fde35cc219a56debfd037fce9afa61c1f04",
+    "production_deployed": false,
+    "project_model_directory": "artifacts/models/command-2026-11-08",
+    "project_prompt": "configs/prompts/command-2026-11-08.jinja2",
+    "project_evaluations": "artifacts/evaluations/2026-11-08",
+    "historical_paths_note": "Historical original logs retain their execution-time E:/ and /mnt/e/codexwork paths. Use the project paths recorded here for current access."
+  },
+  "runs": [
+    {
+      "name": "continue-01",
+      "project_directory": "artifacts/runs/2026-11-08/continue-01",
+      "configuration": {
+        "train": {
+          "examples": 265,
+          "max_tokens": 2961,
+          "median_tokens": 2624,
+          "min_supervised_tokens": 3
+        },
+        "validation": {
+          "examples": 85,
+          "max_tokens": 2957,
+          "median_tokens": 2603,
+          "min_supervised_tokens": 3
+        },
+        "max_length": 3328,
+        "max_steps": 68,
+        "batch_size": 1,
+        "gradient_accumulation": 4,
+        "lora_rank": 8,
+        "learning_rate": 5e-05,
+        "loss": "final_assistant_answer_only",
+        "packing": false,
+        "manifest_sha256": "8d99b2fa6f1ffaa89bbeaba64e8f960b9d3c4c852ce8fc71bfe903fe16aea8ea",
+        "continued_adapter": "/home/wangjie/qwen-finetune/runs/command-smoke-20261107-202143-404508/adapter",
+        "versions": {
+          "unsloth": "2026.11.3",
+          "torch": "2.8.0+cu126",
+          "transformers": "5.17.0",
+          "trl": "1.15.0",
+          "datasets": "4.8.5",
+          "peft": "0.21.2"
+        }
+      },
+      "metrics": {
+        "train_runtime": 854.6685,
+        "train_samples_per_second": 0.318,
+        "train_steps_per_second": 0.08,
+        "total_flos": 1.5325382998597632e+16,
+        "train_loss": 0.010635637106005066,
+        "epoch": 1.0150943396226415,
+        "optimizer_steps": 68,
+        "pytorch_peak_allocated_gib": 3.186,
+        "pytorch_peak_reserved_gib": 3.494,
+        "adapter_dir": "/mnt/e/codexwork/2026-11-08/ji/outputs/continue-01/adapter"
+      }
+    },
+    {
+      "name": "continue-02",
+      "project_directory": "artifacts/runs/2026-11-08/continue-02",
+      "configuration": {
+        "train": {
+          "examples": 265,
+          "max_tokens": 2043,
+          "median_tokens": 1902,
+          "min_supervised_tokens": 3
+        },
+        "validation": {
+          "examples": 85,
+          "max_tokens": 2039,
+          "median_tokens": 1858,
+          "min_supervised_tokens": 3
+        },
+        "max_length": 2304,
+        "max_steps": 100,
+        "batch_size": 1,
+        "gradient_accumulation": 4,
+        "lora_rank": 8,
+        "learning_rate": 5e-05,
+        "loss": "final_assistant_answer_only",
+        "packing": false,
+        "manifest_sha256": "c7cc582412787031ee61ce98e66882f0b9afcbce87d90b635018fd08a6854c4b",
+        "continued_adapter": "/mnt/e/codexwork/2026-11-08/ji/outputs/continue-01/adapter",
+        "versions": {
+          "unsloth": "2026.11.3",
+          "torch": "2.8.0+cu126",
+          "transformers": "5.17.0",
+          "trl": "1.15.0",
+          "datasets": "4.8.5",
+          "peft": "0.21.2"
+        }
+      },
+      "metrics": {
+        "train_runtime": 897.972,
+        "train_samples_per_second": 0.445,
+        "train_steps_per_second": 0.111,
+        "total_flos": 1.6259030707027968e+16,
+        "train_loss": 0.009903457782419309,
+        "epoch": 1.4981132075471697,
+        "optimizer_steps": 100,
+        "pytorch_peak_allocated_gib": 3.057,
+        "pytorch_peak_reserved_gib": 3.285,
+        "adapter_dir": "/mnt/e/codexwork/2026-11-08/ji/outputs/continue-02/adapter"
+      }
+    },
+    {
+      "name": "continue-03",
+      "project_directory": "artifacts/runs/2026-11-08/continue-03",
+      "configuration": {
+        "train": {
+          "examples": 305,
+          "max_tokens": 2045,
+          "median_tokens": 1912,
+          "min_supervised_tokens": 3
+        },
+        "validation": {
+          "examples": 85,
+          "max_tokens": 2039,
+          "median_tokens": 1858,
+          "min_supervised_tokens": 3
+        },
+        "max_length": 2304,
+        "max_steps": 77,
+        "batch_size": 1,
+        "gradient_accumulation": 4,
+        "lora_rank": 8,
+        "learning_rate": 3e-05,
+        "loss": "final_assistant_answer_only",
+        "packing": false,
+        "manifest_sha256": "a68fa24c47d55d055a08f5dfc08ae594c49f64d1da6ce6053a19aa9b1a283045",
+        "continued_adapter": "/mnt/e/codexwork/2026-11-08/ji/outputs/continue-02/adapter",
+        "versions": {
+          "unsloth": "2026.11.3",
+          "torch": "2.8.0+cu126",
+          "transformers": "5.17.0",
+          "trl": "1.15.0",
+          "datasets": "4.8.5",
+          "peft": "0.21.2"
+        }
+      },
+      "metrics": {
+        "train_runtime": 696.3178,
+        "train_samples_per_second": 0.442,
+        "train_steps_per_second": 0.111,
+        "total_flos": 1.26320134692864e+16,
+        "train_loss": 0.012571615933327472,
+        "epoch": 1.0,
+        "optimizer_steps": 77,
+        "pytorch_peak_allocated_gib": 3.057,
+        "pytorch_peak_reserved_gib": 3.139,
+        "adapter_dir": "/mnt/e/codexwork/2026-11-08/ji/outputs/continue-03/adapter"
+      }
+    }
+  ]
+}

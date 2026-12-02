@@ -1,0 +1,11 @@
+# 提议的点级契约门槛，不是已达到的真实任务成功率。
+# 评分器额外要求：P0 失败 = 0、格式/事实/身份等硬错误 = 0。
+minimum_contract_pass_rate:
+  command: 0.98
+  nlg: 0.95
+  rag_answer: 0.95
+  chitchat: 0.95
+  retrieval_route: 0.95
+  cypher_generate: 0.95
+  cypher_validate: 0.95
+  cypher_correct: 0.95

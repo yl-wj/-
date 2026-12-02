@@ -1,0 +1,62 @@
+# -*- coding: utf-8 -*-
+# 售后Flow定义
+# 适配wj_ai框架语法
+
+version: "3.1"
+
+flows:
+  apply_postsale:
+    name: 申请售后
+    description: 当用户想要发起或再次发起售后申请时使用，支持仅退款、退货退款和换货。“我要申请售后”“我想再申请一次售后”“我还要给另一笔订单申请售后”都应启动本流程，即使尚未提供订单号、售后类型或原因，也由流程继续询问。查询售后进度或咨询售后政策不属于申请售后。
+    steps:
+      - id: reset_eligibility
+        set_slots:
+          - order_id: null
+          - postsale_type: null
+          - postsale_type_confirmed: null
+          - postsale_reason: null
+          - postsale_eligible: false
+          - order_query_scope: after_delivered  # 查询已签收后的订单
+      - id: collect_order
+        collect: order_id
+        action: action_ask_order_id
+        next:
+          - if: slots.order_id
+            then: check_eligible
+          - else: END
+      - id: check_eligible
+        action: action_check_postsale_eligible
+      - id: route_eligibility
+        if: slots.postsale_eligible
+        then: collect_type
+        else: reset_order
+      - id: collect_type
+        collect: postsale_type
+      - id: check_type_confirmation
+        action: action_check_postsale_type_confirmation
+      - id: confirm_type
+        collect: postsale_type_confirmed
+        action: action_ask_postsale_type_confirmed
+        next:
+          - if: slots.postsale_type_confirmed
+            then: collect_reason
+          - else: reset_type
+      - id: collect_reason
+        collect: postsale_reason
+      - id: apply
+        action: action_apply_postsale
+        next: END
+      - id: reset_order
+        set_slots:
+          - order_id: null
+          - postsale_type: null
+          - postsale_type_confirmed: null
+          - postsale_reason: null
+          - postsale_eligible: false
+        next: collect_order
+      - id: reset_type
+        set_slots:
+          - postsale_type: null
+          - postsale_type_confirmed: null
+          - postsale_reason: null
+        next: collect_type

@@ -1,0 +1,64 @@
+# 4 × RTX 3090 (96GB) — Qwen3-14B BF16 全精度 LoRA 训练配置（方案 A）
+# 在项目根目录（或包含 finetune/ 的工作目录）下执行：
+#   CUDA_VISIBLE_DEVICES=0,1,2,3 llamafactory-cli train finetune/configs/command_lora_14b_4x3090.yml
+# 如基座放在其他目录，可在命令行覆盖：
+#   llamafactory-cli train finetune/configs/command_lora_14b_4x3090.yml model_name_or_path=/你的路径/Qwen3-14B
+
+### model
+model_name_or_path: finetune/models/Qwen3-14B
+trust_remote_code: false
+
+### method
+stage: sft
+do_train: true
+finetuning_type: lora
+lora_rank: 32
+lora_alpha: 64
+lora_dropout: 0.05
+lora_target: all
+
+### dataset
+dataset_dir: finetune/artifacts/datasets_v2_2500
+dataset: command_train
+eval_dataset: command_validation
+template: qwen3_nothink
+cutoff_len: 4096
+train_on_prompt: false
+mask_history: true
+packing: false
+overwrite_cache: true
+preprocessing_num_workers: 4
+dataloader_num_workers: 2
+
+### distributed & precision (4 × RTX 3090, Ampere BF16 + ZeRO-3 切分 28GB 基座)
+deepspeed: finetune/configs/ds_z3_bf16.json
+flash_attn: auto
+bf16: true
+gradient_checkpointing: true
+ddp_timeout: 180000000
+
+### train (全局 Batch Size = 4卡 × 2 × 4 = 32; 2574条 ≈ 80步/epoch × 3 ≈ 240步)
+per_device_train_batch_size: 2
+per_device_eval_batch_size: 2
+gradient_accumulation_steps: 4
+learning_rate: 1.0e-4
+num_train_epochs: 3.0
+lr_scheduler_type: cosine
+warmup_ratio: 0.05
+weight_decay: 0.01
+max_grad_norm: 1.0
+
+### output & eval
+output_dir: finetune/outputs/command-qwen3-14b-lora-v2
+overwrite_output_dir: false
+logging_steps: 5
+eval_strategy: epoch
+save_strategy: epoch
+save_total_limit: 3
+load_best_model_at_end: true
+metric_for_best_model: eval_loss
+greater_is_better: false
+plot_loss: true
+report_to: none
+seed: 42
+data_seed: 42

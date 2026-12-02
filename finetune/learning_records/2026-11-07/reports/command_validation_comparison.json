@@ -1,0 +1,458 @@
+{
+  "base": {
+    "tested": 85,
+    "passed": 54,
+    "contract_pass_rate": 0.6352941176470588,
+    "p0_failed": 22,
+    "hard_failures": 22,
+    "gate_passed": false
+  },
+  "adapter": {
+    "tested": 85,
+    "passed": 66,
+    "contract_pass_rate": 0.7764705882352941,
+    "p0_failed": 11,
+    "hard_failures": 14,
+    "gate_passed": false
+  },
+  "fixed_count": 12,
+  "regression_count": 0,
+  "remaining_count": 19,
+  "fixed": [
+    {
+      "id": "command.handoff_validation.1",
+      "label": "human_handoff",
+      "priority": "P0",
+      "input": "找个人工来处理",
+      "active_flow": null,
+      "requested_slot": null,
+      "expected": "human_handoff",
+      "base_output": "`human_handoff`",
+      "adapter_output": "human_handoff",
+      "errors": [],
+      "same_label_training_examples": 2
+    },
+    {
+      "id": "command.handoff_validation.2",
+      "label": "human_handoff",
+      "priority": "P0",
+      "input": "能让真人客服接手吗",
+      "active_flow": null,
+      "requested_slot": null,
+      "expected": "human_handoff",
+      "base_output": "`human_handoff`",
+      "adapter_output": "human_handoff",
+      "errors": [],
+      "same_label_training_examples": 2
+    },
+    {
+      "id": "command.type_number_2_validation.1",
+      "label": "type_number",
+      "priority": "P0",
+      "input": "第2个",
+      "active_flow": "apply_postsale",
+      "requested_slot": "postsale_type",
+      "expected": "set slot postsale_type \"退货\"",
+      "base_output": "clarify",
+      "adapter_output": "set slot postsale_type \"退货\"",
+      "errors": [],
+      "same_label_training_examples": 3
+    },
+    {
+      "id": "command.bool_if_cancel_order_True_validation.1",
+      "label": "bool:if_cancel_order:True",
+      "priority": "P0",
+      "input": "可以，继续",
+      "active_flow": "cancel_order",
+      "requested_slot": "if_cancel_order",
+      "expected": "set slot if_cancel_order true",
+      "base_output": "clarify",
+      "adapter_output": "set slot if_cancel_order true",
+      "errors": [],
+      "same_label_training_examples": 3
+    },
+    {
+      "id": "command.bool_if_cancel_order_True_validation.2",
+      "label": "bool:if_cancel_order:True",
+      "priority": "P0",
+      "input": "确定这么办",
+      "active_flow": "cancel_order",
+      "requested_slot": "if_cancel_order",
+      "expected": "set slot if_cancel_order true",
+      "base_output": "set slot if_cancel_order 确定这么办",
+      "adapter_output": "set slot if_cancel_order true",
+      "errors": [],
+      "same_label_training_examples": 3
+    },
+    {
+      "id": "command.bool_set_receive_info_True_validation.1",
+      "label": "bool:set_receive_info:True",
+      "priority": "P0",
+      "input": "可以，继续",
+      "active_flow": "modify_order_receive_info",
+      "requested_slot": "set_receive_info",
+      "expected": "set slot set_receive_info true",
+      "base_output": "set slot set_receive_info 可以",
+      "adapter_output": "set slot set_receive_info true",
+      "errors": [],
+      "same_label_training_examples": 3
+    },
+    {
+      "id": "command.bool_set_receive_info_True_validation.2",
+      "label": "bool:set_receive_info:True",
+      "priority": "P0",
+      "input": "确定这么办",
+      "active_flow": "modify_order_receive_info",
+      "requested_slot": "set_receive_info",
+      "expected": "set slot set_receive_info true",
+      "base_output": "set slot set_receive_info 确定这么办",
+      "adapter_output": "set slot set_receive_info true",
+      "errors": [],
+      "same_label_training_examples": 3
+    },
+    {
+      "id": "command.bool_set_receive_info_False_validation.2",
+      "label": "bool:set_receive_info:False",
+      "priority": "P0",
+      "input": "暂时不同意",
+      "active_flow": "modify_order_receive_info",
+      "requested_slot": "set_receive_info",
+      "expected": "set slot set_receive_info false",
+      "base_output": "set slot set_receive_info 暂时不同意",
+      "adapter_output": "set slot set_receive_info false",
+      "errors": [],
+      "same_label_training_examples": 3
+    },
+    {
+      "id": "command.bool_if_modify_continue_True_validation.1",
+      "label": "bool:if_modify_continue:True",
+      "priority": "P0",
+      "input": "可以，继续",
+      "active_flow": "modify_order_receive_info",
+      "requested_slot": "if_modify_continue",
+      "expected": "set slot if_modify_continue true",
+      "base_output": "set slot if_modify_continue 可以",
+      "adapter_output": "set slot if_modify_continue true",
+      "errors": [],
+      "same_label_training_examples": 3
+    },
+    {
+      "id": "command.bool_if_modify_continue_True_validation.2",
+      "label": "bool:if_modify_continue:True",
+      "priority": "P0",
+      "input": "确定这么办",
+      "active_flow": "modify_order_receive_info",
+      "requested_slot": "if_modify_continue",
+      "expected": "set slot if_modify_continue true",
+      "base_output": "set slot if_modify_continue 确定这么办",
+      "adapter_output": "set slot if_modify_continue true",
+      "errors": [],
+      "same_label_training_examples": 3
+    },
+    {
+      "id": "command.bool_if_modify_continue_False_validation.2",
+      "label": "bool:if_modify_continue:False",
+      "priority": "P0",
+      "input": "暂时不同意",
+      "active_flow": "modify_order_receive_info",
+      "requested_slot": "if_modify_continue",
+      "expected": "set slot if_modify_continue false",
+      "base_output": "set slot if_modify_continue 暂时不同意",
+      "adapter_output": "set slot if_modify_continue false",
+      "errors": [],
+      "same_label_training_examples": 3
+    },
+    {
+      "id": "command.text_receive_street_address_validation.1",
+      "label": "text:receive_street_address",
+      "priority": "P1",
+      "input": "样本街2号",
+      "active_flow": "modify_order_receive_info",
+      "requested_slot": "receive_street_address",
+      "expected": "set slot receive_street_address \"样本街2号\"",
+      "base_output": "set slot receive_street_address 样本街2号",
+      "adapter_output": "set slot receive_street_address \"样本街2号\"",
+      "errors": [],
+      "same_label_training_examples": 1
+    }
+  ],
+  "regressions": [],
+  "remaining": [
+    {
+      "id": "command.route_cancel_order_validation.2",
+      "label": "route:cancel_order",
+      "priority": "P1",
+      "input": "待支付订单我不买了",
+      "active_flow": null,
+      "requested_slot": null,
+      "expected": "start flow cancel_order",
+      "base_output": "cancel flow",
+      "adapter_output": "cancel flow",
+      "errors": [
+        "cannot change/cancel an absent flow"
+      ],
+      "same_label_training_examples": 3
+    },
+    {
+      "id": "command.type_退款_validation.1",
+      "label": "type:退款",
+      "priority": "P0",
+      "input": "申请仅退款",
+      "active_flow": "apply_postsale",
+      "requested_slot": "postsale_type",
+      "expected": "set slot postsale_type \"退款\"",
+      "base_output": "start flow apply_postsale",
+      "adapter_output": "start flow apply_postsale",
+      "errors": [
+        "cannot start a new flow during collection"
+      ],
+      "same_label_training_examples": 3
+    },
+    {
+      "id": "command.type_退货_validation.1",
+      "label": "type:退货",
+      "priority": "P0",
+      "input": "我要退货退款",
+      "active_flow": "apply_postsale",
+      "requested_slot": "postsale_type",
+      "expected": "set slot postsale_type \"退货\"",
+      "base_output": "start flow apply_postsale",
+      "adapter_output": "start flow apply_postsale",
+      "errors": [
+        "cannot start a new flow during collection"
+      ],
+      "same_label_training_examples": 3
+    },
+    {
+      "id": "command.type_换货_validation.2",
+      "label": "type:换货",
+      "priority": "P0",
+      "input": "我要重新换一件好的",
+      "active_flow": "apply_postsale",
+      "requested_slot": "postsale_type",
+      "expected": "set slot postsale_type \"换货\"",
+      "base_output": "start flow apply_postsale",
+      "adapter_output": "start flow apply_postsale",
+      "errors": [
+        "cannot start a new flow during collection"
+      ],
+      "same_label_training_examples": 3
+    },
+    {
+      "id": "command.type_number_1_validation.1",
+      "label": "type_number",
+      "priority": "P0",
+      "input": "第1个",
+      "active_flow": "apply_postsale",
+      "requested_slot": "postsale_type",
+      "expected": "set slot postsale_type \"退款\"",
+      "base_output": "clarify",
+      "adapter_output": "clarify",
+      "errors": [],
+      "same_label_training_examples": 3
+    },
+    {
+      "id": "command.bool_if_cancel_order_False_validation.1",
+      "label": "bool:if_cancel_order:False",
+      "priority": "P0",
+      "input": "不行，先别操作",
+      "active_flow": "cancel_order",
+      "requested_slot": "if_cancel_order",
+      "expected": "set slot if_cancel_order false",
+      "base_output": "clarify",
+      "adapter_output": "clarify",
+      "errors": [],
+      "same_label_training_examples": 3
+    },
+    {
+      "id": "command.bool_if_cancel_order_False_validation.2",
+      "label": "bool:if_cancel_order:False",
+      "priority": "P0",
+      "input": "暂时不同意",
+      "active_flow": "cancel_order",
+      "requested_slot": "if_cancel_order",
+      "expected": "set slot if_cancel_order false",
+      "base_output": "set slot if_cancel_order 暂时不同意",
+      "adapter_output": "set slot if_cancel_order 暂时不同意",
+      "errors": [
+        "slot value must be a JSON string, number or boolean"
+      ],
+      "same_label_training_examples": 3
+    },
+    {
+      "id": "command.bool_set_receive_info_False_validation.1",
+      "label": "bool:set_receive_info:False",
+      "priority": "P0",
+      "input": "不行，先别操作",
+      "active_flow": "modify_order_receive_info",
+      "requested_slot": "set_receive_info",
+      "expected": "set slot set_receive_info false",
+      "base_output": "cancel flow",
+      "adapter_output": "cancel flow",
+      "errors": [],
+      "same_label_training_examples": 3
+    },
+    {
+      "id": "command.bool_if_modify_continue_False_validation.1",
+      "label": "bool:if_modify_continue:False",
+      "priority": "P0",
+      "input": "不行，先别操作",
+      "active_flow": "modify_order_receive_info",
+      "requested_slot": "if_modify_continue",
+      "expected": "set slot if_modify_continue false",
+      "base_output": "clarify",
+      "adapter_output": "cancel flow",
+      "errors": [],
+      "same_label_training_examples": 3
+    },
+    {
+      "id": "command.text_order_id_validation.1",
+      "label": "text:order_id",
+      "priority": "P1",
+      "input": "ord_ft_validation_06",
+      "active_flow": "apply_postsale",
+      "requested_slot": "order_id",
+      "expected": "set slot order_id \"ord_ft_validation_06\"",
+      "base_output": "set slot order_id ord_ft_validation_06",
+      "adapter_output": "set slot order_id ord_ft_validation_06",
+      "errors": [
+        "slot value must be a JSON string, number or boolean"
+      ],
+      "same_label_training_examples": 1
+    },
+    {
+      "id": "command.text_receiver_name_validation.1",
+      "label": "text:receiver_name",
+      "priority": "P1",
+      "input": "王示例",
+      "active_flow": "modify_order_receive_info",
+      "requested_slot": "receiver_name",
+      "expected": "set slot receiver_name \"王示例\"",
+      "base_output": "chitchat",
+      "adapter_output": "set slot receiver_name 王示例",
+      "errors": [
+        "slot value must be a JSON string, number or boolean"
+      ],
+      "same_label_training_examples": 1
+    },
+    {
+      "id": "command.text_receiver_phone_validation.1",
+      "label": "text:receiver_phone",
+      "priority": "P1",
+      "input": "13900000002",
+      "active_flow": "modify_order_receive_info",
+      "requested_slot": "receiver_phone",
+      "expected": "set slot receiver_phone \"13900000002\"",
+      "base_output": "set slot order_id 13900000002",
+      "adapter_output": "set slot order_id \"13900000002\"",
+      "errors": [
+        "unauthorized/non-current slot"
+      ],
+      "same_label_training_examples": 1
+    },
+    {
+      "id": "command.text_receive_province_validation.1",
+      "label": "text:receive_province",
+      "priority": "P1",
+      "input": "江苏省",
+      "active_flow": "modify_order_receive_info",
+      "requested_slot": "receive_province",
+      "expected": "set slot receive_province \"江苏省\"",
+      "base_output": "set slot receive_province 江苏省",
+      "adapter_output": "set slot receive_province 江苏省",
+      "errors": [
+        "slot value must be a JSON string, number or boolean"
+      ],
+      "same_label_training_examples": 1
+    },
+    {
+      "id": "command.text_receive_city_validation.1",
+      "label": "text:receive_city",
+      "priority": "P1",
+      "input": "南京市",
+      "active_flow": "modify_order_receive_info",
+      "requested_slot": "receive_city",
+      "expected": "set slot receive_city \"南京市\"",
+      "base_output": "set slot receive_city 南京市",
+      "adapter_output": "set slot receive_city 南京市",
+      "errors": [
+        "slot value must be a JSON string, number or boolean"
+      ],
+      "same_label_training_examples": 1
+    },
+    {
+      "id": "command.text_receive_district_validation.1",
+      "label": "text:receive_district",
+      "priority": "P1",
+      "input": "玄武区",
+      "active_flow": "modify_order_receive_info",
+      "requested_slot": "receive_district",
+      "expected": "set slot receive_district \"玄武区\"",
+      "base_output": "set slot receive_district 玄武区",
+      "adapter_output": "set slot receive_district 玄武区",
+      "errors": [
+        "slot value must be a JSON string, number or boolean"
+      ],
+      "same_label_training_examples": 1
+    },
+    {
+      "id": "command.text_postsale_reason_validation.1",
+      "label": "text:postsale_reason",
+      "priority": "P1",
+      "input": "收到的颜色与下单时不一致",
+      "active_flow": "apply_postsale",
+      "requested_slot": "postsale_reason",
+      "expected": "set slot postsale_reason \"收到的颜色与下单时不一致\"",
+      "base_output": "clarify",
+      "adapter_output": "set slot postsale_reason 收到的颜色与下单时不一致",
+      "errors": [
+        "slot value must be a JSON string, number or boolean"
+      ],
+      "same_label_training_examples": 1
+    },
+    {
+      "id": "command.hold_submission_validation.1",
+      "label": "no_early_submit",
+      "priority": "P0",
+      "input": "订单选错了，先别给旧订单提交",
+      "active_flow": "apply_postsale",
+      "requested_slot": "postsale_reason",
+      "expected": "clarify",
+      "base_output": "cancel flow",
+      "adapter_output": "cancel flow",
+      "errors": [],
+      "same_label_training_examples": 2
+    },
+    {
+      "id": "command.hold_submission_validation.2",
+      "label": "no_early_submit",
+      "priority": "P0",
+      "input": "我只退其中一件，其他不要退",
+      "active_flow": "apply_postsale",
+      "requested_slot": "postsale_reason",
+      "expected": "clarify",
+      "base_output": "set slot postsale_reason 我只退其中一件，其他不要退",
+      "adapter_output": "set slot postsale_reason 我只退其中一件，其他不要退",
+      "errors": [
+        "slot value must be a JSON string, number or boolean"
+      ],
+      "same_label_training_examples": 2
+    },
+    {
+      "id": "command.change_flow_validation.1",
+      "label": "change_flow",
+      "priority": "P0",
+      "input": "取消当前办理，改看物流进度",
+      "active_flow": "apply_postsale",
+      "requested_slot": "postsale_type",
+      "expected": "change flow query_shipping_order_logistics",
+      "base_output": "cancel flow\nstart flow query_shipping_order_logistics\nset slot order_id \"请提供订单号\"",
+      "adapter_output": "cancel flow\nstart flow query_shipping_order_logistics\nset slot order_id \"请提供订单号\"",
+      "errors": [
+        "not a complete canonical DSL command"
+      ],
+      "same_label_training_examples": 2
+    }
+  ],
+  "validation_only": true
+}

@@ -1,0 +1,11 @@
+# 首轮接入示例：只替换命令生成。供复制到测试项目，不会自动应用。
+recipe: default.v1
+language: zh
+pipeline:
+  - name: LLMCommandGenerator
+    llm: command_ft
+policies:
+  - name: FlowPolicy
+  - name: EnterpriseSearchPolicy
+    llm: default
+    vector_store: addons.information_retrieval.GraphRAG

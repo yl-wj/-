@@ -1,0 +1,847 @@
+{
+  "added": 40,
+  "original_rows_preserved": 435,
+  "normalized_overlap_with_existing_or_audit": 0,
+  "new_rows": [
+    {
+      "id": "command.expand_v7.退货.1",
+      "group_id": "command.expand_v7.退货.1",
+      "task": "command",
+      "split": "train",
+      "label": "type:退货",
+      "priority": "P0",
+      "input": "我要退掉这套商品并返还费用",
+      "output": "set slot postsale_type \"退货\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退货.2",
+      "group_id": "command.expand_v7.退货.2",
+      "task": "command",
+      "split": "train",
+      "label": "type:退货",
+      "priority": "P0",
+      "input": "这件商品退掉后请退回付款",
+      "output": "set slot postsale_type \"退货\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退货.3",
+      "group_id": "command.expand_v7.退货.3",
+      "task": "command",
+      "split": "train",
+      "label": "type:退货",
+      "priority": "P0",
+      "input": "不保留这一套，给你们退回去拿退款",
+      "output": "set slot postsale_type \"退货\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退货.4",
+      "group_id": "command.expand_v7.退货.4",
+      "task": "command",
+      "split": "train",
+      "label": "type:退货",
+      "priority": "P0",
+      "input": "我想退掉购买的物品再退钱",
+      "output": "set slot postsale_type \"退货\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退货.5",
+      "group_id": "command.expand_v7.退货.5",
+      "task": "command",
+      "split": "train",
+      "label": "type:退货",
+      "priority": "P0",
+      "input": "这批东西退回店里，金额退还给我",
+      "output": "set slot postsale_type \"退货\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退货.6",
+      "group_id": "command.expand_v7.退货.6",
+      "task": "command",
+      "split": "train",
+      "label": "type:退货",
+      "priority": "P0",
+      "input": "请收回手上的商品并退还支付款",
+      "output": "set slot postsale_type \"退货\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退货.7",
+      "group_id": "command.expand_v7.退货.7",
+      "task": "command",
+      "split": "train",
+      "label": "type:退货",
+      "priority": "P0",
+      "input": "退掉这件物品，货款按原渠道返还",
+      "output": "set slot postsale_type \"退货\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退货.8",
+      "group_id": "command.expand_v7.退货.8",
+      "task": "command",
+      "split": "train",
+      "label": "type:退货",
+      "priority": "P0",
+      "input": "我要把收到的东西退掉，费用退回来",
+      "output": "set slot postsale_type \"退货\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退货.9",
+      "group_id": "command.expand_v7.退货.9",
+      "task": "command",
+      "split": "train",
+      "label": "type:退货",
+      "priority": "P0",
+      "input": "商品还给卖家后退还款项",
+      "output": "set slot postsale_type \"退货\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退货.10",
+      "group_id": "command.expand_v7.退货.10",
+      "task": "command",
+      "split": "train",
+      "label": "type:退货",
+      "priority": "P0",
+      "input": "我不要这件商品了，退货并退钱",
+      "output": "set slot postsale_type \"退货\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退货.11",
+      "group_id": "command.expand_v7.退货.11",
+      "task": "command",
+      "split": "train",
+      "label": "type:退货",
+      "priority": "P0",
+      "input": "原来的货品送还后，请退回全款",
+      "output": "set slot postsale_type \"退货\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退货.12",
+      "group_id": "command.expand_v7.退货.12",
+      "task": "command",
+      "split": "train",
+      "label": "type:退货",
+      "priority": "P0",
+      "input": "交回买来的物品，钱退到原账户",
+      "output": "set slot postsale_type \"退货\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退货.13",
+      "group_id": "command.expand_v7.退货.13",
+      "task": "command",
+      "split": "train",
+      "label": "type:退货",
+      "priority": "P0",
+      "input": "请将这件货退了，并返还我付款",
+      "output": "set slot postsale_type \"退货\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退货.14",
+      "group_id": "command.expand_v7.退货.14",
+      "task": "command",
+      "split": "train",
+      "label": "type:退货",
+      "priority": "P0",
+      "input": "想退掉买的这件，退款也请一并办理",
+      "output": "set slot postsale_type \"退货\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退货.15",
+      "group_id": "command.expand_v7.退货.15",
+      "task": "command",
+      "split": "train",
+      "label": "type:退货",
+      "priority": "P0",
+      "input": "我退还这件商品，请把款项还我",
+      "output": "set slot postsale_type \"退货\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退货.16",
+      "group_id": "command.expand_v7.退货.16",
+      "task": "command",
+      "split": "train",
+      "label": "type:退货",
+      "priority": "P0",
+      "input": "帮我退货，费用退还即可",
+      "output": "set slot postsale_type \"退货\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退款.1",
+      "group_id": "command.expand_v7.退款.1",
+      "task": "command",
+      "split": "train",
+      "label": "type:退款",
+      "priority": "P0",
+      "input": "商品仍然保留，只退货款",
+      "output": "set slot postsale_type \"退款\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退款.2",
+      "group_id": "command.expand_v7.退款.2",
+      "task": "command",
+      "split": "train",
+      "label": "type:退款",
+      "priority": "P0",
+      "input": "我要保留实物，退货款即可",
+      "output": "set slot postsale_type \"退款\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退款.3",
+      "group_id": "command.expand_v7.退款.3",
+      "task": "command",
+      "split": "train",
+      "label": "type:退款",
+      "priority": "P0",
+      "input": "退货款但不退商品",
+      "output": "set slot postsale_type \"退款\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退款.4",
+      "group_id": "command.expand_v7.退款.4",
+      "task": "command",
+      "split": "train",
+      "label": "type:退款",
+      "priority": "P0",
+      "input": "这件不寄还了，退还货款给我",
+      "output": "set slot postsale_type \"退款\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退款.5",
+      "group_id": "command.expand_v7.退款.5",
+      "task": "command",
+      "split": "train",
+      "label": "type:退款",
+      "priority": "P0",
+      "input": "货品继续在我手中，货款退回",
+      "output": "set slot postsale_type \"退款\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退款.6",
+      "group_id": "command.expand_v7.退款.6",
+      "task": "command",
+      "split": "train",
+      "label": "type:退款",
+      "priority": "P0",
+      "input": "实物无需退回，只要退货款",
+      "output": "set slot postsale_type \"退款\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退款.7",
+      "group_id": "command.expand_v7.退款.7",
+      "task": "command",
+      "split": "train",
+      "label": "type:退款",
+      "priority": "P0",
+      "input": "我仍然留着货，退回支付的款项",
+      "output": "set slot postsale_type \"退款\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退款.8",
+      "group_id": "command.expand_v7.退款.8",
+      "task": "command",
+      "split": "train",
+      "label": "type:退款",
+      "priority": "P0",
+      "input": "商品保留，请退回对应货款",
+      "output": "set slot postsale_type \"退款\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退款.9",
+      "group_id": "command.expand_v7.退款.9",
+      "task": "command",
+      "split": "train",
+      "label": "type:退款",
+      "priority": "P0",
+      "input": "收到的货我留下，货款返还",
+      "output": "set slot postsale_type \"退款\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退款.10",
+      "group_id": "command.expand_v7.退款.10",
+      "task": "command",
+      "split": "train",
+      "label": "type:退款",
+      "priority": "P0",
+      "input": "买的东西我留着，只将金额退回",
+      "output": "set slot postsale_type \"退款\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退款.11",
+      "group_id": "command.expand_v7.退款.11",
+      "task": "command",
+      "split": "train",
+      "label": "type:退款",
+      "priority": "P0",
+      "input": "不用退还物品，只申请退货款",
+      "output": "set slot postsale_type \"退款\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退款.12",
+      "group_id": "command.expand_v7.退款.12",
+      "task": "command",
+      "split": "train",
+      "label": "type:退款",
+      "priority": "P0",
+      "input": "我不退商品，申请退回货款",
+      "output": "set slot postsale_type \"退款\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退款.13",
+      "group_id": "command.expand_v7.退款.13",
+      "task": "command",
+      "split": "train",
+      "label": "type:退款",
+      "priority": "P0",
+      "input": "东西仍归我，仅退钱即可",
+      "output": "set slot postsale_type \"退款\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退款.14",
+      "group_id": "command.expand_v7.退款.14",
+      "task": "command",
+      "split": "train",
+      "label": "type:退款",
+      "priority": "P0",
+      "input": "留下商品不寄返，只退回钱",
+      "output": "set slot postsale_type \"退款\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退款.15",
+      "group_id": "command.expand_v7.退款.15",
+      "task": "command",
+      "split": "train",
+      "label": "type:退款",
+      "priority": "P0",
+      "input": "我打算继续保留这一件，货款退给我",
+      "output": "set slot postsale_type \"退款\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.退款.16",
+      "group_id": "command.expand_v7.退款.16",
+      "task": "command",
+      "split": "train",
+      "label": "type:退款",
+      "priority": "P0",
+      "input": "货物我留在家里，只将货款返还",
+      "output": "set slot postsale_type \"退款\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.换货.1",
+      "group_id": "command.expand_v7.换货.1",
+      "task": "command",
+      "split": "train",
+      "label": "type:换货",
+      "priority": "P0",
+      "input": "旧物交还，换同款好的给我",
+      "output": "set slot postsale_type \"换货\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.换货.2",
+      "group_id": "command.expand_v7.换货.2",
+      "task": "command",
+      "split": "train",
+      "label": "type:换货",
+      "priority": "P0",
+      "input": "我不要求退钱，要换成新的",
+      "output": "set slot postsale_type \"换货\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.换货.3",
+      "group_id": "command.expand_v7.换货.3",
+      "task": "command",
+      "split": "train",
+      "label": "type:换货",
+      "priority": "P0",
+      "input": "请更换有问题的货品，金额不动",
+      "output": "set slot postsale_type \"换货\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.换货.4",
+      "group_id": "command.expand_v7.换货.4",
+      "task": "command",
+      "split": "train",
+      "label": "type:换货",
+      "priority": "P0",
+      "input": "我把旧品退给你们用于换新",
+      "output": "set slot postsale_type \"换货\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.换货.5",
+      "group_id": "command.expand_v7.换货.5",
+      "task": "command",
+      "split": "train",
+      "label": "type:换货",
+      "priority": "P0",
+      "input": "寄还旧件，再给我一件好的",
+      "output": "set slot postsale_type \"换货\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.换货.6",
+      "group_id": "command.expand_v7.换货.6",
+      "task": "command",
+      "split": "train",
+      "label": "type:换货",
+      "priority": "P0",
+      "input": "不要退货款，请重新换商品",
+      "output": "set slot postsale_type \"换货\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.换货.7",
+      "group_id": "command.expand_v7.换货.7",
+      "task": "command",
+      "split": "train",
+      "label": "type:换货",
+      "priority": "P0",
+      "input": "这件回寄后换一件功能正常的",
+      "output": "set slot postsale_type \"换货\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    },
+    {
+      "id": "command.expand_v7.换货.8",
+      "group_id": "command.expand_v7.换货.8",
+      "task": "command",
+      "split": "train",
+      "label": "type:换货",
+      "priority": "P0",
+      "input": "更换到货的这一件，不办理退款",
+      "output": "set slot postsale_type \"换货\"",
+      "context": {
+        "active_flow": "apply_postsale",
+        "requested_slot": "postsale_type",
+        "slots": {
+          "order_id": "ord_ft_extra_01"
+        }
+      },
+      "source": "new_synthetic_semantic_contrast_training",
+      "human_reviewed": false,
+      "required_terms": [],
+      "forbidden_terms": []
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+# 单卡 RTX 3090 (24GB) — Qwen3.5-9B-v3 4-bit NF4 QLoRA + BF16 离线训练配置
+# 相对 v2 的核心升级：
+#   1. 数据集升级为 `finetune/artifacts/datasets_v3_2724`（2,724 条训练集 = v2 2,574 条 + 150 条 P0 错槽位/重复流/历史忘值 clarify 负样本，
+#      requested_slot 下 set_slot:clarify 比例优化至 762:298 = 2.56:1；val 85 / test 85 一字未动）。
+#   2. 训练轮数设为 2.0 epochs（86 步/epoch × 2 = 172 步），完整完成余弦退火至 0，兼顾收敛精度与抗过拟合，单卡 RTX 3090 约 4.5~5 小时。
+#   3. save_total_limit: 2，同时保留 Epoch 1 (checkpoint-86) 与 Epoch 2 (checkpoint-172)，根目录自动保存 eval_loss 最优权重。
+#   4. 独立输出至 finetune/outputs/command-qwen35-9b-qlora-v3/，不覆盖 v2 任何文件。
+
+### model
+model_name_or_path: /data/models/Qwen/Qwen3.5-9B/c202236235762e1c871ad0ccb60c8ee5ba337b9a
+trust_remote_code: false
+quantization_method: bitsandbytes
+quantization_bit: 4
+quantization_type: nf4
+double_quantization: true
+
+### method (Qwen3.5 为多模态架构，纯文本命令微调冻结视觉塔与投影层)
+stage: sft
+do_train: true
+finetuning_type: lora
+freeze_vision_tower: true
+freeze_multi_modal_projector: true
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.0
+lora_target: all
+
+### dataset
+dataset_dir: finetune/artifacts/datasets_v3_2724
+dataset: command_train
+eval_dataset: command_validation
+template: qwen3_5_nothink
+cutoff_len: 3072
+train_on_prompt: false
+mask_history: true
+packing: false
+overwrite_cache: true
+preprocessing_num_workers: 4
+dataloader_num_workers: 2
+
+### precision & memory (单卡 RTX 3090, Ampere BF16 + Unsloth CPU 激活卸载)
+flash_attn: sdpa
+bf16: true
+gradient_checkpointing: true
+use_unsloth_gc: true
+
+### train (全局 Batch = 1 × 32 = 32; 2,724 条 ≈ 86 步/epoch × 2 = 172 步)
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 32
+optim: paged_adamw_8bit
+learning_rate: 1.0e-4
+num_train_epochs: 2.0
+lr_scheduler_type: cosine
+warmup_ratio: 0.05
+weight_decay: 0.01
+max_grad_norm: 1.0
+
+### output & eval
+output_dir: finetune/outputs/command-qwen35-9b-qlora-v3
+overwrite_output_dir: false
+logging_steps: 5
+eval_strategy: epoch
+save_strategy: epoch
+save_total_limit: 2
+load_best_model_at_end: true
+metric_for_best_model: eval_loss
+greater_is_better: false
+plot_loss: true
+report_to: none
+seed: 42
+data_seed: 42

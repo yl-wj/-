@@ -1,0 +1,17 @@
+{
+  "train": {
+    "examples": 265,
+    "questions_labels_groups_unchanged": true,
+    "sha256": "4a2e5b46547a38d74d3d630ae9ae2669700ed14e3c3a86d882121a2d7e3f777d"
+  },
+  "validation": {
+    "examples": 85,
+    "questions_labels_groups_unchanged": true,
+    "sha256": "40494ce7f85b16109a515f713456b011f740048006ed801dd56fdca439341eb7"
+  },
+  "test": {
+    "examples": 85,
+    "questions_labels_groups_unchanged": true,
+    "sha256": "42ed91128a5125902ef2121c1cb4f848302a9f05526651b25682b6be2cdb50ab"
+  }
+}

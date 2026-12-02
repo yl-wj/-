@@ -1,0 +1,67 @@
+# 3 × RTX 3090 (共 72GB) — Qwen3.5-9B 全精度 BF16 LoRA + DeepSpeed ZeRO-3 训练配置
+# 关键说明：
+#   1. 基座纯只读引用 /data/models/Qwen/Qwen3.5-9B/c202236235762e1c871ad0ccb60c8ee5ba337b9a，不写入 /data。
+#   2. 3 卡 ZeRO-3 分摊 19GB BF16 基座（每卡 ~6.3GB 权重），无需 4-bit 量化、无需额外装包。
+#   3. 所有输出、日志、LoRA 权重严格保存在当前目录 finetune/outputs/ 下（~130MB）。
+
+### model
+model_name_or_path: /data/models/Qwen/Qwen3.5-9B/c202236235762e1c871ad0ccb60c8ee5ba337b9a
+trust_remote_code: false
+
+### method (Qwen3.5 为多模态架构，纯文本命令微调冻结视觉塔与投影层)
+stage: sft
+do_train: true
+finetuning_type: lora
+freeze_vision_tower: true
+freeze_multi_modal_projector: true
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.0
+lora_target: all
+
+### dataset
+dataset_dir: finetune/artifacts/datasets_v2_2500
+dataset: command_train
+eval_dataset: command_validation
+template: qwen3_5_nothink
+cutoff_len: 3072
+train_on_prompt: false
+mask_history: true
+packing: false
+overwrite_cache: true
+preprocessing_num_workers: 4
+dataloader_num_workers: 2
+
+### distributed & precision (3 × RTX 3090, Ampere BF16 + ZeRO-3)
+deepspeed: finetune/configs/ds_z3_bf16.json
+flash_attn: sdpa
+bf16: true
+gradient_checkpointing: true
+use_unsloth_gc: true
+ddp_timeout: 180000000
+
+### train (3卡全局 Batch = 3×1×10 = 30; 2574条 ≈ 86步/epoch × 3 ≈ 258步)
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 10
+learning_rate: 1.0e-4
+num_train_epochs: 3.0
+lr_scheduler_type: cosine
+warmup_ratio: 0.05
+weight_decay: 0.01
+max_grad_norm: 1.0
+
+### output & eval
+output_dir: finetune/outputs/command-qwen35-9b-lora-v2
+overwrite_output_dir: false
+logging_steps: 5
+eval_strategy: epoch
+save_strategy: epoch
+save_total_limit: 2
+load_best_model_at_end: true
+metric_for_best_model: eval_loss
+greater_is_better: false
+plot_loss: true
+report_to: none
+seed: 42
+data_seed: 42

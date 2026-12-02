@@ -1,0 +1,52 @@
+{
+  "date": "2026-11-08",
+  "timezone": "Asia/Shanghai",
+  "accepted": true,
+  "scope": "local synthetic command contracts",
+  "scores": {
+    "validation": {
+      "tested": 85,
+      "passed": 85,
+      "contract_pass_rate": 1.0,
+      "p0_failed": 0,
+      "hard_failures": 0,
+      "gate_passed": true
+    },
+    "regression": {
+      "tested": 85,
+      "passed": 85,
+      "contract_pass_rate": 1.0,
+      "p0_failed": 0,
+      "hard_failures": 0,
+      "gate_passed": true
+    },
+    "audit": {
+      "tested": 32,
+      "passed": 32,
+      "contract_pass_rate": 1.0,
+      "p0_failed": 0,
+      "hard_failures": 0,
+      "gate_passed": true
+    }
+  },
+  "training_updates": 245,
+  "selected_checkpoint": "continue-03/checkpoint-34",
+  "selected_model_new_updates": 202,
+  "training_runtime_seconds": 2448.9583000000002,
+  "original_seed_rows_preserved": true,
+  "original_validation_test_questions_labels_groups_unchanged": true,
+  "added_training_examples": 40,
+  "new_training_input_normalized_overlap_with_all_existing_seeds_and_audit": 0,
+  "original_test_used_for_gradient_training": false,
+  "original_test_errors_used_for_diagnosis_and_later_rule_data_improvements": true,
+  "original_test_final_result_is_regression_not_blind_test": true,
+  "initial_independent_test": {
+    "passed": 84,
+    "tested": 85,
+    "p0_failed": 1,
+    "gate_passed": false
+  },
+  "adapter_sha256": "17ca881e7fe7bd259d597350be57e313e37bca9feb9424d2aa7312ed6ba8f289",
+  "prompt_sha256": "1a21007883de07e07eae7a44c4f72fde35cc219a56debfd037fce9afa61c1f04",
+  "production_deployed": false
+}

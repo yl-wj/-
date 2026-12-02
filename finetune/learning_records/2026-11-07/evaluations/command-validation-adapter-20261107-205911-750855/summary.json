@@ -1,0 +1,43 @@
+{
+  "mode": "adapter",
+  "validation_examples": 85,
+  "trimmed_exact_matches": 80,
+  "trimmed_exact_match_rate": 0.9412,
+  "generation_limit_reached": 0,
+  "mean_generation_latency_ms": 1134.41,
+  "validation_sha256": "dbf564984baa48648e4a04b94cdc483132bc693b95aaa03ca146d15d1836b2d4",
+  "generation": {
+    "do_sample": false,
+    "max_new_tokens": 128,
+    "load_in_4bit": true
+  },
+  "predictions_path": "/mnt/d/Python-Project/llm_customer_service/finetune/artifacts/evaluations/command-validation-adapter-20261107-205911-750855/predictions.jsonl",
+  "first_mismatches": [
+    {
+      "id": "command.type_退款_validation.1",
+      "expected": "set slot postsale_type \"退款\"",
+      "output": "start flow apply_postsale"
+    },
+    {
+      "id": "command.invalid_type_validation.3",
+      "expected": "clarify",
+      "output": "set slot postsale_type \"换货\""
+    },
+    {
+      "id": "command.bool_if_cancel_order_False_validation.1",
+      "expected": "set slot if_cancel_order false",
+      "output": "clarify"
+    },
+    {
+      "id": "command.bool_set_receive_info_False_validation.1",
+      "expected": "set slot set_receive_info false",
+      "output": "clarify"
+    },
+    {
+      "id": "command.change_flow_validation.1",
+      "expected": "change flow query_shipping_order_logistics",
+      "output": "cancel flow\nstart flow query_shipping_order_logistics\nset slot order_id \"123456789\""
+    }
+  ],
+  "limits": "Exact text matching only; use the project scorer for command-contract scoring."
+}

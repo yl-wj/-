@@ -1,0 +1,21 @@
+{
+  "deployed": true,
+  "project": "D:\\Python-Project\\llm_customer_service",
+  "app_url": "http://127.0.0.1:5005/inspect",
+  "model_url": "http://127.0.0.1:8765/v1",
+  "model_id": "customer-command-20261108",
+  "adapter_sha256": "17ca881e7fe7bd259d597350be57e313e37bca9feb9424d2aa7312ed6ba8f289",
+  "command_model_is_local": true,
+  "knowledge_models_keep_original_cloud_configuration": true,
+  "nlg": "existing templates; free rephrasing disabled in the local profile",
+  "neo4j_connected": true,
+  "neo4j_node_count": 271,
+  "business_smoke_checks": 5,
+  "websocket_verified": true,
+  "actual_local_model_requests_in_smoke_test": 6,
+  "regression_tests_passed": 58,
+  "base_model_remains_at": "E:/AImodels/Qwen3-4B-Instruct-2507",
+  "entry": "启动本地客服.cmd",
+  "archive_matches_deployed_adapter": true,
+  "services_autostart_on_windows_boot": false
+}

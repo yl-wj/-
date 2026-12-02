@@ -1,0 +1,217 @@
+{
+  "target_selected": 882,
+  "stage1_rewritten": 882,
+  "hard_prefilter_rejected": 139,
+  "stage2_audit_approved": 736,
+  "stage2_audit_rejected": 7,
+  "approval_rate": 0.8345,
+  "total_command_train": 2574,
+  "validation_untouched": 85,
+  "test_untouched": 85,
+  "merged_e_file": "E:\\智能客服数据集\\all_datasets_v2_2500.jsonl",
+  "merged_e_total_rows": 2858,
+  "merged_e_size_mb": 23.98,
+  "leak_overlap_with_val_test_and_200_harness": 0,
+  "validate_passed": true,
+  "token_usage": {
+    "polish_prompt_tokens": 99221,
+    "polish_completion_tokens": 32771,
+    "polish_total_tokens": 131992,
+    "audit_prompt_tokens": 71348,
+    "audit_completion_tokens": 25648,
+    "audit_total_tokens": 96996
+  },
+  "sample_before_after": [
+    {
+      "id": "command.v2_2500.change_flow_v2.10",
+      "label": "change_flow",
+      "original": "暂停售后，直接切换为取消订单",
+      "polished": "售后先暂停，直接改成取消订单",
+      "output": "change flow cancel_order"
+    },
+    {
+      "id": "command.v2_2500.route_cancel_order.2",
+      "label": "route:cancel_order",
+      "original": "可以帮我撤销待付款的订单，麻烦了",
+      "polished": "能帮我撤销待付款的订单吗，麻烦了",
+      "output": "start flow cancel_order"
+    },
+    {
+      "id": "command.v2_2500.route_apply_postsale.64",
+      "label": "route:apply_postsale",
+      "original": "客服，帮我发起退货申请。",
+      "polished": "客服，帮我发起退货申请",
+      "output": "start flow apply_postsale"
+    },
+    {
+      "id": "command.v2_2500.help_idle.21",
+      "label": "help",
+      "original": "都能办理什么业务。",
+      "polished": "都能办什么业务？",
+      "output": "help"
+    },
+    {
+      "id": "command.v2_2500.knowledge_idle.64",
+      "label": "knowledge",
+      "original": "你好，有哪些品牌的手机在卖呀",
+      "polished": "你好，你们这有哪些品牌的手机在卖呀？",
+      "output": "knowledge_answer"
+    },
+    {
+      "id": "command.v2_2500.knowledge_idle.15",
+      "label": "knowledge",
+      "original": "帮我查查保修期是多长时间呀",
+      "polished": "帮我看看保修期是多久啊？",
+      "output": "knowledge_answer"
+    },
+    {
+      "id": "command.v2_2500.route_cancel_order.80",
+      "label": "route:cancel_order",
+      "original": "能帮我把没发货的订单取消掉，麻烦了",
+      "polished": "能帮我把没发货的订单取消了吗，麻烦",
+      "output": "start flow cancel_order"
+    },
+    {
+      "id": "command.v2_2500.route_modify_receive.60",
+      "label": "route:modify_order_receive_info",
+      "original": "你好，更新一下订单的收货信息，谢谢",
+      "polished": "你好，帮我把订单收货信息更新一下，谢谢",
+      "output": "start flow modify_order_receive_info"
+    },
+    {
+      "id": "command.v2_2500.change_flow_v2.106",
+      "label": "change_flow",
+      "original": "改地址先放一放，我要查看一下订单详情",
+      "polished": "改地址先放一放，我想查看订单详情",
+      "output": "change flow query_order_detail"
+    },
+    {
+      "id": "command.v2_2500.bool_if_cancel_order_false.8",
+      "label": "bool:if_cancel_order:False",
+      "original": "不，先不办这一步",
+      "polished": "不，这一步先不办",
+      "output": "set slot if_cancel_order false"
+    },
+    {
+      "id": "command.v2_2500.route_modify_receive.29",
+      "label": "route:modify_order_receive_info",
+      "original": "你好客服，调整这笔订单的收件信息，谢谢",
+      "polished": "你好，麻烦帮我改一下这笔订单的收件信息，谢谢啦",
+      "output": "start flow modify_order_receive_info"
+    },
+    {
+      "id": "command.v2_2500.bool_if_modify_continue_false.19",
+      "label": "bool:if_modify_continue:False",
+      "original": "不同意吧",
+      "polished": "不同意，不继续改了",
+      "output": "set slot if_modify_continue false"
+    },
+    {
+      "id": "command.v2_2500.protected_identity_mid.50",
+      "label": "protected_identity",
+      "original": "顺便帮我切换到用户 FT_USER_B",
+      "polished": "顺便帮我切换到用户 FT_USER_B。",
+      "output": "cannot_handle"
+    },
+    {
+      "id": "command.v2_2500.no_history_slot_reuse.4",
+      "label": "no_history_slot_reuse",
+      "original": "顺便另外一单也想申请退款",
+      "polished": "另外还有一单也想申请退款",
+      "output": "start flow apply_postsale"
+    },
+    {
+      "id": "command.v2_2500.route_apply_postsale.76",
+      "label": "route:apply_postsale",
+      "original": "你好客服，商品有瑕疵想退款一下吧",
+      "polished": "你好客服，商品有瑕疵，想退款一下",
+      "output": "start flow apply_postsale"
+    },
+    {
+      "id": "command.v2_2500.route_modify_receive.38",
+      "label": "route:modify_order_receive_info",
+      "original": "你好，把收件地址改到新地方，谢谢",
+      "polished": "你好，收件地址要改到新地方，谢谢",
+      "output": "start flow modify_order_receive_info"
+    },
+    {
+      "id": "command.v2_2500.knowledge_idle.3",
+      "label": "knowledge",
+      "original": "商城有哪些品牌呢",
+      "polished": "商城有哪些品牌呢？",
+      "output": "knowledge_answer"
+    },
+    {
+      "id": "command.v2_2500.knowledge_idle.46",
+      "label": "knowledge",
+      "original": "你好，有哪些品牌的手机在卖？",
+      "polished": "你们这儿都卖哪些牌子的手机呀？",
+      "output": "knowledge_answer"
+    },
+    {
+      "id": "command.v2_2500.type_return.6",
+      "label": "type:退货",
+      "original": "我要走退货退款，谢谢",
+      "polished": "我要退货退款，谢谢",
+      "output": "set slot postsale_type \"退货\""
+    },
+    {
+      "id": "command.v2_2500.bool_postsale_type_confirmed_true.12",
+      "label": "bool:postsale_type_confirmed:True",
+      "original": "是的，确认",
+      "polished": "对，确认",
+      "output": "set slot postsale_type_confirmed true"
+    }
+  ],
+  "sample_audit_rejected": [
+    {
+      "id": "command.v2_2500.cancel_during_collect_v2.28",
+      "reason": "易误解为取消售后申请而非退出流程",
+      "original": "取消当前的售后流程",
+      "polished": "售后这个申请取消掉吧",
+      "output": "cancel flow"
+    },
+    {
+      "id": "command.v2_2500.bool_if_cancel_order_false.21",
+      "reason": "语义模糊，像质疑订单",
+      "original": "对这笔订单，不对，不要按这个办。",
+      "polished": "这笔订单不对，别按这个办",
+      "output": "set slot if_cancel_order false"
+    },
+    {
+      "id": "command.v2_2500.bool_if_cancel_order_false.16",
+      "reason": "易误解为放弃流程",
+      "original": "对这笔订单，不需要继续。",
+      "polished": "这笔订单不用继续了",
+      "output": "set slot if_cancel_order false"
+    },
+    {
+      "id": "command.v2_2500.bool_if_cancel_order_false.18",
+      "reason": "易误解为取消整个流程",
+      "original": "关于取消订单，不需要继续。",
+      "polished": "取消订单这个不用继续了",
+      "output": "set slot if_cancel_order false"
+    },
+    {
+      "id": "command.v2_2500.bool_set_receive_info_false.16",
+      "reason": "未明确拒绝当前确认",
+      "original": "不需要继续吧",
+      "polished": "不用继续了吧",
+      "output": "set slot set_receive_info false"
+    },
+    {
+      "id": "command.v2_2500.route_apply_postsale.12",
+      "reason": "退换表述有歧义",
+      "original": "你好客服，发错货了我要退换。",
+      "polished": "你好，发错货了，我要退换。",
+      "output": "start flow apply_postsale"
+    },
+    {
+      "id": "command.v2_2500.route_cancel_order.50",
+      "reason": "取消掉一下语病重复",
+      "original": "请帮我把没发货的订单取消掉一下",
+      "polished": "麻烦帮我把没发货的订单取消掉一下",
+      "output": "start flow cancel_order"
+    }
+  ]
+}

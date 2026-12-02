@@ -1,0 +1,31 @@
+{
+  "train": {
+    "examples": 265,
+    "max_tokens": 2876,
+    "median_tokens": 2565,
+    "min_supervised_tokens": 3
+  },
+  "validation": {
+    "examples": 85,
+    "max_tokens": 2872,
+    "median_tokens": 2554,
+    "min_supervised_tokens": 3
+  },
+  "max_length": 3072,
+  "max_steps": 134,
+  "batch_size": 1,
+  "gradient_accumulation": 4,
+  "lora_rank": 8,
+  "learning_rate": 5e-05,
+  "loss": "final_assistant_answer_only",
+  "packing": false,
+  "manifest_sha256": "6794845eb1380099a425dd1e57e3d3c660251a5637b0704ca5ba5ea454642dd0",
+  "versions": {
+    "unsloth": "2026.11.3",
+    "torch": "2.8.0+cu126",
+    "transformers": "5.17.0",
+    "trl": "1.15.0",
+    "datasets": "4.8.5",
+    "peft": "0.21.2"
+  }
+}

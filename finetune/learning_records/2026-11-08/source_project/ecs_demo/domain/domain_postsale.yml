@@ -1,0 +1,54 @@
+# -*- coding: utf-8 -*-
+# 售后模块Domain定义
+# 适配wj_ai框架
+
+version: "3.1"
+
+# 售后相关槽位
+slots:
+  postsale_eligible:
+    type: bool
+    initial_value: false
+    description: 当前订单是否通过售后资格检查
+
+  postsale_order_id:
+    type: text
+    description: 售后订单ID
+  
+  postsale_type:
+    type: categorical
+    values:
+      - 退款
+      - 退货
+      - 换货
+    description: 售后类型；退款=仅退钱不退货，退货=退回商品并退款，换货=退回商品更换新品。按用户语义选择规范值，口语推断后需用户确认。
+
+  postsale_type_confirmed:
+    type: bool
+    description: 用户是否确认当前 postsale_type；肯定或明确选择当前类型为 true，否定或要求其他类型为 false，不明确时继续询问。
+  
+  postsale_reason:
+    type: text
+    description: 售后原因
+
+# 售后相关响应
+responses:
+  utter_ask_postsale_type:
+    - text: "请选择售后类型：\n1. 退款 - 仅退款不退货\n2. 退货 - 退货并退款\n3. 换货 - 退回商品换新"
+      buttons:
+        - title: "1. 退款"
+          payload: "/SetSlots(postsale_type=退款)"
+        - title: "2. 退货"
+          payload: "/SetSlots(postsale_type=退货)"
+        - title: "3. 换货"
+          payload: "/SetSlots(postsale_type=换货)"
+  
+  utter_ask_postsale_reason:
+    - text: "请说明您申请售后的原因："
+
+# 售后相关Action声明
+actions:
+  - action_check_postsale_eligible
+  - action_check_postsale_type_confirmation
+  - action_ask_postsale_type_confirmed
+  - action_apply_postsale
